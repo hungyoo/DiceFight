@@ -56,7 +56,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
         <button data-act="go" data-to="rules">遊戲規則</button>
         <button data-act="go" data-to="cards">卡牌資料</button>
       </div>
-      <button class="ver" data-act="go" data-to="log" id="verBtn">v2.3.3・更新紀錄</button>
+      <button class="ver" data-act="go" data-to="log" id="verBtn">v2.4.0・更新紀錄</button>
     </div>
   </div>
 </section>
@@ -75,7 +75,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
     <div><h3>勝利條件</h3><p>雙方各 100 HP。對手 HP 歸零即獲勝。每回合雙方秘密各出一張技能卡，同時揭示後擲骰判定。</p>
       <h3>類型相剋</h3><p><b>攻擊</b> 克 <b>擒抱</b>，<b>擒抱</b> 克 <b>防禦</b>，<b>防禦</b> 克 <b>攻擊</b>。克制 +1、被克 −1、同類 0。</p></div>
     <div><h3>判定</h3><p>雙方揭示後只看卡牌類型：</p><ul><li><b>克制對方</b>：雙方都擲點數骰，你<b>多擲 1 顆</b>。</li><li><b>被對方克制</b>：雙方都擲點數骰，對方多擲 1 顆。</li><li><b>同類型</b>：雙方擲點數骰，都不加骰。</li></ul><p>接著依下方「點數骰對決」比勝負。</p></div>
-    <div><h3>點數骰對決</h3><p>雙方依卡牌設定擲骰，總和 ≥ 成功門檻即成功。都成功時比總和，高者勝；總和相同為平局（無傷害、無效果），直接進入下一回合。都沒過門檻則平手：沒有攻擊產生，雙方都不造成傷害，但雙方卡牌的失敗懲罰仍會套用。</p>
+    <div><h3>點數骰對決</h3><p>每張技能卡固定擲 3 顆點數骰（克制方多 1 顆，技能效果另計），總和 ≥ 卡牌的成功門檻即成功。都成功時比總和，高者勝；總和相同為平局（無傷害、無效果），直接進入下一回合。都沒過門檻則平手：沒有攻擊產生，雙方都不造成傷害，但雙方卡牌的失敗懲罰仍會套用。</p>
       <h3>傷害</h3><p>傷害即卡牌的基礎傷害（連續拳成功時額外 +2）。防禦卡勝出時完全抵銷對方攻擊；反擊架勢會再造成反擊傷害。</p></div>
     <div><h3>控制效果</h3><p><b>點數壓制</b>：下一回合點數骰 −1 顆（最少 1 顆）。<b>門檻壓制</b>：下一回合成功門檻 +2。<b>閃避餘裕</b>：下一回合點數骰 +1 顆。</p><p>效果只在下一回合生效，該回合結束後解除。同種效果不疊加，再次受到時刷新時間；不同效果可同時存在。</p>
       <h3>失敗懲罰</h3><p>出牌一方沒有贏下該回合（點數骰對決落敗，或雙方都沒過門檻）時套用；平局不套用。</p></div>
@@ -233,6 +233,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 <script id="engine">
 /* ====== 可調整參數（集中管理） ====== */
 const CONFIG={HP:100,DECK_SIZE:30,MAX_COPIES:3,START_HAND:5,DRAW_PER_ROUND:1,HAND_LIMIT:7,DIE_SIDES:6,MIN_POINT_DICE:1,
+  BASE_DICE:3, /* 每張技能卡固定擲 3 顆點數骰；只有克制或技能效果會增減 */
   /* 相剋成立時：'duel' = 雙方都擲點數骰、克制方多擲骰後比勝負（v2.2）；
      'roll' = 只有克制方擲點數骰，達門檻才命中（v2.1）；'direct' = 克制方直接命中、不擲骰 */
   ADVANTAGE_MODE:'duel',
@@ -244,23 +245,24 @@ const TYPES={atk:{label:'攻擊',beats:'grb'},grb:{label:'擒抱',beats:'def'},d
 const STATUS={suppress:{label:'點數壓制',desc:'點數骰 −1 顆'},threshUp:{label:'門檻壓制',desc:'成功門檻 +2'},bonusDie:{label:'閃避餘裕',desc:'點數骰 +1 顆'}};
 /* ====== 卡牌資料（獨立管理） ====== */
 const CARDS=[
- {id:'c01',name:'快速直拳',type:'atk',dmg:8,dice:2,target:5},
- {id:'c02',name:'重拳',type:'atk',dmg:15,dice:3,target:8,onFail:[{kind:'status',who:'self',status:'suppress'}]},
- {id:'c03',name:'飛踢',type:'atk',dmg:12,dice:3,target:7},
- {id:'c04',name:'連續拳',type:'atk',dmg:10,dice:3,target:7,onWin:[{kind:'bonusDmg',amount:2}]},
- {id:'c05',name:'蓄力重擊',type:'atk',dmg:20,dice:4,target:11,onFail:[{kind:'status',who:'self',status:'threshUp'}]},
- {id:'c06',name:'過肩摔',type:'grb',dmg:16,dice:3,target:8},
- {id:'c07',name:'關節鎖',type:'grb',dmg:8,dice:2,target:5,onWin:[{kind:'status',who:'opp',status:'suppress'}]},
- {id:'c08',name:'地面壓制',type:'grb',dmg:11,dice:3,target:7,onWin:[{kind:'status',who:'opp',status:'threshUp'}]},
- {id:'c09',name:'基本格擋',type:'def',dmg:0,dice:2,target:5},
- {id:'c10',name:'反擊架勢',type:'def',dmg:0,dice:3,target:7,onWin:[{kind:'counter',amount:6}]},
- {id:'c11',name:'側身閃避',type:'def',dmg:0,dice:3,target:7,onWin:[{kind:'status',who:'self',status:'bonusDie'}]},
- {id:'c12',name:'卸力化解',type:'def',dmg:0,dice:2,target:5,onWin:[{kind:'status',who:'opp',status:'suppress'}]}];
+ {id:'c01',name:'快速直拳',type:'atk',dmg:8,target:5},
+ {id:'c02',name:'重拳',type:'atk',dmg:15,target:8,onFail:[{kind:'status',who:'self',status:'suppress'}]},
+ {id:'c03',name:'飛踢',type:'atk',dmg:12,target:7},
+ {id:'c04',name:'連續拳',type:'atk',dmg:10,target:7,onWin:[{kind:'bonusDmg',amount:2}]},
+ {id:'c05',name:'蓄力重擊',type:'atk',dmg:20,target:11,onFail:[{kind:'status',who:'self',status:'threshUp'}]},
+ {id:'c06',name:'過肩摔',type:'grb',dmg:16,target:8},
+ {id:'c07',name:'關節鎖',type:'grb',dmg:8,target:5,onWin:[{kind:'status',who:'opp',status:'suppress'}]},
+ {id:'c08',name:'地面壓制',type:'grb',dmg:11,target:7,onWin:[{kind:'status',who:'opp',status:'threshUp'}]},
+ {id:'c09',name:'基本格擋',type:'def',dmg:0,target:5},
+ {id:'c10',name:'反擊架勢',type:'def',dmg:0,target:7,onWin:[{kind:'counter',amount:6}]},
+ {id:'c11',name:'側身閃避',type:'def',dmg:0,target:7,onWin:[{kind:'status',who:'self',status:'bonusDie'}]},
+ {id:'c12',name:'卸力化解',type:'def',dmg:0,target:5,onWin:[{kind:'status',who:'opp',status:'suppress'}]}];
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const DEFAULT_DECK={c01:3,c02:3,c03:3,c04:3,c05:1,c06:3,c07:3,c08:2,c09:3,c10:2,c11:2,c12:2};
 /* ====== 版本 ====== */
-const VERSION='2.3.3';
+const VERSION='2.4.0';
 const CHANGELOG=[
+ {v:'2.4.0',date:'2026-12-10',prd:'PRD v2.0',items:['所有技能卡固定擲 3 顆點數骰，只有克制（+1）或技能效果（點數壓制 −1、閃避餘裕 +1）會改變骰數','卡牌不再顯示個別骰數']},
  {v:'2.3.3',date:'2026-12-10',prd:'PRD v2.0',items:['自動進入下一回合的倒數由 3 秒延長為 10 秒']},
  {v:'2.3.2',date:'2026-12-10',prd:'PRD v2.0',items:['取消「玩家 1 開始選牌」按鈕，每回合直接進入選牌','加回「繼續下一回合」按鈕，可立即進入下一回合；不按則 3 秒後自動進入']},
  {v:'2.3.1',date:'2026-12-10',prd:'PRD v2.0',items:['取消「下一回合」按鈕：回合結果顯示約 3 秒後自動進入下一回合','擊倒後約 2 秒自動顯示勝負畫面']},
@@ -335,7 +337,7 @@ function stepMatchup(g){
   g.phase='MATCHUP_CHECK';return true;
 }
 function targetFor(g,p){return CARD[p.pick].target+(active(g,p,'threshUp')?CONFIG.THRESH_UP:0);}
-function pointDiceCount(g,p){const c=CARD[p.pick];let n=c.dice+(g.rep&&g.rep.bonusTo===p.idx&&CONFIG.ADVANTAGE_MODE!=='direct'?CONFIG.COUNTER_BONUS_DIE:0);if(active(g,p,'bonusDie'))n++;if(active(g,p,'suppress'))n--;return Math.max(CONFIG.MIN_POINT_DICE,n);}
+function pointDiceCount(g,p){let n=CONFIG.BASE_DICE+(g.rep&&g.rep.bonusTo===p.idx&&CONFIG.ADVANTAGE_MODE!=='direct'?CONFIG.COUNTER_BONUS_DIE:0);if(active(g,p,'bonusDie'))n++;if(active(g,p,'suppress'))n--;return Math.max(CONFIG.MIN_POINT_DICE,n);}
 function stepPoints(g){
   if(g.phase!=='MATCHUP_CHECK'||!['dice','solo'].includes(g.rep.outcome))return false;
   const roll=p=>{const n=pointDiceCount(g,p),dice=[];for(let k=0;k<n;k++)dice.push(DICE.d6());const sum=dice.reduce((s,v)=>s+v,0),target=targetFor(g,p);return{n,dice,sum,target,ok:sum>=target};};
@@ -393,7 +395,7 @@ function nextRound(g){if(g.phase!=='ROUND_END')return false;startRound(g);return
 /* ====== 電腦對手：只看公開資訊（對手牌組組成、過去出牌、雙方狀態），看不到對手本回合的牌 ====== */
 const AI={TEMP:1,STATUS_VALUE:3,PENALTY_VALUE:3};
 function tgtFor(g,p,c){return c.target+(active(g,p,'threshUp')?CONFIG.THRESH_UP:0);}
-function diceFor(g,p,c){let n=c.dice;if(active(g,p,'bonusDie'))n++;if(active(g,p,'suppress'))n--;return Math.max(CONFIG.MIN_POINT_DICE,n);}
+function diceFor(g,p,c){let n=CONFIG.BASE_DICE;if(active(g,p,'bonusDie'))n++;if(active(g,p,'suppress'))n--;return Math.max(CONFIG.MIN_POINT_DICE,n);}
 const _sum={};
 function sumDist(n){if(_sum[n])return _sum[n];let d={0:1};for(let k=0;k<n;k++){const nd={};for(const s in d)for(let f=1;f<=CONFIG.DIE_SIDES;f++)nd[+s+f]=(nd[+s+f]||0)+d[s]/CONFIG.DIE_SIDES;d=nd;}return _sum[n]=d;}
 function pSolo(n,t){const d=sumDist(n);let p=0;for(const s in d)if(+s>=t)p+=d[s];return p;}
@@ -448,7 +450,7 @@ const ICON={atk:'<path d="M5 9h10v8H5z M5 9V6h10v3 M15 11h3v4h-3" fill="currentC
 function cardHTML(id,extra=''){
   const c=CARD[id];
   return `<div class="cname">${esc(c.name)}</div><div class="ctype"><svg viewBox="0 0 24 24">${ICON[c.type]}</svg>${TYPES[c.type].label}</div>
-  <div class="cstat"><b>傷害 ${c.dmg}</b><b>骰 ${c.dice}</b><b>門檻 ${c.target}</b></div><div class="ctext">${esc(effectText(c))}</div>${extra}`;
+  <div class="cstat"><b>傷害 ${c.dmg}</b><b>門檻 ${c.target}</b></div><div class="ctext">${esc(effectText(c))}</div>${extra}`;
 }
 function dieHTML(v,big,roll){const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[v]||[];
   return `<div class="die${big?' big':''}${roll?' roll':''}" aria-label="${v} 點">${Array.from({length:9},(_,k)=>`<i class="${P.includes(k)?'on':''}"></i>`).join('')}</div>`;}
