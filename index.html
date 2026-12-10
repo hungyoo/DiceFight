@@ -56,7 +56,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
         <button data-act="go" data-to="rules">遊戲規則</button>
         <button data-act="go" data-to="cards">卡牌資料</button>
       </div>
-      <button class="ver" data-act="go" data-to="log" id="verBtn">v3.2.1・更新紀錄</button>
+      <button class="ver" data-act="go" data-to="log" id="verBtn">v3.2.2・更新紀錄</button>
     </div>
   </div>
 </section>
@@ -272,8 +272,9 @@ const CARDS=[
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const DEFAULT_DECK={c01:3,c02:3,c03:3,c04:3,c05:1,c06:3,c07:3,c08:2,c09:3,c10:2,c11:2,c12:2};
 /* ====== 版本 ====== */
-const VERSION='3.2.1';
+const VERSION='3.2.2';
 const CHANGELOG=[
+ {v:'3.2.2',date:'2026-12-10',prd:'PRD v3.0',items:['連擊、鐵壁可追擊但手上沒有攻擊卡時，結果會註明「手上沒有攻擊卡，無法追擊」']},
  {v:'3.2.1',date:'2026-12-10',prd:'PRD v3.0',items:['橙鐵 剛「鐵壁」觸發條件改為：出防禦卡且點數骰通過判定（達門檻）即觸發，不論是否贏下回合、對手出什麼牌']},
  {v:'3.2.0',date:'2026-12-10',prd:'PRD v3.0',items:['橙鐵 剛「鐵壁」：擋下攻擊回復 5 HP 後，可再打出一張攻擊卡追擊（擲 3 顆骰，達門檻命中，傷害 50%、無條件捨去）']},
  {v:'3.1.0',date:'2026-12-10',prd:'PRD v3.0',items:['赤羽 隼「豪腕」的追加傷害改由玩家按「擲豪腕骰」擲出 1~4 決定；電腦操作時自動擲骰']},
@@ -424,7 +425,9 @@ function stepResolve(g){
   g.P.forEach(p=>p.discard.push(p.pick));
   /* 蒼牙 凜「連擊」：點數骰總和 ≥ 10 且手上有攻擊卡 → 進入追擊 */
   const hasAtk=p=>p.hand.some(id=>CARD[id].type==='atk');
-  g.followQueue=g.P.filter(p=>(p.char==='rin'&&r.points&&r.points[p.idx]&&r.points[p.idx].sum>=CONFIG.RIN_FOLLOW_MIN||p.char==='gou'&&r.gouFollow===p.idx)&&hasAtk(p)).map(p=>p.idx);
+  const canFollow=g.P.filter(p=>p.char==='rin'&&r.points&&r.points[p.idx]&&r.points[p.idx].sum>=CONFIG.RIN_FOLLOW_MIN||p.char==='gou'&&r.gouFollow===p.idx);
+  canFollow.filter(p=>!hasAtk(p)).forEach(p=>lines.push(`${p.label}（${CHAR[p.char].name}）特性「${CHAR[p.char].trait}」可追擊，但手上沒有攻擊卡，無法追擊`));
+  g.followQueue=canFollow.filter(hasAtk).map(p=>p.idx);
   /* 赤羽 隼「豪腕」：由玩家擲骰決定追加傷害 → 進入 BONUS_ROLL */
   if(r.pendingBonus&&g.P[r.pendingBonus.target].hp>0){g.phase='BONUS_ROLL';lines.push(`${g.P[r.pendingBonus.who].label}（${CHAR.hayate.name}）特性「豪腕」發動：擲骰決定追加傷害（${CONFIG.HAYATE_BONUS[0]}~${CONFIG.HAYATE_BONUS[1]}）`);return true;}
   r.pendingBonus=null;continueAfterBonus(g);return true;
