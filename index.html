@@ -56,7 +56,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
         <button data-act="go" data-to="rules">遊戲規則</button>
         <button data-act="go" data-to="cards">卡牌資料</button>
       </div>
-      <button class="ver" data-act="go" data-to="log" id="verBtn">v2.3.2・更新紀錄</button>
+      <button class="ver" data-act="go" data-to="log" id="verBtn">v2.3.3・更新紀錄</button>
     </div>
   </div>
 </section>
@@ -238,7 +238,7 @@ const CONFIG={HP:100,DECK_SIZE:30,MAX_COPIES:3,START_HAND:5,DRAW_PER_ROUND:1,HAN
   ADVANTAGE_MODE:'duel',
   THRESH_UP:2, /* 門檻壓制：成功門檻增加值 */
   COUNTER_BONUS_DIE:1, /* 克制方擲點數骰時額外增加的骰子數 */
-  NEXT_ROUND_MS:3000, /* 回合結果顯示多久後自動進入下一回合 */
+  NEXT_ROUND_MS:10000, /* 回合結果顯示多久後自動進入下一回合 */
   GAME_OVER_MS:2000 /* 擊倒後多久顯示勝負畫面 */};
 const TYPES={atk:{label:'攻擊',beats:'grb'},grb:{label:'擒抱',beats:'def'},def:{label:'防禦',beats:'atk'}};
 const STATUS={suppress:{label:'點數壓制',desc:'點數骰 −1 顆'},threshUp:{label:'門檻壓制',desc:'成功門檻 +2'},bonusDie:{label:'閃避餘裕',desc:'點數骰 +1 顆'}};
@@ -259,8 +259,9 @@ const CARDS=[
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const DEFAULT_DECK={c01:3,c02:3,c03:3,c04:3,c05:1,c06:3,c07:3,c08:2,c09:3,c10:2,c11:2,c12:2};
 /* ====== 版本 ====== */
-const VERSION='2.3.2';
+const VERSION='2.3.3';
 const CHANGELOG=[
+ {v:'2.3.3',date:'2026-12-10',prd:'PRD v2.0',items:['自動進入下一回合的倒數由 3 秒延長為 10 秒']},
  {v:'2.3.2',date:'2026-12-10',prd:'PRD v2.0',items:['取消「玩家 1 開始選牌」按鈕，每回合直接進入選牌','加回「繼續下一回合」按鈕，可立即進入下一回合；不按則 3 秒後自動進入']},
  {v:'2.3.1',date:'2026-12-10',prd:'PRD v2.0',items:['取消「下一回合」按鈕：回合結果顯示約 3 秒後自動進入下一回合','擊倒後約 2 秒自動顯示勝負畫面']},
  {v:'2.3.0',date:'2026-12-10',prd:'PRD v2.0',items:['所有技能卡成功門檻下修 40%（四捨五入），例如快速直拳 8 → 5、蓄力重擊 19 → 11']},
