@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DICE FIGHT</title>
+<meta name="claude:search" content="DICE FIGHT 是一款回合制卡牌格鬥遊戲，可雙人本機（Hot Seat）對戰或由電腦 AI 擔任玩家 2：兩位玩家各自組 30 張牌組，秘密選出攻擊、擒抱或防禦技能卡，再以行動骰與點數骰決定勝負。紅藍對戰的街機格鬥風格畫面，有 HP 條、骰子動畫、交接遮蔽畫面與開發測試模式。類似猜拳加上桌遊擲骰的格鬥卡牌遊戲。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 街機格鬥遊戲，熱血、清楚、可讀
+   IDEA: 一台格鬥遊戲機台的對戰畫面：紅方 vs 藍方，中央是擲骰擂台
+   PICTURE: 首頁雙色斜切對峙海報＋巨大骰子；戰鬥中擂台本身就是畫面
+   COLOUR and TYPE: 紅 #e02434 / 藍 #1f5fd6 / 黃 #ffcc00 強調；Anton + Noto Sans TC 900
+   LAYOUT: 上方 HP 條，中央三欄擂台，下方手牌；600px 以下改為直排 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#111317);--ink:light-dark(#141414,#f0f0ec);--mute:light-dark(#5c5f66,#a3a7b0);--panel:light-dark(#ffffff,#1b1e25);--line:light-dark(#14141422,#ffffff22);--p1:#e02434;--p2:#1f5fd6;--acc:#ffcc00;--atk:#e8492b;--grb:#d99a06;--def:#5d7088}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,"Noto Sans TC",sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:22px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button{font:700 16px "Noto Sans TC",sans-serif;min-height:44px;padding:0 20px;border-radius:10px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);color:#141414;border-color:#141414}button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mute{color:var(--mute)}.hide{display:none!important}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<style>
+.hero{position:relative;overflow:hidden;background:linear-gradient(115deg,var(--p1) 0 49.6%,#141414 49.6% 50.4%,var(--p2) 50.4%);color:#fff;min-height:100vh;display:grid;place-items:center;padding:40px 16px}
+.hero .f1,.hero .f2{position:absolute;bottom:5%;width:clamp(120px,22vw,260px);filter:drop-shadow(0 10px 0 #0004)}.hero .ftr{width:100%;height:auto;display:block}
+.hero .f1{left:6%}.hero .f2{right:6%}
+.logo{font-family:Anton,sans-serif;font-size:clamp(60px,13vw,150px);line-height:.9;text-align:center;text-shadow:5px 5px 0 #141414;letter-spacing:.01em}
+.logo span{display:block;color:var(--acc)}
+.bigdie{width:clamp(70px,10vw,110px);margin:12px auto 0;display:block;animation:spin 6s ease-in-out infinite}
+@keyframes spin{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) translateY(-6px)}}
+.menu{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px;position:relative;z-index:2}
+.menu button{min-width:150px}
+.ver{display:block;margin:18px auto 0;background:transparent;border:0;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px;position:relative;z-index:2}
+.tag{text-align:center;font-weight:700;margin-top:8px;text-shadow:2px 2px 0 #0006}
+@media(max-width:600px){.hero .f1,.hero .f2{opacity:.35}}
+</style>
+<section id="s-home" class="screen">
+  <div class="hero">
+    <div id="homeF1" class="f1"></div><div id="homeF2" class="f2"></div>
+    <div style="position:relative;z-index:2">
+      <div class="logo">DICE<span>FIGHT</span></div>
+      <svg class="bigdie" viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" rx="18" fill="#fff" stroke="#141414" stroke-width="6"/><g fill="#141414"><circle cx="30" cy="30" r="8"/><circle cx="70" cy="30" r="8"/><circle cx="50" cy="50" r="8"/><circle cx="30" cy="70" r="8"/><circle cx="70" cy="70" r="8"/></g></svg>
+      <div class="tag">1 對 1 回合制卡牌格鬥｜雙人本機對戰或挑戰電腦</div>
+      <div class="menu">
+        <button class="pri" data-act="go" data-to="chars">開始遊戲</button>
+        <button data-act="go" data-to="rules">遊戲規則</button>
+        <button data-act="go" data-to="cards">卡牌資料</button>
+      </div>
+      <button class="ver" data-act="go" data-to="log" id="verBtn">v1.1.0・更新紀錄</button>
+    </div>
+  </div>
+</section>
+
+<!-- RULES -->
+<style>
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.rules>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.rules table{border-collapse:collapse;width:100%;font-size:15px}.rules td,.rules th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+.rules td.n{text-align:right;white-space:nowrap}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+</style>
+<section id="s-rules" class="screen band hide"><div class="wrap">
+  <div class="topbar"><h2>遊戲規則</h2><button data-act="go" data-to="home">返回首頁</button></div>
+  <div class="rules">
+    <div><h3>勝利條件</h3><p>雙方各 100 HP。對手 HP 歸零即獲勝。每回合雙方秘密各出一張技能卡，同時揭示後擲骰判定。</p>
+      <h3>類型相剋</h3><p><b>攻擊</b> 克 <b>擒抱</b>，<b>擒抱</b> 克 <b>防禦</b>，<b>防禦</b> 克 <b>攻擊</b>。克制 +1、被克 −1、同類 0。</p></div>
+    <div><h3>行動骰（D6）</h3><table><tr><th>骰面</th><th>姿態</th><th class="n">相剋修正</th><th class="n">傷害修正</th></tr><tbody id="stanceRows"></tbody></table>
+      <p>判定值 = 基礎相剋值 + 我方修正 − 對方修正（以玩家 1 為基準）。大於 0：玩家 1 取得優勢，單獨擲點數骰，達到成功門檻才攻擊成功，未達門檻則攻擊落空；小於 0：玩家 2 取得優勢，同樣單獨擲點數骰判定；等於 0：雙方進入點數骰對決。</p></div>
+    <div><h3>點數骰對決</h3><p>雙方依卡牌設定擲骰，總和 ≥ 成功門檻即成功。都成功時比總和，高者勝；總和相同為平局（無傷害、無效果），直接進入下一回合。都失敗則雙方都不造成傷害。</p>
+      <h3>傷害</h3><p>最終傷害 = 卡牌基礎傷害 + 勝方姿態傷害修正，最低 0。防禦卡勝出時完全抵銷對方攻擊；反擊架勢會再造成反擊傷害。</p></div>
+    <div><h3>控制效果</h3><p><b>點數壓制</b>：下一回合點數骰 −1 顆（最少 1 顆）。<b>積極封鎖</b>：下一回合行動骰若擲出積極，改判為普通。<b>閃避餘裕</b>：下一回合點數骰 +1 顆。</p><p>效果只在下一回合生效，該回合結束後解除。同種效果不疊加，再次受到時刷新時間；不同效果可同時存在。</p>
+      <h3>失敗懲罰</h3><p>出牌一方沒有贏下該回合（對方命中、點數骰落敗、優勢方攻擊落空或雙方失敗）時套用；平局不套用。</p></div>
+    <div><h3>牌組與手牌</h3><p>牌組 30 張，同名卡最多 3 張。起始手牌 5 張，每回合開始抽 1 張，手牌上限 7 張（超過時須自行棄牌）。使用過的牌進棄牌堆，牌庫抽完時洗回棄牌堆。</p></div>
+  </div>
+</div></section>
+
+<!-- CHANGELOG -->
+<style>
+.clog{display:grid;gap:12px;max-width:760px}
+.clog article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.clog h3{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:0 0 6px}
+.clog h3 small{font:700 13px "Noto Sans TC",sans-serif;color:var(--mute)}
+.clog .now{background:var(--acc);color:#141414;border-radius:999px;padding:1px 9px;font:700 12px "Noto Sans TC",sans-serif}
+.clog ul{margin:0;padding-left:20px}
+</style>
+<section id="s-log" class="screen band hide"><div class="wrap">
+  <div class="topbar"><h2>更新紀錄</h2><button data-act="go" data-to="home">返回首頁</button></div>
+  <div class="clog" id="clog"></div>
+</div></section>
+
+<!-- CARD LIBRARY -->
+<style>
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.card{position:relative;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:inherit;min-height:0}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;border-radius:12px 12px 0 0;background:var(--tc)}
+.t-atk{--tc:var(--atk)}.t-grb{--tc:var(--grb)}.t-def{--tc:var(--def)}
+.ctype{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--tc);margin-top:4px}
+.ctype svg{width:18px;height:18px}
+.cname{font-weight:900;font-size:19px;line-height:1.2}
+.cstat{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
+.cstat b{background:color-mix(in srgb,var(--tc) 16%,transparent);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.ctext{font-size:13px;color:var(--mute);line-height:1.4}
+</style>
+<section id="s-cards" class="screen band hide"><div class="wrap">
+  <div class="topbar"><h2>卡牌資料</h2><button data-act="go" data-to="home">返回首頁</button></div>
+  <p class="mute">MVP 初始測試卡池共 12 種，所有數值為暫定測試值。</p>
+  <div class="cardgrid" id="libGrid"></div>
+</div></section>
+
+<!-- CHARACTER SELECT -->
+<style>
+.chars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cside{border-radius:16px;padding:18px;color:#fff}.cside.p1{background:var(--p1)}.cside.p2{background:var(--p2)}
+.cside .ftr{width:130px;height:170px;display:block;margin:0 auto}
+.cpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.cpick button{padding:4px;border-color:#fff8;background:#ffffff1f;color:#fff;font-size:13px;min-height:44px}
+.cpick button[aria-pressed=true]{background:#fff;color:#141414;border-color:#141414}
+.cname-big{font-family:Anton,"Noto Sans TC",sans-serif;font-size:32px;text-align:center}
+@media(max-width:600px){.chars{grid-template-columns:minmax(0,1fr)}.cpick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="s-chars" class="screen band hide"><div class="wrap">
+  <div class="topbar"><h2>角色選擇</h2><button data-act="go" data-to="home">返回首頁</button></div>
+  <div class="chars" id="charsBox"></div>
+  <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="pri" data-act="go" data-to="deck">下一步：牌組管理</button></div>
+</div></section>
+
+<!-- DECK BUILD -->
+<style>
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.deckhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.count{font-family:Anton,sans-serif;font-size:34px}.ok{color:#1a8a4a}.bad{color:var(--p1)}
+.qty{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px;border-top:1px solid var(--line)}
+.qty button{min-height:40px;min-width:44px;padding:0;font-size:20px}.qty output{font:24px Anton,sans-serif}
+</style>
+<section id="s-deck" class="screen band hide"><div class="wrap">
+  <div class="topbar"><h2>牌組管理</h2><div class="row"><button data-act="go" data-to="chars">上一步</button><button class="pri" id="startBtn" data-act="startGame">開始對戰</button></div></div>
+  <div class="tabs" id="deckTabs"></div>
+  <div class="deckhead" id="deckHead"></div>
+  <div class="cardgrid" id="deckGrid"></div>
+</div></section>
+
+<!-- BATTLE -->
+<style>
+#s-battle{padding:12px max(2vw,10px) 20px}
+.hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;max-width:1240px;margin:0 auto}
+.pl{display:flex;gap:10px;align-items:center}.pl.r{flex-direction:row-reverse;text-align:right}
+.pl .ftr{width:54px;height:70px;flex:none}
+.pname{font-weight:900}.hpbar{height:20px;border:2px solid var(--ink);border-radius:6px;background:var(--panel);overflow:hidden;margin-top:4px}
+.hpbar i{display:block;height:100%;background:var(--pc);transition:width .6s}.pl.r .hpbar i{margin-left:auto}
+.hpn{font:22px Anton,sans-serif;white-space:nowrap}
+.sts{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;min-height:22px}.pl.r .sts{justify-content:flex-end}
+.st{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--acc);color:#141414}.st.next{background:transparent;border:1px dashed var(--mute);color:var(--mute)}
+.round{font:28px Anton,sans-serif;text-align:center;line-height:1}.round small{display:block;font:700 12px "Noto Sans TC";color:var(--mute)}
+.arena{max-width:1240px;margin:12px auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--p1) 14%,var(--bg)),var(--bg) 40% 60%,color-mix(in srgb,var(--p2) 14%,var(--bg)));border:2px solid var(--ink);border-radius:18px;padding:14px;min-height:330px}
+.side{display:flex;flex-direction:column;align-items:center;gap:10px}
+.slot{width:min(100%,190px);min-height:170px;border:2px dashed var(--line);border-radius:14px;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:14px;padding:8px}
+.slot .card{width:100%}
+.back{width:100%;height:150px;border-radius:12px;border:2px solid var(--ink);background:repeating-linear-gradient(45deg,var(--pc) 0 10px,color-mix(in srgb,var(--pc) 70%,#000) 10px 20px);display:grid;place-items:center;color:#fff;font:22px Anton,sans-serif}
+.dice{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.die{width:40px;height:40px;border-radius:9px;background:#fff;border:2px solid #141414;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:5px;flex:none}
+.die i{width:7px;height:7px;border-radius:50%;background:#141414;place-self:center;visibility:hidden}.die i.on{visibility:visible}
+.die.big{width:56px;height:56px}.die.big i{width:9px;height:9px}
+.die.roll,.adie.roll{animation:shake .12s linear infinite}
+.adie{width:76px;height:76px;border-radius:14px;border:3px solid #141414;display:grid;place-items:center;font:900 22px "Noto Sans TC",sans-serif;color:#141414;box-shadow:inset 0 -6px 0 #00000026}
+.adie.s-agg{background:var(--acc)}.adie.s-nor{background:#fff}.adie.s-cau{background:#b9c6d6}
+@keyframes shake{0%{transform:rotate(-12deg)}50%{transform:rotate(12deg) translateY(-3px)}100%{transform:rotate(-12deg)}}
+.stance{font-weight:900;font-size:15px;text-align:center}.stance small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.sum{font:22px Anton,sans-serif;text-align:center}.sum.win{color:#1a8a4a}.sum.lose{color:var(--mute)}
+.center{display:flex;flex-direction:column;gap:10px;align-items:stretch;justify-content:center;text-align:center}
+.msg{font-weight:900;font-size:clamp(20px,2.6vw,28px);line-height:1.25}
+.calc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:15px;text-align:left}
+.calc div{display:flex;justify-content:space-between;gap:8px}.calc b{white-space:nowrap}
+.dmg{font:44px Anton,sans-serif;color:var(--p1);line-height:1}
+.hand{max-width:1240px;margin:0 auto;background:var(--panel);border:2px solid var(--ink);border-radius:18px;padding:12px}
+.handcards{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 10px;scroll-snap-type:x mandatory}
+.handcards .card{flex:0 0 168px;scroll-snap-align:start;cursor:pointer;min-height:180px}
+.handcards .card[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc);transform:translateY(-6px)}
+.handcards .card{transition:transform .15s}
+.handinfo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.warn{background:var(--acc);color:#141414;border-radius:8px;padding:4px 10px;font-weight:700}
+.lower{max-width:1240px;margin:12px auto 0;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.log{max-height:260px;overflow:auto;font-size:14px}.log p{margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.dev input{width:100%;font:16px ui-monospace,monospace;min-height:44px;padding:0 10px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.pilecount{font-size:13px;color:var(--mute)}
+@media(max-width:820px){.arena{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.center{grid-column:1/-1;order:3}.lower{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hud{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.round{grid-column:1/-1;order:-1}.pl .ftr{display:none}.slot{min-height:140px}.die{width:34px;height:34px;padding:4px}.die i{width:6px;height:6px}}
+</style>
+<style>
+.cyclebar{max-width:1240px;margin:0 auto 8px;display:flex;justify-content:flex-end}
+.cycle{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:6px 12px;font-size:14px;font-weight:700}
+.cycle .ty{display:inline-flex;align-items:center;gap:4px;color:var(--tc)}.cycle svg{width:16px;height:16px}
+.cycle .ar{color:var(--mute);font-size:13px;font-weight:400;white-space:nowrap}
+.cycle .lb{color:var(--mute);font-weight:400;margin-right:4px}
+@media(max-width:600px){.cyclebar{justify-content:center}}
+</style>
+<section id="s-battle" class="screen hide">
+  <div class="cyclebar"><div class="cycle" id="cycle" aria-label="相剋關係：攻擊克擒抱，擒抱克防禦，防禦克攻擊"></div></div>
+  <div class="hud" id="hud"></div>
+  <div class="arena" id="arena"></div>
+  <div class="hand" id="hand"></div>
+  <div class="lower">
+    <div class="box"><h3>戰鬥紀錄</h3><div class="log" id="log"></div></div>
+    <div class="box dev">
+      <details><summary><b>開發測試模式</b>：指定骰子結果</summary>
+        <p class="mute" style="font-size:14px">依序填入接下來要擲出的點數（1–6，逗號分隔），會依擲骰順序使用：P1 行動骰、P2 行動骰、P1 點數骰…、P2 點數骰…。用完後恢復隨機。</p>
+        <input id="devInput" placeholder="例如：3,5,6,6,1,2" inputmode="numeric">
+        <div class="row" style="margin-top:8px"><button data-act="devSet">設定</button><button data-act="devClear">清除</button><span class="mute" id="devQ"></span></div>
+      </details>
+      <div class="row" style="margin-top:10px;justify-content:space-between"><button data-act="quit">結束對戰回首頁</button><span class="mute" id="verTag"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- OVERLAY -->
+<style>
+.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:#141414;color:#fff}
+.ov.p1{background:var(--p1)}.ov.p2{background:var(--p2)}
+.ovbox{text-align:center;max-width:560px}.ovbox h2{font-size:clamp(34px,7vw,64px);text-shadow:4px 4px 0 #0005}
+.ovbox p{font-size:19px;font-weight:700}.ovbox .ftr{width:150px;height:190px}
+</style>
+<div id="ov" class="ov hide" role="dialog" aria-modal="true"></div>
+
+<script id="engine">
+/* ====== 可調整參數（集中管理） ====== */
+const CONFIG={HP:100,DECK_SIZE:30,MAX_COPIES:3,START_HAND:5,DRAW_PER_ROUND:1,HAND_LIMIT:7,DIE_SIDES:6,MIN_POINT_DICE:1,
+  /* 判定值不為 0 時：'roll' = 優勢方單獨擲點數骰，達門檻才命中；'direct' = 優勢方直接命中（PRD 原規則） */
+  ADVANTAGE_MODE:'roll',
+  STANCE:{agg:{label:'積極',mod:1,dmg:3},nor:{label:'普通',mod:0,dmg:0},cau:{label:'謹慎',mod:-1,dmg:-1}},
+  ACTION_FACES:{1:'cau',2:'cau',3:'nor',4:'nor',5:'agg',6:'agg'}};
+const TYPES={atk:{label:'攻擊',beats:'grb'},grb:{label:'擒抱',beats:'def'},def:{label:'防禦',beats:'atk'}};
+const STATUS={suppress:{label:'點數壓制',desc:'點數骰 −1 顆'},lockAgg:{label:'積極封鎖',desc:'行動骰積極改判普通'},bonusDie:{label:'閃避餘裕',desc:'點數骰 +1 顆'}};
+/* ====== 卡牌資料（獨立管理） ====== */
+const CARDS=[
+ {id:'c01',name:'快速直拳',type:'atk',dmg:8,dice:2,target:8},
+ {id:'c02',name:'重拳',type:'atk',dmg:15,dice:3,target:14,onFail:[{kind:'status',who:'self',status:'suppress'}]},
+ {id:'c03',name:'飛踢',type:'atk',dmg:12,dice:3,target:12},
+ {id:'c04',name:'連續拳',type:'atk',dmg:10,dice:3,target:11,onWin:[{kind:'bonusDmg',amount:2}]},
+ {id:'c05',name:'蓄力重擊',type:'atk',dmg:20,dice:4,target:19,onFail:[{kind:'status',who:'self',status:'lockAgg'}]},
+ {id:'c06',name:'過肩摔',type:'grb',dmg:16,dice:3,target:13},
+ {id:'c07',name:'關節鎖',type:'grb',dmg:8,dice:2,target:9,onWin:[{kind:'status',who:'opp',status:'suppress'}]},
+ {id:'c08',name:'地面壓制',type:'grb',dmg:11,dice:3,target:12,onWin:[{kind:'status',who:'opp',status:'lockAgg'}]},
+ {id:'c09',name:'基本格擋',type:'def',dmg:0,dice:2,target:8},
+ {id:'c10',name:'反擊架勢',type:'def',dmg:0,dice:3,target:12,onWin:[{kind:'counter',amount:6}]},
+ {id:'c11',name:'側身閃避',type:'def',dmg:0,dice:3,target:11,onWin:[{kind:'status',who:'self',status:'bonusDie'}]},
+ {id:'c12',name:'卸力化解',type:'def',dmg:0,dice:2,target:9,onWin:[{kind:'status',who:'opp',status:'suppress'}]}];
+const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+const DEFAULT_DECK={c01:3,c02:3,c03:3,c04:3,c05:1,c06:3,c07:3,c08:2,c09:3,c10:2,c11:2,c12:2};
+/* ====== 版本 ====== */
+const VERSION='1.1.0';
+const CHANGELOG=[
+ {v:'1.1.0',date:'2026-12-10',prd:'PRD v1.1',items:['判定值不為 0 時，改由優勢方單獨擲點數骰，達到門檻才命中，未達則攻擊落空','點數骰對決總和相同為平局，直接進入下一回合','遊戲內顯示版本號與更新紀錄']},
+ {v:'1.0.3',date:'2026-12-10',prd:'PRD v1.0',items:['玩家 2 可選擇交由電腦 AI 操作，電腦只依公開資訊出牌']},
+ {v:'1.0.2',date:'2026-12-10',prd:'PRD v1.0',items:['行動骰骰面直接顯示「積極／普通／謹慎」']},
+ {v:'1.0.1',date:'2026-12-10',prd:'PRD v1.0',items:['對戰畫面右上角顯示相剋關係','雙方出牌確認後自動揭示、擲骰、判定與結算']},
+ {v:'1.0.0',date:'2026-12-10',prd:'PRD v1.0',items:['依 PRD v1.0 完成雙人本機對戰 MVP']}];
+const CHARS=[{id:'hayate',name:'赤羽 隼',color:'#e02434'},{id:'rin',name:'蒼牙 凜',color:'#1f5fd6'},{id:'arashi',name:'翠嵐',color:'#14946b'},{id:'gou',name:'橙鐵 剛',color:'#e07a1f'}];
+
+function effectText(c){
+  const t=[];
+  for(const e of c.onWin||[]){
+    if(e.kind==='bonusDmg')t.push(`成功時額外造成 ${e.amount} 點傷害`);
+    if(e.kind==='counter')t.push(`成功防禦後，對手受到 ${e.amount} 點反擊傷害`);
+    if(e.kind==='status')t.push((c.type==='def'?'成功防禦後，':'成功時，')+(e.who==='opp'?'對手':'自己')+'下一回合'+STATUS[e.status].desc);
+  }
+  if(c.type==='def'&&!(c.onWin||[]).length)t.push('成功時完全抵銷對手攻擊');
+  for(const e of c.onFail||[])t.push('失敗懲罰：自己下一回合'+STATUS[e.status].desc);
+  return t.join('。')||'無特殊效果';
+}
+
+/* ====== 擲骰（可測試、可指定） ====== */
+const DICE={queue:[],rand:()=>Math.random(),
+  d6(){if(this.queue.length){const v=Math.round(+this.queue.shift());return Math.min(CONFIG.DIE_SIDES,Math.max(1,v||1));}return 1+Math.floor(this.rand()*CONFIG.DIE_SIDES);}};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function deckCount(d){return Object.values(d).reduce((s,n)=>s+n,0);}
+function deckValid(d){return deckCount(d)===CONFIG.DECK_SIZE&&Object.values(d).every(n=>n>=0&&n<=CONFIG.MAX_COPIES);}
+function expand(d){const out=[];for(const[id,n]of Object.entries(d))for(let i=0;i<n;i++)out.push(id);return out;}
+
+/* ====== 遊戲狀態 ====== */
+function newGame(setup){
+  const g={phase:'ROUND_START',round:0,log:[],rep:null,winner:null,
+    P:setup.map((s,i)=>({idx:i,label:s.ai?'電腦':'玩家 '+(i+1),ai:!!s.ai,char:s.char,hp:CONFIG.HP,drawPile:shuffle(expand(s.deck)),hand:[],discard:[],status:{},pick:null}))};
+  g.P.forEach(p=>draw(g,p,CONFIG.START_HAND));
+  startRound(g);return g;
+}
+function draw(g,p,n){
+  for(let k=0;k<n;k++){
+    if(!p.drawPile.length){if(!p.discard.length)return;p.drawPile=shuffle(p.discard);p.discard=[];g.log.push(`${p.label} 牌庫耗盡，棄牌堆洗回牌庫。`);}
+    p.hand.push(p.drawPile.pop());
+  }
+}
+const active=(g,p,k)=>p.status[k]===g.round;
+function applyStatus(g,p,k){p.status[k]=g.round+1;}
+function startRound(g){
+  g.round++;g.rep=null;
+  g.P.forEach(p=>{p.pick=null;draw(g,p,CONFIG.DRAW_PER_ROUND);});
+  g.phase='ROUND_START';
+}
+function needDiscard(g,i){return Math.max(0,g.P[i].hand.length-CONFIG.HAND_LIMIT);}
+function discardFromHand(g,i,h){
+  const ph=['PLAYER_1_SELECT','PLAYER_2_SELECT'][i];if(g.phase!==ph||!needDiscard(g,i))return false;
+  const p=g.P[i];p.discard.push(p.hand.splice(h,1)[0]);return true;
+}
+function lockPick(g,i,h){
+  const ph=['PLAYER_1_SELECT','PLAYER_2_SELECT'][i];const p=g.P[i];
+  if(g.phase!==ph||p.pick||needDiscard(g,i)||h==null||h<0||h>=p.hand.length)return false;
+  p.pick=p.hand.splice(h,1)[0];g.phase=i===0?'HANDOFF':'REVEAL';return true;
+}
+function baseMatchup(a,b){return a===b?0:TYPES[a].beats===b?1:-1;}
+function stepAction(g){
+  if(g.phase!=='REVEAL')return false;
+  g.rep={action:g.P.map(p=>{const face=DICE.d6();let st=CONFIG.ACTION_FACES[face],blocked=false;if(st==='agg'&&active(g,p,'lockAgg')){st='nor';blocked=true;}return{face,stance:st,blocked};})};
+  g.phase='ACTION_DICE';return true;
+}
+function stepMatchup(g){
+  if(g.phase!=='ACTION_DICE')return false;
+  const[a,b]=g.P.map(p=>CARD[p.pick]);const base=baseMatchup(a.type,b.type);
+  const m1=CONFIG.STANCE[g.rep.action[0].stance].mod,m2=CONFIG.STANCE[g.rep.action[1].stance].mod,value=base+m1-m2;
+  g.rep.matchup={base,m1,m2,value};
+  g.rep.winner=null;
+  if(value===0)g.rep.outcome='dice';
+  else{g.rep.roller=value>0?0:1;if(CONFIG.ADVANTAGE_MODE==='direct'){g.rep.winner=g.rep.roller;g.rep.outcome='direct';}else g.rep.outcome='solo';}
+  g.phase='MATCHUP_CHECK';return true;
+}
+function pointDiceCount(g,p){const c=CARD[p.pick];let n=c.dice;if(active(g,p,'bonusDie'))n++;if(active(g,p,'suppress'))n--;return Math.max(CONFIG.MIN_POINT_DICE,n);}
+function stepPoints(g){
+  if(g.phase!=='MATCHUP_CHECK'||!['dice','solo'].includes(g.rep.outcome))return false;
+  const roll=p=>{const n=pointDiceCount(g,p),dice=[];for(let k=0;k<n;k++)dice.push(DICE.d6());const sum=dice.reduce((s,v)=>s+v,0),target=CARD[p.pick].target;return{n,dice,sum,target,ok:sum>=target};};
+  if(g.rep.outcome==='solo'){const i=g.rep.roller,q=roll(g.P[i]);g.rep.points=g.P.map(p=>p.idx===i?q:null);
+    if(q.ok)g.rep.winner=i;else g.rep.outcome='soloFail';g.phase='POINT_DICE';return true;}
+  const pts=g.P.map(roll);
+  g.rep.points=pts;const[A,B]=pts;
+  if(A.ok&&!B.ok)g.rep.winner=0;else if(!A.ok&&B.ok)g.rep.winner=1;
+  else if(A.ok&&B.ok){g.rep.winner=A.sum>B.sum?0:B.sum>A.sum?1:null;if(A.sum===B.sum)g.rep.outcome='tie';}
+  else g.rep.outcome='bothFail';
+  g.phase='POINT_DICE';return true;
+}
+/* 統一效果處理：所有卡牌效果都經由這裡 */
+function runEffects(g,list,self,opp,ctx){
+  for(const e of list||[]){
+    if(e.kind==='bonusDmg')ctx.bonus+=e.amount;
+    else if(e.kind==='counter')ctx.counter+=e.amount;
+    else if(e.kind==='status'){const t=e.who==='opp'?opp:self;applyStatus(g,t,e.status);ctx.lines.push(`${t.label} 下一回合受到「${STATUS[e.status].label}」（${STATUS[e.status].desc}）`);}
+  }
+}
+function hit(p,d){const before=p.hp;p.hp=Math.max(0,p.hp-d);return before-p.hp;}
+function stepResolve(g){
+  const ok=g.phase==='POINT_DICE'||(g.phase==='MATCHUP_CHECK'&&g.rep.outcome==='direct');if(!ok)return false;
+  g.phase='RESOLUTION';const r=g.rep,lines=[];r.damage=[0,0];
+  if(r.winner!=null){
+    const W=g.P[r.winner],L=g.P[1-r.winner],wc=CARD[W.pick],lc=CARD[L.pick],sd=CONFIG.STANCE[r.action[r.winner].stance].dmg;
+    const ctx={bonus:0,counter:0,lines:[]};
+    if(wc.type!=='def'){
+      runEffects(g,wc.onWin,W,L,ctx);
+      const d=Math.max(0,wc.dmg+ctx.bonus+sd);r.damage[L.idx]=hit(L,d);
+      lines.push(`${W.label} 的「${wc.name}」命中！傷害 ${wc.dmg}${ctx.bonus?' +'+ctx.bonus:''} ${sd>=0?'+':'−'} ${Math.abs(sd)}（姿態）= ${d}`);
+    }else if(lc.type==='def'){
+      lines.push(`${W.label} 勝出，但雙方都是防禦卡，沒有攻擊可抵銷。`);
+    }else{
+      runEffects(g,wc.onWin,W,L,ctx);
+      lines.push(`${W.label} 的「${wc.name}」完全抵銷了「${lc.name}」！`);
+      if(ctx.counter>0){const d=Math.max(0,ctx.counter+sd);r.damage[L.idx]=hit(L,d);lines.push(`反擊！${ctx.counter} ${sd>=0?'+':'−'} ${Math.abs(sd)}（姿態）= ${d} 點反擊傷害`);}
+    }
+    lines.push(...ctx.lines);
+    const fx={lines:[]};runEffects(g,lc.onFail,L,W,fx);if(fx.lines.length)lines.push(`「${lc.name}」失敗懲罰：`+fx.lines.join('；'));
+  }else if(r.outcome==='tie'){lines.push('點數相同，平手！雙方都不造成傷害。');}
+  else{
+    lines.push(r.outcome==='soloFail'?`${g.P[r.roller].label} 取得優勢，但點數骰未達門檻，攻擊落空，雙方都不造成傷害。`:'雙方點數骰都未達門檻，雙方都不造成傷害。');
+    g.P.forEach(p=>{const fx={lines:[]};runEffects(g,CARD[p.pick].onFail,p,g.P[1-p.idx],fx);if(fx.lines.length)lines.push(`「${CARD[p.pick].name}」失敗懲罰：`+fx.lines.join('；'));});
+  }
+  r.lines=lines;r.cards=g.P.map(p=>p.pick);
+  g.P.forEach(p=>{p.discard.push(p.pick);for(const k in p.status)if(p.status[k]<=g.round)delete p.status[k];});
+  g.log.unshift({round:g.round,cards:r.cards,action:r.action,matchup:r.matchup,points:r.points,lines,hp:g.P.map(p=>p.hp)});
+  const dead=g.P.filter(p=>p.hp<=0);
+  if(dead.length){g.winner=dead.length===2?null:1-dead[0].idx;g.phase='GAME_OVER';}else g.phase='ROUND_END';
+  return true;
+}
+function nextRound(g){if(g.phase!=='ROUND_END')return false;startRound(g);return true;}
+
+/* ====== 電腦對手：只看公開資訊（對手牌組組成、過去出牌、雙方狀態），看不到對手本回合的牌 ====== */
+const AI={TEMP:1,STATUS_VALUE:3,PENALTY_VALUE:3};
+function stanceDist(g,p){const c={agg:0,nor:0,cau:0},faces=Object.entries(CONFIG.ACTION_FACES);for(const[,k0]of faces){const k=k0==='agg'&&active(g,p,'lockAgg')?'nor':k0;c[k]+=1/faces.length;}return c;}
+function diceFor(g,p,c){let n=c.dice;if(active(g,p,'bonusDie'))n++;if(active(g,p,'suppress'))n--;return Math.max(CONFIG.MIN_POINT_DICE,n);}
+const _sum={};
+function sumDist(n){if(_sum[n])return _sum[n];let d={0:1};for(let k=0;k<n;k++){const nd={};for(const s in d)for(let f=1;f<=CONFIG.DIE_SIDES;f++)nd[+s+f]=(nd[+s+f]||0)+d[s]/CONFIG.DIE_SIDES;d=nd;}return _sum[n]=d;}
+function pSolo(n,t){const d=sumDist(n);let p=0;for(const s in d)if(+s>=t)p+=d[s];return p;}
+function duel(nA,tA,nB,tB){const A=sumDist(nA),B=sumDist(nB);let w=0,l=0,both=0;
+  for(const a in A)for(const b in B){const pr=A[a]*B[b],oa=+a>=tA,ob=+b>=tB;if(oa&&(!ob||+a>+b))w+=pr;else if(ob&&(!oa||+b>+a))l+=pr;else if(!oa&&!ob)both+=pr;}return{w,l,both};}
+function winValue(wc,lc,stance,victimHp){const sd=CONFIG.STANCE[stance].dmg;let d=0;
+  if(wc.type!=='def')d=Math.max(0,wc.dmg+(wc.onWin||[]).filter(e=>e.kind==='bonusDmg').reduce((s,e)=>s+e.amount,0)+sd);
+  else if(lc.type!=='def'){const c=(wc.onWin||[]).filter(e=>e.kind==='counter').reduce((s,e)=>s+e.amount,0);d=c>0?Math.max(0,c+sd):0;}
+  const fx=(wc.type!=='def'||lc.type!=='def')?(wc.onWin||[]).filter(e=>e.kind==='status').length*AI.STATUS_VALUE:0;
+  return Math.min(d,victimHp)+(d>=victimHp?50:0)+fx;}
+function evalPair(g,me,op,mc,oc){
+  const sm=stanceDist(g,me),so=stanceDist(g,op),base=baseMatchup(mc.type,oc.type),pen=c=>(c.onFail||[]).length*AI.PENALTY_VALUE;
+  const ps=pSolo(diceFor(g,me,mc),mc.target),po=pSolo(diceFor(g,op,oc),oc.target),solo=CONFIG.ADVANTAGE_MODE!=='direct';
+  const du=duel(diceFor(g,me,mc),mc.target,diceFor(g,op,oc),oc.target);let ev=0;
+  for(const a in sm)for(const b in so){const pr=sm[a]*so[b];if(!pr)continue;const v=base+CONFIG.STANCE[a].mod-CONFIG.STANCE[b].mod;
+    if(v>0)ev+=pr*(solo?ps*winValue(mc,oc,a,op.hp)-(1-ps)*pen(mc)+pen(oc):winValue(mc,oc,a,op.hp)+pen(oc));
+    else if(v<0)ev-=pr*(solo?po*winValue(oc,mc,b,me.hp)+pen(mc)-(1-po)*pen(oc):winValue(oc,mc,b,me.hp)+pen(mc));
+    else ev+=pr*(du.w*winValue(mc,oc,a,op.hp)-du.l*(winValue(oc,mc,b,me.hp)+pen(mc))-du.both*pen(mc));}
+  return ev;}
+function aiScores(g,i,oppDeck){
+  const me=g.P[i],op=g.P[1-i],seen={atk:1,grb:1,def:1};
+  for(const e of g.log)if(e&&e.cards)seen[CARD[e.cards[1-i]].type]++;
+  const pool=Object.entries(oppDeck).filter(([,n])=>n>0).map(([id,n])=>({c:CARD[id],w:n*seen[CARD[id].type]})),W=pool.reduce((s,x)=>s+x.w,0);
+  return me.hand.map(id=>pool.reduce((s,x)=>s+x.w/W*evalPair(g,me,op,CARD[id],x.c),0));}
+function aiChoose(g,i,oppDeck,rand=Math.random){
+  const sc=aiScores(g,i,oppDeck),mx=Math.max(...sc),ws=sc.map(v=>Math.exp((v-mx)/AI.TEMP)),tot=ws.reduce((s,v)=>s+v,0);
+  let r=rand()*tot;for(let h=0;h<ws.length;h++){r-=ws[h];if(r<=0)return h;}return ws.length-1;}
+function aiWorst(g,i,oppDeck){const sc=aiScores(g,i,oppDeck);return sc.indexOf(Math.min(...sc));}
+</script>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STORE='dicefight.v1';
+let saved={};try{saved=JSON.parse(localStorage.getItem(STORE)||'{}')||{};}catch(e){}
+const setup=[0,1].map(i=>{const s=(saved.setup||[])[i]||{};const deck={...Object.fromEntries(CARDS.map(c=>[c.id,0])),...(s.deck&&deckValid(s.deck)?s.deck:DEFAULT_DECK)};return{char:CHARS.some(c=>c.id===s.char)?s.char:CHARS[i].id,deck,ai:i===1&&!!s.ai};});
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify({setup}));}catch(e){}};
+let deckTab=0,G=null,sel=null,rolling=false;
+const charOf=id=>CHARS.find(c=>c.id===id);
+
+function fighter(color,flip){
+  return `<svg class="ftr" viewBox="0 0 120 160" aria-hidden="true"><g ${flip?'transform="translate(120,0) scale(-1,1)"':''}>
+  <ellipse cx="60" cy="153" rx="44" ry="6" fill="#0000004d"/>
+  <g stroke="${color}" stroke-linecap="round" fill="none"><path d="M50 98 L36 146" stroke-width="14"/><path d="M68 98 L90 146" stroke-width="14"/>
+  <path d="M46 58 L30 80 L48 88" stroke-width="11"/><path d="M72 56 L102 62" stroke-width="12"/></g>
+  <path d="M40 50 Q58 40 78 50 L72 102 L44 102 Z" fill="${color}"/><path d="M58 48 L62 100" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
+  <rect x="42" y="88" width="32" height="7" rx="2" fill="#141414"/>
+  <circle cx="58" cy="30" r="16" fill="${color}"/><path d="M42 26 H75 L90 20" stroke="#fff" stroke-width="5" fill="none"/>
+  <circle cx="106" cy="62" r="9" fill="${color}" stroke="#141414" stroke-width="2"/><path d="M34 146 H46 M84 146 H98" stroke="#141414" stroke-width="5"/></g></svg>`;
+}
+const ICON={atk:'<path d="M5 9h10v8H5z M5 9V6h10v3 M15 11h3v4h-3" fill="currentColor"/>',grb:'<path d="M3 12c3-6 6-7 9-4l-3 3c2 1 4 1 6-1l5 3c-4 6-11 7-17-1z" fill="currentColor"/>',def:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z" fill="currentColor"/>'};
+function cardHTML(id,extra=''){
+  const c=CARD[id];
+  return `<div class="cname">${esc(c.name)}</div><div class="ctype"><svg viewBox="0 0 24 24">${ICON[c.type]}</svg>${TYPES[c.type].label}</div>
+  <div class="cstat"><b>傷害 ${c.dmg}</b><b>骰 ${c.dice}</b><b>門檻 ${c.target}</b></div><div class="ctext">${esc(effectText(c))}</div>${extra}`;
+}
+function dieHTML(v,big,roll){const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[v]||[];
+  return `<div class="die${big?' big':''}${roll?' roll':''}" aria-label="${v} 點">${Array.from({length:9},(_,k)=>`<i class="${P.includes(k)?'on':''}"></i>`).join('')}</div>`;}
+
+/* 行動骰：骰面直接顯示姿態 */
+function adieHTML(k,roll){return `<div class="adie s-${k}${roll?' roll':''}" aria-label="行動骰：${CONFIG.STANCE[k].label}">${CONFIG.STANCE[k].label}</div>`;}
+/* ---------- screens ---------- */
+function show(name){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('hide',s.id!=='s-'+name));window.scrollTo(0,0);
+  if(name==='chars')renderChars();if(name==='deck')renderDeck();}
+$('#homeF1').innerHTML=fighter('#ffffff',false);$('#homeF2').innerHTML=fighter('#141414',true);
+$('#stanceRows').innerHTML=Object.entries(CONFIG.STANCE).map(([k,s])=>`<tr><td>${Object.entries(CONFIG.ACTION_FACES).filter(f=>f[1]===k).map(f=>f[0]).join('、')}</td><td>${s.label}</td><td class="n">${s.mod>0?'+':''}${s.mod}</td><td class="n">${s.dmg>0?'+':''}${s.dmg}</td></tr>`).join('');
+{const ty=t=>`<span class="ty t-${t}"><svg viewBox="0 0 24 24">${ICON[t]}</svg>${TYPES[t].label}</span>`;
+ $('#cycle').innerHTML=`<span class="lb">相剋</span>${ty('atk')}<span class="ar">克 →</span>${ty('grb')}<span class="ar">克 →</span>${ty('def')}<span class="ar">克 →</span>${ty('atk')}`;}
+$('#verTag').textContent=`DICE FIGHT v${VERSION}`;
+$('#verBtn').textContent=`v${VERSION}・更新紀錄`;
+$('#clog').innerHTML=CHANGELOG.map(c=>`<article><h3>v${c.v}${c.v===VERSION?'<span class="now">目前版本</span>':''}<small>${c.date}・${c.prd}</small></h3><ul>${c.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></article>`).join('');
+$('#libGrid').innerHTML=CARDS.map(c=>`<div class="card t-${c.type}">${cardHTML(c.id)}</div>`).join('');
+
+function renderChars(){
+  $('#charsBox').innerHTML=setup.map((s,i)=>{const c=charOf(s.char);return `<div class="cside p${i+1}"><h3>玩家 ${i+1}${s.ai?'（電腦）':''}</h3>${i===1?`<div class="cpick" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 8px">${[['0','真人操作'],['1','電腦 AI']].map(([v,t])=>`<button data-act="setAI" data-v="${v}" aria-pressed="${(s.ai?'1':'0')===v}">${t}</button>`).join('')}</div>`:''}${fighter(c.color==='#e02434'&&i===0||c.color==='#1f5fd6'&&i===1?'#ffffff':c.color,i===1)}
+    <div class="cname-big">${esc(c.name)}</div><div style="text-align:center;font-weight:700">HP ${CONFIG.HP}</div>
+    <div class="cpick">${CHARS.map(ch=>`<button data-act="pickChar" data-p="${i}" data-c="${ch.id}" aria-pressed="${ch.id===s.char}">${esc(ch.name)}</button>`).join('')}</div></div>`;}).join('');
+}
+function renderDeck(){
+  $('#deckTabs').innerHTML=[0,1].map(i=>{const v=deckValid(setup[i].deck);return `<button data-act="deckTab" data-p="${i}" aria-pressed="${deckTab===i}">${setup[i].ai?'電腦':'玩家 '+(i+1)} 牌組 ${v?'✓':'（未完成）'}</button>`;}).join('');
+  const d=setup[deckTab].deck,n=deckCount(d),v=deckValid(d);
+  const byType=t=>CARDS.filter(c=>c.type===t).reduce((s,c)=>s+d[c.id],0);
+  $('#deckHead').innerHTML=`<div><div class="count ${v?'ok':'bad'}">${n} / ${CONFIG.DECK_SIZE}</div><div class="mute">攻擊 ${byType('atk')}・擒抱 ${byType('grb')}・防禦 ${byType('def')}　｜　同名卡上限 ${CONFIG.MAX_COPIES} 張</div></div>
+   <div class="row">${v?'<span class="ok"><b>牌組完成</b></span>':`<span class="bad"><b>${n<CONFIG.DECK_SIZE?'還差 '+(CONFIG.DECK_SIZE-n)+' 張':'多了 '+(n-CONFIG.DECK_SIZE)+' 張'}</b></span>`}<button data-act="deckReset">恢復預設牌組</button></div>`;
+  $('#deckGrid').innerHTML=CARDS.map(c=>`<div class="card t-${c.type}">${cardHTML(c.id,`<div class="qty"><button data-act="qty" data-id="${c.id}" data-d="-1" ${d[c.id]<=0?'disabled':''} aria-label="減少">−</button><output>${d[c.id]}</output><button data-act="qty" data-id="${c.id}" data-d="1" ${d[c.id]>=CONFIG.MAX_COPIES||n>=CONFIG.DECK_SIZE?'disabled':''} aria-label="增加">+</button></div>`)}</div>`).join('');
+  const both=deckValid(setup[0].deck)&&deckValid(setup[1].deck);$('#startBtn').disabled=!both;$('#startBtn').title=both?'':'雙方牌組都必須剛好 30 張才能開始';
+}
+
+/* ---------- battle render ---------- */
+const PH_LABEL={ROUND_START:'回合開始',PLAYER_1_SELECT:'玩家 1 選牌',HANDOFF:'交接',PLAYER_2_SELECT:'玩家 2 選牌',REVEAL:'雙方揭示',ACTION_DICE:'行動骰',MATCHUP_CHECK:'相剋判定',POINT_DICE:'點數骰',RESOLUTION:'結算',ROUND_END:'回合結束',GAME_OVER:'遊戲結束'};
+function stChips(p){const out=[];for(const[k,r]of Object.entries(p.status)){const now=r===G.round;out.push(`<span class="st${now?'':' next'}" title="${STATUS[k].desc}">${STATUS[k].label}${now?'':'（下回合）'}</span>`);}return out.join('');}
+function renderHud(){
+  $('#hud').innerHTML=G.P.map((p,i)=>{const c=charOf(p.char);return `<div class="pl${i?' r':''}" style="--pc:var(--p${i+1})">${fighter(c.color,i===1)}<div style="flex:1"><div class="row" style="justify-content:space-between;${i?'flex-direction:row-reverse':''}"><span class="pname">${p.label}｜${esc(c.name)}</span><span class="hpn">${p.hp}</span></div>
+    <div class="hpbar"><i style="width:${p.hp/CONFIG.HP*100}%"></i></div><div class="sts">${stChips(p)}</div><div class="pilecount">牌庫 ${p.drawPile.length}・手牌 ${p.hand.length}・棄牌 ${p.discard.length}</div></div></div>`;}).join(`<div class="round">R${G.round}<small>${G.ai&&G.phase==='PLAYER_2_SELECT'?'電腦選牌':PH_LABEL[G.phase]}</small></div>`);
+}
+const revealed=()=>!['ROUND_START','PLAYER_1_SELECT','HANDOFF','PLAYER_2_SELECT'].includes(G.phase);
+function sideHTML(i){
+  const p=G.P[i],r=G.rep,pc=`style="--pc:var(--p${i+1})"`;let h='';
+  if(revealed()){const id=r&&r.cards?r.cards[i]:p.pick;h+=`<div class="slot"><div class="card t-${CARD[id].type}">${cardHTML(id)}</div></div>`;}
+  else h+=`<div class="slot" ${pc}>${p.pick?'<div class="back">LOCKED</div>':'等待選牌'}</div>`;
+  if(r&&r.action){const a=r.action[i],s=CONFIG.STANCE[a.stance];
+    h+=`<div class="dice">${adieHTML(a.stance,rolling==='action')}</div><div class="stance">${rolling==='action'?'擲骰中…':`相剋修正 ${s.mod>0?'+':''}${s.mod}`}<small>${rolling==='action'?'':a.blocked?'積極封鎖：積極→普通':'傷害修正 '+(s.dmg>0?'+':'')+s.dmg}</small></div>`;}
+  if(r&&r.points&&r.points[i]){const q=r.points[i],won=r.winner===i;
+    h+=`<div class="dice">${q.dice.map(v=>dieHTML(v,false,rolling==='points')).join('')}</div>`;
+    if(rolling!=='points')h+=`<div class="sum ${q.ok?(won||r.outcome==='tie'?'win':''):'lose'}">${q.sum} / ${q.target} ${q.ok?'成功':'失敗'}</div><div class="mute" style="font-size:13px">點數骰 ${q.n} 顆</div>`;}
+  return h;
+}
+function centerHTML(){
+  const r=G.rep,ph=G.phase;let h='';
+  if(ph==='ROUND_START')return `<div class="msg">第 ${G.round} 回合</div><p>雙方已抽 ${CONFIG.DRAW_PER_ROUND} 張牌。${G.ai?'請 <b>玩家 1</b> 選牌，電腦會在你出牌後行動。':'請 <b>玩家 1</b> 操作，玩家 2 請勿觀看螢幕。'}</p><button class="pri" data-act="beginP1">玩家 1 開始選牌</button>`;
+  if(ph==='PLAYER_2_SELECT'&&G.ai)return `<div class="msg">電腦思考中…</div><p class="mute">電腦看不到你出的牌。</p>`;
+  if(ph==='PLAYER_1_SELECT'||ph==='PLAYER_2_SELECT')return `<div class="msg">${ph==='PLAYER_1_SELECT'?'玩家 1':'玩家 2'} 選牌中</div><p class="mute">從下方手牌選擇一張技能卡並確認。</p>`;
+  if(ph==='REVEAL')return `<div class="msg">雙方揭示！</div><p>${G.P.map(p=>`${p.label}：<b>${CARD[p.pick].name}</b>（${TYPES[CARD[p.pick].type].label}）`).join('<br>')}</p><p class="mute">準備擲行動骰…</p>`;
+  if(rolling)return `<div class="msg">擲骰中…</div>`;
+  if(r&&r.matchup){const m=r.matchup,t=G.P.map(p=>TYPES[CARD[r.cards?r.cards[p.idx]:p.pick].type].label);
+    h+=`<div class="calc"><div><span>基礎相剋（${t[0]} vs ${t[1]}）</span><b>${m.base>0?'+':''}${m.base}</b></div><div><span>＋ ${G.P[0].label} 姿態</span><b>${m.m1>0?'+':''}${m.m1}</b></div><div><span>− ${G.P[1].label} 姿態</span><b>${m.m2>0?'+':''}${m.m2}</b></div><div style="border-top:1px solid var(--line);margin-top:4px;padding-top:4px"><span>最終判定值</span><b>${m.value>0?'+':''}${m.value}</b></div></div>`;}
+  if(ph==='ACTION_DICE')return `<div class="msg">相剋判定中…</div>`+h;
+  if(ph==='MATCHUP_CHECK'){
+    if(r.outcome==='direct')return `<div class="msg">${G.P[r.winner].label} 相剋成功，直接命中！</div>`+h;
+    if(r.outcome==='solo')return `<div class="msg">${G.P[r.roller].label} 取得優勢！擲點數骰，達門檻才命中</div>`+h;
+    return `<div class="msg">判定值為 0，進入點數骰對決！</div>`+h;}
+  if(ph==='POINT_DICE'){const msg=r.outcome==='solo'?`${G.P[r.winner].label} 點數骰成功，攻擊命中！`:r.outcome==='soloFail'?`${G.P[r.roller].label} 點數骰失敗，攻擊落空！`:r.winner!=null?`${G.P[r.winner].label} 點數骰勝出！`:r.outcome==='tie'?'點數相同，平局！':'雙方都失敗！';return `<div class="msg">${msg}</div>`+h;}
+  if(ph==='ROUND_END'||ph==='GAME_OVER'){const dm=r.damage;
+    return `<div class="msg">${r.winner!=null?G.P[r.winner].label+' 贏下本回合':'本回合無勝方'}</div><div class="row" style="justify-content:center;gap:24px">${[0,1].map(i=>`<div><div class="mute" style="font-size:13px">${G.P[i].label} 受到</div><div class="dmg" style="color:var(--p${i+1})">${dm[i]}</div></div>`).join('')}</div>
+      <div class="calc" style="font-size:14px">${r.lines.map(l=>`<p style="margin:2px 0">${esc(l)}</p>`).join('')}</div>${ph==='ROUND_END'?'<button class="pri" data-act="next">下一回合</button>':'<button class="pri" data-act="showOver">查看結果</button>'}`;}
+  return h;
+}
+function renderHand(){
+  const ph=G.phase,i=ph==='PLAYER_1_SELECT'?0:ph==='PLAYER_2_SELECT'&&!G.ai?1:-1;
+  if(i<0){$('#hand').innerHTML=`<div class="handinfo"><b>手牌</b><span class="mute">${ph==='HANDOFF'||ph==='ROUND_START'?'手牌已隱藏，輪到操作的玩家時才會顯示。':'雙方手牌已隱藏。'}</span></div>`;return;}
+  const p=G.P[i],nd=needDiscard(G,i);
+  $('#hand').innerHTML=`<div class="handinfo"><b>${p.label} 的手牌（${p.hand.length}/${CONFIG.HAND_LIMIT}）</b>${nd?`<span class="warn">手牌超過上限，請先棄置 ${nd} 張</span>`:''}
+   <div class="row">${nd?`<button data-act="discard" ${sel==null?'disabled':''}>棄置所選卡牌</button>`:`<button class="pri" data-act="confirm" ${sel==null?'disabled':''}>確認出牌${sel!=null?'：'+esc(CARD[p.hand[sel]].name):''}</button>`}</div></div>
+   <div class="handcards">${p.hand.map((id,h)=>`<button class="card t-${CARD[id].type}" data-act="sel" data-h="${h}" aria-pressed="${sel===h}">${cardHTML(id)}</button>`).join('')}</div>
+   ${Object.keys(p.status).some(k=>p.status[k]===G.round)?`<p class="mute" style="margin:4px 0 0;font-size:14px">本回合生效：${Object.keys(p.status).filter(k=>p.status[k]===G.round).map(k=>STATUS[k].label+'（'+STATUS[k].desc+'）').join('、')}</p>`:''}`;
+}
+function renderLog(){
+  $('#log').innerHTML=G.log.filter(e=>typeof e==='object').map(e=>`<p><b>R${e.round}</b>　${e.cards.map(id=>CARD[id].name).join(' vs ')}｜姿態 ${e.action.map(a=>CONFIG.STANCE[a.stance].label).join(' / ')}｜判定值 ${e.matchup.value}${e.points?`｜點數 ${e.points.map(q=>q?q.sum:'—').join(' : ')}`:''}<br>${e.lines.map(esc).join('；')}<br><span class="mute">HP ${e.hp.join(' : ')}</span></p>`).join('')||'<p class="mute">尚無紀錄。</p>';
+  const notes=G.log.filter(e=>typeof e==='string');if(notes.length){$('#log').insertAdjacentHTML('afterbegin',notes.map(n=>`<p class="mute">${esc(n)}</p>`).join(''));G.log=G.log.filter(e=>typeof e==='object');}
+}
+function renderOverlay(){
+  const ov=$('#ov');
+  if(G&&G.phase==='HANDOFF'){ov.className='ov p2';ov.innerHTML=`<div class="ovbox"><h2>玩家 1 已完成操作</h2><p>請將設備交給玩家 2。</p><button class="pri" data-act="beginP2">玩家 2 開始操作</button></div>`;ov.querySelector('button').focus();return;}
+  if(G&&G.phase==='GAME_OVER'&&G.showOver){const w=G.winner;const c=w!=null?charOf(G.P[w].char):null;
+    ov.className='ov'+(w!=null?' p'+(w+1):'');ov.innerHTML=`<div class="ovbox">${c?fighter('#ffffff',w===1):''}<h2>${w!=null?(G.P[w].ai?'電腦勝利！':G.P[w].label+' 勝利！'):'雙方倒地，平手！'}</h2><p>${c?esc(c.name)+' 以剩餘 '+G.P[w].hp+' HP 擊敗對手。':''}共進行 ${G.round} 回合。</p><div class="row" style="justify-content:center"><button class="pri" data-act="rematch">再戰一場</button><button data-act="quit">回到首頁</button></div></div>`;return;}
+  ov.className='ov hide';ov.innerHTML='';
+}
+function renderBattle(){if(!G)return;renderHud();$('#arena').innerHTML=`<div class="side">${sideHTML(0)}</div><div class="center">${centerHTML()}</div><div class="side">${sideHTML(1)}</div>`;renderHand();renderLog();renderOverlay();$('#devQ').textContent=DICE.queue.length?`待用：${DICE.queue.join(',')}`:'目前為隨機';}
+
+function animate(kind,done){
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce){renderBattle();done&&done();return;}
+  rolling=kind;renderBattle();
+  const t=setInterval(()=>{document.querySelectorAll('.die.roll').forEach(d=>{const v=1+Math.floor(Math.random()*6);d.outerHTML=dieHTML(v,d.classList.contains('big'),true);});
+    document.querySelectorAll('.adie.roll').forEach(d=>{const k=['agg','nor','cau'][Math.floor(Math.random()*3)];d.outerHTML=adieHTML(k,true);});},90);
+  setTimeout(()=>{clearInterval(t);rolling=false;renderBattle();done&&done();},700);
+}
+/* 電腦回合：跳過交接畫面，電腦自行棄牌與出牌 */
+function aiTurn(){
+  const g=G;if(g.phase!=='HANDOFF')return;g.phase='PLAYER_2_SELECT';auto=true;renderBattle();
+  setTimeout(()=>{if(G!==g){auto=false;return;}const od=setup[0].deck;
+    while(needDiscard(g,1))discardFromHand(g,1,aiWorst(g,1,od));
+    lockPick(g,1,aiChoose(g,1,od));autoPlay();},900);
+}
+/* 雙方確認後自動進行：揭示 → 行動骰 → 相剋判定 →（點數骰）→ 結算 */
+let auto=false;
+function autoPlay(){
+  const g=G,wait=(ms,f)=>setTimeout(()=>{if(G!==g){auto=false;return;}f();},ms);
+  const finish=()=>{stepResolve(g);auto=false;renderBattle();};
+  auto=true;renderBattle();
+  wait(700,()=>{if(!stepAction(g))return finish();animate('action',()=>wait(500,()=>{
+    stepMatchup(g);renderBattle();
+    if(g.rep.outcome!=='direct')wait(900,()=>{stepPoints(g);animate('points',()=>wait(700,finish));});
+    else wait(1000,finish);
+  }));});
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;if((rolling||auto)&&b.dataset.act!=='quit')return;const a=b.dataset.act,d=b.dataset;
+  if(a==='go')show(d.to);
+  else if(a==='pickChar'){setup[+d.p].char=d.c;save();renderChars();}
+  else if(a==='setAI'){setup[1].ai=d.v==='1';save();renderChars();}
+  else if(a==='deckTab'){deckTab=+d.p;renderDeck();}
+  else if(a==='qty'){const dk=setup[deckTab].deck,v=dk[d.id]+(+d.d);if(v>=0&&v<=CONFIG.MAX_COPIES&&(+d.d<0||deckCount(dk)<CONFIG.DECK_SIZE)){dk[d.id]=v;save();}renderDeck();}
+  else if(a==='deckReset'){setup[deckTab].deck={...DEFAULT_DECK};save();renderDeck();}
+  else if(a==='startGame'||a==='rematch'){if(!deckValid(setup[0].deck)||!deckValid(setup[1].deck))return;G=newGame(setup);G.ai=!!setup[1].ai;sel=null;show('battle');renderBattle();}
+  else if(a==='quit'){G=null;renderOverlay();show('home');}
+  else if(!G)return;
+  else if(a==='beginP1'&&G.phase==='ROUND_START'){G.phase='PLAYER_1_SELECT';sel=null;renderBattle();}
+  else if(a==='sel'){sel=+d.h;renderHand();}
+  else if(a==='discard'){const i=G.phase==='PLAYER_1_SELECT'?0:1;if(sel!=null&&discardFromHand(G,i,sel)){sel=null;renderBattle();}}
+  else if(a==='confirm'){const i=G.phase==='PLAYER_1_SELECT'?0:G.phase==='PLAYER_2_SELECT'?1:-1;if(i>=0&&lockPick(G,i,sel)){sel=null;window.scrollTo(0,0);if(G.phase==='REVEAL')autoPlay();else if(G.ai)aiTurn();else renderBattle();}}
+  else if(a==='beginP2'&&G.phase==='HANDOFF'){G.phase='PLAYER_2_SELECT';sel=null;renderBattle();}
+  else if(a==='rollAction'){if(stepAction(G))animate('action');}
+  else if(a==='matchup'){if(stepMatchup(G))renderBattle();}
+  else if(a==='rollPoints'){if(stepPoints(G))animate('points');}
+  else if(a==='resolve'){if(stepResolve(G))renderBattle();}
+  else if(a==='next'){if(nextRound(G)){sel=null;renderBattle();window.scrollTo(0,0);}}
+  else if(a==='showOver'&&G.phase==='GAME_OVER'){G.showOver=true;renderOverlay();}
+  else if(a==='devSet'){DICE.queue=$('#devInput').value.split(/[,\s，]+/).map(Number).filter(v=>v>=1&&v<=6);renderBattle();}
+  else if(a==='devClear'){DICE.queue=[];$('#devInput').value='';renderBattle();}
+});
+show('home');
+}
+</script>
+</body>
+</html>
