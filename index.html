@@ -56,7 +56,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
         <button data-act="go" data-to="rules">遊戲規則</button>
         <button data-act="go" data-to="cards">卡牌資料</button>
       </div>
-      <button class="ver" data-act="go" data-to="log" id="verBtn">v3.2.2・更新紀錄</button>
+      <button class="ver" data-act="go" data-to="log" id="verBtn">v3.3.0・更新紀錄</button>
     </div>
   </div>
 </section>
@@ -248,7 +248,8 @@ const CONFIG={HP:50,DECK_SIZE:30,MAX_COPIES:3,START_HAND:5,DRAW_PER_ROUND:1,HAND
   COUNTER_BONUS_DIE:1, /* 克制方擲點數骰時額外增加的骰子數 */
   NEXT_ROUND_MS:10000,
   /* 角色特性參數 */
-  HAYATE_BONUS:[1,4], /* 赤羽 隼「豪腕」追加傷害範圍 */
+  HAYATE_BONUS:[1,6], /* 赤羽 隼「豪腕」追加傷害範圍 */
+  ARASHI_MIN:12, /* 翠嵐「洞察」：點數骰總和達此值才觸發 */
   RIN_FOLLOW_MIN:10, /* 蒼牙 凜「連擊」：點數骰總和達此值可追擊 */
   GOU_HEAL:5, /* 橙鐵 剛「鐵壁」：防禦成功回復量 */
   GOU_FOLLOW_RATE:0.5, /* 橙鐵 剛「鐵壁」追擊的傷害倍率（無條件捨去） */ /* 回合結果顯示多久後自動進入下一回合 */
@@ -272,8 +273,9 @@ const CARDS=[
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const DEFAULT_DECK={c01:3,c02:3,c03:3,c04:3,c05:1,c06:3,c07:3,c08:2,c09:3,c10:2,c11:2,c12:2};
 /* ====== 版本 ====== */
-const VERSION='3.2.2';
+const VERSION='3.3.0';
 const CHANGELOG=[
+ {v:'3.3.0',date:'2026-12-10',prd:'PRD v3.0',items:['翠嵐「洞察」改為點數骰總和 ≥ 12 才觸發','赤羽 隼「豪腕」骰改為 1~6']},
  {v:'3.2.2',date:'2026-12-10',prd:'PRD v3.0',items:['連擊、鐵壁可追擊但手上沒有攻擊卡時，結果會註明「手上沒有攻擊卡，無法追擊」']},
  {v:'3.2.1',date:'2026-12-10',prd:'PRD v3.0',items:['橙鐵 剛「鐵壁」觸發條件改為：出防禦卡且點數骰通過判定（達門檻）即觸發，不論是否贏下回合、對手出什麼牌']},
  {v:'3.2.0',date:'2026-12-10',prd:'PRD v3.0',items:['橙鐵 剛「鐵壁」：擋下攻擊回復 5 HP 後，可再打出一張攻擊卡追擊（擲 3 顆骰，達門檻命中，傷害 50%、無條件捨去）']},
@@ -297,9 +299,9 @@ const CHANGELOG=[
  {v:'1.0.1',date:'2026-12-10',prd:'PRD v1.0',items:['對戰畫面右上角顯示相剋關係','雙方出牌確認後自動揭示、擲骰、判定與結算']},
  {v:'1.0.0',date:'2026-12-10',prd:'PRD v1.0',items:['依 PRD v1.0 完成雙人本機對戰 MVP']}];
 const CHARS=[
- {id:'hayate',name:'赤羽 隼',color:'#e02434',cls:'力量',trait:'豪腕',desc:'技能命中或反擊造成傷害時，擲一顆 1~4 的豪腕骰，追加擲出的傷害'},
+ {id:'hayate',name:'赤羽 隼',color:'#e02434',cls:'力量',trait:'豪腕',desc:'技能命中或反擊造成傷害時，擲一顆 1~6 的豪腕骰，追加擲出的傷害'},
  {id:'rin',name:'蒼牙 凜',color:'#1f5fd6',cls:'敏捷',trait:'連擊',desc:'點數骰總和達 10 點以上時，可再從手牌打出一張攻擊卡追擊（擲 3 顆骰，達門檻才命中）'},
- {id:'arashi',name:'翠嵐',color:'#14946b',cls:'技巧',trait:'洞察',desc:'點數骰達到門檻時，對手下一回合點數骰 −1 顆'},
+ {id:'arashi',name:'翠嵐',color:'#14946b',cls:'技巧',trait:'洞察',desc:'點數骰總和達 12 點以上（且過門檻）時，對手下一回合點數骰 −1 顆'},
  {id:'gou',name:'橙鐵 剛',color:'#e07a1f',cls:'力量',trait:'鐵壁',desc:'出防禦卡且點數骰通過判定（達門檻）時，回復 5 HP，並可再打出一張攻擊卡追擊（擲 3 顆骰，達門檻才命中，傷害減半、無條件捨去）'}];
 const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 
@@ -420,7 +422,7 @@ function stepResolve(g){
   /* 橙鐵 剛「鐵壁」：出防禦卡且點數骰通過判定（達門檻）→ 回復 HP，並可追擊 */
   g.P.forEach(p=>{if(p.char==='gou'&&p.hp>0&&CARD[p.pick].type==='def'&&r.points&&r.points[p.idx]&&r.points[p.idx].ok){const before=p.hp;p.hp=Math.min(CONFIG.HP,p.hp+CONFIG.GOU_HEAL);r.heal=r.heal||[0,0];r.heal[p.idx]=p.hp-before;lines.push(`${p.label}（${CHAR.gou.name}）特性「鐵壁」：防禦通過判定，回復 ${p.hp-before} HP`);r.gouFollow=p.idx;}});
   /* 翠嵐「洞察」：點數骰達門檻 → 對手下回合點數骰 −1 */
-  g.P.forEach(p=>{if(p.char==='arashi'&&r.points&&r.points[p.idx]&&r.points[p.idx].ok){const o=g.P[1-p.idx];applyStatus(g,o,'suppress',{card:'洞察',by:p.label,trait:true});lines.push(`${p.label}（${CHAR.arashi.name}）特性「洞察」：${o.label} 下一回合點數骰 −1 顆`);}});
+  g.P.forEach(p=>{if(p.char==='arashi'&&r.points&&r.points[p.idx]&&r.points[p.idx].ok&&r.points[p.idx].sum>=CONFIG.ARASHI_MIN){const o=g.P[1-p.idx];applyStatus(g,o,'suppress',{card:'洞察',by:p.label,trait:true});lines.push(`${p.label}（${CHAR.arashi.name}）特性「洞察」：${o.label} 下一回合點數骰 −1 顆`);}});
   r.lines=lines;r.cards=g.P.map(p=>p.pick);r.follows=[];
   g.P.forEach(p=>p.discard.push(p.pick));
   /* 蒼牙 凜「連擊」：點數骰總和 ≥ 10 且手上有攻擊卡 → 進入追擊 */
@@ -650,7 +652,7 @@ function renderBattle(){if(!G)return;renderHud();$('#arena').innerHTML=`<div cla
 function animate(kind,done){
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce){renderBattle();done&&done();return;}
   rolling=kind;renderBattle();
-  const t=setInterval(()=>{document.querySelectorAll('.die.roll').forEach(d=>{const v=kind==='bonus'?1+Math.floor(Math.random()*4):1+Math.floor(Math.random()*6);d.outerHTML=dieHTML(v,d.classList.contains('big'),true);});},90);
+  const t=setInterval(()=>{document.querySelectorAll('.die.roll').forEach(d=>{const v=kind==='bonus'?CONFIG.HAYATE_BONUS[0]+Math.floor(Math.random()*(CONFIG.HAYATE_BONUS[1]-CONFIG.HAYATE_BONUS[0]+1)):1+Math.floor(Math.random()*6);d.outerHTML=dieHTML(v,d.classList.contains('big'),true);});},90);
   setTimeout(()=>{clearInterval(t);rolling=false;renderBattle();done&&done();},700);
 }
 /* 結算後：追擊 → 回合結束倒數 → 或勝負畫面 */
