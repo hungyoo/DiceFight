@@ -56,7 +56,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
         <button data-act="go" data-to="rules">遊戲規則</button>
         <button data-act="go" data-to="cards">卡牌資料</button>
       </div>
-      <button class="ver" data-act="go" data-to="log" id="verBtn">v2.4.0・更新紀錄</button>
+      <button class="ver" data-act="go" data-to="log" id="verBtn">v2.4.1・更新紀錄</button>
     </div>
   </div>
 </section>
@@ -260,8 +260,9 @@ const CARDS=[
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const DEFAULT_DECK={c01:3,c02:3,c03:3,c04:3,c05:1,c06:3,c07:3,c08:2,c09:3,c10:2,c11:2,c12:2};
 /* ====== 版本 ====== */
-const VERSION='2.4.0';
+const VERSION='2.4.1';
 const CHANGELOG=[
+ {v:'2.4.1',date:'2026-12-10',prd:'PRD v2.0',items:['防禦卡對防禦卡時，結果改顯示「雙方防守，沒有攻擊發生」，避免誤以為點數較高卻平手']},
  {v:'2.4.0',date:'2026-12-10',prd:'PRD v2.0',items:['所有技能卡固定擲 3 顆點數骰，只有克制（+1）或技能效果（點數壓制 −1、閃避餘裕 +1）會改變骰數','卡牌不再顯示個別骰數']},
  {v:'2.3.3',date:'2026-12-10',prd:'PRD v2.0',items:['自動進入下一回合的倒數由 3 秒延長為 10 秒']},
  {v:'2.3.2',date:'2026-12-10',prd:'PRD v2.0',items:['取消「玩家 1 開始選牌」按鈕，每回合直接進入選牌','加回「繼續下一回合」按鈕，可立即進入下一回合；不按則 3 秒後自動進入']},
@@ -370,7 +371,7 @@ function stepResolve(g){
       const d=Math.max(0,wc.dmg+ctx.bonus);r.damage[L.idx]=hit(L,d);
       lines.push(`${W.label} 的「${wc.name}」命中！傷害 ${ctx.bonus?wc.dmg+' + '+ctx.bonus+' = ':''}${d}`);
     }else if(lc.type==='def'){
-      lines.push(`${W.label} 勝出，但雙方都是防禦卡，沒有攻擊可抵銷。`);
+      r.standoff=true;lines.push(`雙方都採取防守，沒有攻擊發生（${W.label} 點數較高，但沒有攻擊可以抵擋）。`);
     }else{
       runEffects(g,wc.onWin,W,L,ctx);
       lines.push(`${W.label} 的「${wc.name}」完全抵銷了「${lc.name}」！`);
@@ -515,7 +516,7 @@ function centerHTML(){
     return `<div class="msg">同類型對撞，雙方擲點數骰對決！</div>`+h;}
   if(ph==='POINT_DICE'){const msg=r.outcome==='solo'?`${G.P[r.winner].label} 點數骰成功，攻擊命中！`:r.outcome==='soloFail'?`${G.P[r.roller].label} 點數骰失敗，攻擊落空！`:r.winner!=null?`${G.P[r.winner].label} 點數骰勝出！`:r.outcome==='tie'?'點數相同，平局！':'雙方都未過門檻，平手！';return `<div class="msg">${msg}</div>`+h;}
   if(ph==='ROUND_END'||ph==='GAME_OVER'){const dm=r.damage;
-    return `<div class="msg">${r.winner!=null?G.P[r.winner].label+' 贏下本回合':'本回合無勝方'}</div><div class="row" style="justify-content:center;gap:24px">${[0,1].map(i=>`<div><div class="mute" style="font-size:13px">${G.P[i].label} 受到</div><div class="dmg" style="color:var(--p${i+1})">${dm[i]}</div></div>`).join('')}</div>
+    return `<div class="msg">${r.standoff?'雙方防守，沒有攻擊發生':r.winner!=null?G.P[r.winner].label+' 贏下本回合':'本回合無勝方'}</div><div class="row" style="justify-content:center;gap:24px">${[0,1].map(i=>`<div><div class="mute" style="font-size:13px">${G.P[i].label} 受到</div><div class="dmg" style="color:var(--p${i+1})">${dm[i]}</div></div>`).join('')}</div>
       <div class="calc" style="font-size:14px">${r.lines.map(l=>`<p style="margin:2px 0">${esc(l)}</p>`).join('')}</div><div class="nextbar"><i style="animation-duration:${ph==='ROUND_END'?CONFIG.NEXT_ROUND_MS:CONFIG.GAME_OVER_MS}ms"></i></div>${ph==='ROUND_END'?`<button class="pri" data-act="next">繼續下一回合</button><p class="mute" style="margin:0;font-size:14px">${CONFIG.NEXT_ROUND_MS/1000} 秒後自動進入下一回合</p>`:'<p class="mute" style="margin:0;font-size:14px">即將顯示勝負結果…</p>'}`;}
   return h;
 }
