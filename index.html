@@ -56,7 +56,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
         <button data-act="go" data-to="rules">遊戲規則</button>
         <button data-act="go" data-to="cards">卡牌資料</button>
       </div>
-      <button class="ver" data-act="go" data-to="log" id="verBtn">v2.4.2・更新紀錄</button>
+      <button class="ver" data-act="go" data-to="log" id="verBtn">v2.5.0・更新紀錄</button>
     </div>
   </div>
 </section>
@@ -72,7 +72,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 <section id="s-rules" class="screen band hide"><div class="wrap">
   <div class="topbar"><h2>遊戲規則</h2><button data-act="go" data-to="home">返回首頁</button></div>
   <div class="rules">
-    <div><h3>勝利條件</h3><p>雙方各 100 HP。對手 HP 歸零即獲勝。每回合雙方秘密各出一張技能卡，同時揭示後擲骰判定。</p>
+    <div><h3>勝利條件</h3><p>雙方各 50 HP。對手 HP 歸零即獲勝。每回合雙方秘密各出一張技能卡，同時揭示後擲骰判定。</p>
       <h3>類型相剋</h3><p><b>攻擊</b> 克 <b>擒抱</b>，<b>擒抱</b> 克 <b>防禦</b>，<b>防禦</b> 克 <b>攻擊</b>。克制 +1、被克 −1、同類 0。</p></div>
     <div><h3>判定</h3><p>雙方揭示後只看卡牌類型：</p><ul><li><b>克制對方</b>：雙方都擲點數骰，你<b>多擲 1 顆</b>。</li><li><b>被對方克制</b>：雙方都擲點數骰，對方多擲 1 顆。</li><li><b>同類型</b>：雙方擲點數骰，都不加骰。</li></ul><p>接著依下方「點數骰對決」比勝負。</p></div>
     <div><h3>點數骰對決</h3><p>每張技能卡固定擲 3 顆點數骰（克制方多 1 顆，技能效果另計），總和 ≥ 卡牌的成功門檻即成功。都成功時比總和，高者勝；總和相同為平局（無傷害、無效果），直接進入下一回合。都沒過門檻則平手：沒有攻擊產生，雙方都不造成傷害，但雙方卡牌的失敗懲罰仍會套用。</p>
@@ -236,7 +236,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 
 <script id="engine">
 /* ====== 可調整參數（集中管理） ====== */
-const CONFIG={HP:100,DECK_SIZE:30,MAX_COPIES:3,START_HAND:5,DRAW_PER_ROUND:1,HAND_LIMIT:7,DIE_SIDES:6,MIN_POINT_DICE:1,
+const CONFIG={HP:50,DECK_SIZE:30,MAX_COPIES:3,START_HAND:5,DRAW_PER_ROUND:1,HAND_LIMIT:7,DIE_SIDES:6,MIN_POINT_DICE:1,
   BASE_DICE:3, /* 每張技能卡固定擲 3 顆點數骰；只有克制或技能效果會增減 */
   /* 相剋成立時：'duel' = 雙方都擲點數骰、克制方多擲骰後比勝負（v2.2）；
      'roll' = 只有克制方擲點數骰，達門檻才命中（v2.1）；'direct' = 克制方直接命中、不擲骰 */
@@ -264,8 +264,9 @@ const CARDS=[
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const DEFAULT_DECK={c01:3,c02:3,c03:3,c04:3,c05:1,c06:3,c07:3,c08:2,c09:3,c10:2,c11:2,c12:2};
 /* ====== 版本 ====== */
-const VERSION='2.4.2';
+const VERSION='2.5.0';
 const CHANGELOG=[
+ {v:'2.5.0',date:'2026-12-10',prd:'PRD v2.0',items:['雙方生命值由 100 調整為 50']},
  {v:'2.4.2',date:'2026-12-10',prd:'PRD v2.0',items:['技能影響下一回合時，被影響的一方會看到說明：回合結果顯示「下回合受到影響」、下一回合選牌時顯示「本回合生效中」，並註明效果來源','擲骰結果註明骰數與門檻的加減原因（克制、點數壓制、閃避餘裕、門檻壓制）','HP 下方的狀態標籤直接寫出效果內容']},
  {v:'2.4.1',date:'2026-12-10',prd:'PRD v2.0',items:['防禦卡對防禦卡時，結果改顯示「雙方防守，沒有攻擊發生」，避免誤以為點數較高卻平手']},
  {v:'2.4.0',date:'2026-12-10',prd:'PRD v2.0',items:['所有技能卡固定擲 3 顆點數骰，只有克制（+1）或技能效果（點數壓制 −1、閃避餘裕 +1）會改變骰數','卡牌不再顯示個別骰數']},
