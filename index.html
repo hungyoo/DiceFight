@@ -56,7 +56,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
         <button data-act="go" data-to="rules">遊戲規則</button>
         <button data-act="go" data-to="cards">卡牌資料</button>
       </div>
-      <button class="ver" data-act="go" data-to="log" id="verBtn">v2.3.0・更新紀錄</button>
+      <button class="ver" data-act="go" data-to="log" id="verBtn">v2.3.1・更新紀錄</button>
     </div>
   </div>
 </section>
@@ -170,6 +170,8 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .die i{width:7px;height:7px;border-radius:50%;background:#141414;place-self:center;visibility:hidden}.die i.on{visibility:visible}
 .die.big{width:56px;height:56px}.die.big i{width:9px;height:9px}
 .die.roll{animation:shake .12s linear infinite}
+.nextbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.nextbar i{display:block;height:100%;width:100%;background:var(--acc);transform-origin:left;animation:drain linear forwards}
+@keyframes drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .verdict{font:900 18px "Noto Sans TC",sans-serif;border:2px solid var(--line);border-radius:999px;padding:4px 16px;color:var(--mute)}.verdict.up{background:var(--acc);border-color:#141414;color:#141414}.verdict.down{opacity:.7}
 @keyframes shake{0%{transform:rotate(-12deg)}50%{transform:rotate(12deg) translateY(-3px)}100%{transform:rotate(-12deg)}}
 .sum{font:22px Anton,sans-serif;text-align:center}.sum.win{color:#1a8a4a}.sum.lose{color:var(--mute)}
@@ -235,7 +237,9 @@ const CONFIG={HP:100,DECK_SIZE:30,MAX_COPIES:3,START_HAND:5,DRAW_PER_ROUND:1,HAN
      'roll' = 只有克制方擲點數骰，達門檻才命中（v2.1）；'direct' = 克制方直接命中、不擲骰 */
   ADVANTAGE_MODE:'duel',
   THRESH_UP:2, /* 門檻壓制：成功門檻增加值 */
-  COUNTER_BONUS_DIE:1 /* 克制方擲點數骰時額外增加的骰子數 */};
+  COUNTER_BONUS_DIE:1, /* 克制方擲點數骰時額外增加的骰子數 */
+  NEXT_ROUND_MS:3000, /* 回合結果顯示多久後自動進入下一回合 */
+  GAME_OVER_MS:2000 /* 擊倒後多久顯示勝負畫面 */};
 const TYPES={atk:{label:'攻擊',beats:'grb'},grb:{label:'擒抱',beats:'def'},def:{label:'防禦',beats:'atk'}};
 const STATUS={suppress:{label:'點數壓制',desc:'點數骰 −1 顆'},threshUp:{label:'門檻壓制',desc:'成功門檻 +2'},bonusDie:{label:'閃避餘裕',desc:'點數骰 +1 顆'}};
 /* ====== 卡牌資料（獨立管理） ====== */
@@ -255,8 +259,9 @@ const CARDS=[
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const DEFAULT_DECK={c01:3,c02:3,c03:3,c04:3,c05:1,c06:3,c07:3,c08:2,c09:3,c10:2,c11:2,c12:2};
 /* ====== 版本 ====== */
-const VERSION='2.3.0';
+const VERSION='2.3.1';
 const CHANGELOG=[
+ {v:'2.3.1',date:'2026-12-10',prd:'PRD v2.0',items:['取消「下一回合」按鈕：回合結果顯示約 3 秒後自動進入下一回合','擊倒後約 2 秒自動顯示勝負畫面']},
  {v:'2.3.0',date:'2026-12-10',prd:'PRD v2.0',items:['所有技能卡成功門檻下修 40%（四捨五入），例如快速直拳 8 → 5、蓄力重擊 19 → 11']},
  {v:'2.2.0',date:'2026-12-10',prd:'PRD v2.0',items:['被克制的一方也能擲點數骰：每回合雙方都擲骰，克制方多擲 1 顆','雙方都過門檻比總和，高者贏；只有一方過門檻則該方贏；都沒過門檻為平手，沒有攻擊產生，但仍套用失敗懲罰']},
  {v:'2.1.0',date:'2026-12-10',prd:'PRD v2.0',items:['克制方單獨擲點數骰時多擲 1 顆，提高相剋成立後的命中率']},
@@ -507,7 +512,7 @@ function centerHTML(){
   if(ph==='POINT_DICE'){const msg=r.outcome==='solo'?`${G.P[r.winner].label} 點數骰成功，攻擊命中！`:r.outcome==='soloFail'?`${G.P[r.roller].label} 點數骰失敗，攻擊落空！`:r.winner!=null?`${G.P[r.winner].label} 點數骰勝出！`:r.outcome==='tie'?'點數相同，平局！':'雙方都未過門檻，平手！';return `<div class="msg">${msg}</div>`+h;}
   if(ph==='ROUND_END'||ph==='GAME_OVER'){const dm=r.damage;
     return `<div class="msg">${r.winner!=null?G.P[r.winner].label+' 贏下本回合':'本回合無勝方'}</div><div class="row" style="justify-content:center;gap:24px">${[0,1].map(i=>`<div><div class="mute" style="font-size:13px">${G.P[i].label} 受到</div><div class="dmg" style="color:var(--p${i+1})">${dm[i]}</div></div>`).join('')}</div>
-      <div class="calc" style="font-size:14px">${r.lines.map(l=>`<p style="margin:2px 0">${esc(l)}</p>`).join('')}</div>${ph==='ROUND_END'?'<button class="pri" data-act="next">下一回合</button>':'<button class="pri" data-act="showOver">查看結果</button>'}`;}
+      <div class="calc" style="font-size:14px">${r.lines.map(l=>`<p style="margin:2px 0">${esc(l)}</p>`).join('')}</div><div class="nextbar"><i style="animation-duration:${ph==='ROUND_END'?CONFIG.NEXT_ROUND_MS:CONFIG.GAME_OVER_MS}ms"></i></div><p class="mute" style="margin:0;font-size:14px">${ph==='ROUND_END'?'即將進入下一回合…':'即將顯示勝負結果…'}</p>`;}
   return h;
 }
 function renderHand(){
@@ -549,7 +554,10 @@ function aiTurn(){
 let auto=false;
 function autoPlay(){
   const g=G,wait=(ms,f)=>setTimeout(()=>{if(G!==g){auto=false;return;}f();},ms);
-  const finish=()=>{stepResolve(g);auto=false;renderBattle();};
+  const finish=()=>{stepResolve(g);renderBattle();
+    if(g.phase==='ROUND_END')wait(CONFIG.NEXT_ROUND_MS,()=>{auto=false;if(nextRound(g)){sel=null;renderBattle();window.scrollTo(0,0);}});
+    else if(g.phase==='GAME_OVER')wait(CONFIG.GAME_OVER_MS,()=>{auto=false;g.showOver=true;renderBattle();});
+    else auto=false;};
   auto=true;renderBattle();
   wait(900,()=>{if(!stepMatchup(g))return finish();renderBattle();
     if(g.rep.outcome!=='direct')wait(900,()=>{stepPoints(g);animate('points',()=>wait(700,finish));});
@@ -577,8 +585,6 @@ document.addEventListener('click',e=>{
   else if(a==='matchup'){if(stepMatchup(G))renderBattle();}
   else if(a==='rollPoints'){if(stepPoints(G))animate('points');}
   else if(a==='resolve'){if(stepResolve(G))renderBattle();}
-  else if(a==='next'){if(nextRound(G)){sel=null;renderBattle();window.scrollTo(0,0);}}
-  else if(a==='showOver'&&G.phase==='GAME_OVER'){G.showOver=true;renderOverlay();}
   else if(a==='devSet'){DICE.queue=$('#devInput').value.split(/[,\s，]+/).map(Number).filter(v=>v>=1&&v<=6);renderBattle();}
   else if(a==='devClear'){DICE.queue=[];$('#devInput').value='';renderBattle();}
 });
