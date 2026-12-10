@@ -56,7 +56,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
         <button data-act="go" data-to="rules">遊戲規則</button>
         <button data-act="go" data-to="cards">卡牌資料</button>
       </div>
-      <button class="ver" data-act="go" data-to="log" id="verBtn">v2.4.1・更新紀錄</button>
+      <button class="ver" data-act="go" data-to="log" id="verBtn">v2.4.2・更新紀錄</button>
     </div>
   </div>
 </section>
@@ -170,6 +170,10 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .die i{width:7px;height:7px;border-radius:50%;background:#141414;place-self:center;visibility:hidden}.die i.on{visibility:visible}
 .die.big{width:56px;height:56px}.die.big i{width:9px;height:9px}
 .die.roll{animation:shake .12s linear infinite}
+.fxbox{width:min(100%,240px);border-radius:12px;padding:8px 12px;font-size:14px;text-align:left;border:2px solid #141414;background:var(--acc);color:#141414}
+.fxbox.next{background:var(--panel);color:var(--ink);border:2px dashed var(--mute)}
+.fxbox ul{margin:4px 0 0;padding-left:18px}.fxbox small{display:block;opacity:.75;font-size:13px}
+.hand .fxbox{width:auto;margin:8px 0 4px}
 .nextbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.nextbar i{display:block;height:100%;width:100%;background:var(--acc);transform-origin:left;animation:drain linear forwards}
 @keyframes drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .verdict{font:900 18px "Noto Sans TC",sans-serif;border:2px solid var(--line);border-radius:999px;padding:4px 16px;color:var(--mute)}.verdict.up{background:var(--acc);border-color:#141414;color:#141414}.verdict.down{opacity:.7}
@@ -260,8 +264,9 @@ const CARDS=[
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const DEFAULT_DECK={c01:3,c02:3,c03:3,c04:3,c05:1,c06:3,c07:3,c08:2,c09:3,c10:2,c11:2,c12:2};
 /* ====== 版本 ====== */
-const VERSION='2.4.1';
+const VERSION='2.4.2';
 const CHANGELOG=[
+ {v:'2.4.2',date:'2026-12-10',prd:'PRD v2.0',items:['技能影響下一回合時，被影響的一方會看到說明：回合結果顯示「下回合受到影響」、下一回合選牌時顯示「本回合生效中」，並註明效果來源','擲骰結果註明骰數與門檻的加減原因（克制、點數壓制、閃避餘裕、門檻壓制）','HP 下方的狀態標籤直接寫出效果內容']},
  {v:'2.4.1',date:'2026-12-10',prd:'PRD v2.0',items:['防禦卡對防禦卡時，結果改顯示「雙方防守，沒有攻擊發生」，避免誤以為點數較高卻平手']},
  {v:'2.4.0',date:'2026-12-10',prd:'PRD v2.0',items:['所有技能卡固定擲 3 顆點數骰，只有克制（+1）或技能效果（點數壓制 −1、閃避餘裕 +1）會改變骰數','卡牌不再顯示個別骰數']},
  {v:'2.3.3',date:'2026-12-10',prd:'PRD v2.0',items:['自動進入下一回合的倒數由 3 秒延長為 10 秒']},
@@ -301,7 +306,7 @@ function expand(d){const out=[];for(const[id,n]of Object.entries(d))for(let i=0;
 /* ====== 遊戲狀態 ====== */
 function newGame(setup){
   const g={phase:'ROUND_START',round:0,log:[],rep:null,winner:null,
-    P:setup.map((s,i)=>({idx:i,label:s.ai?'電腦':'玩家 '+(i+1),ai:!!s.ai,char:s.char,hp:CONFIG.HP,drawPile:shuffle(expand(s.deck)),hand:[],discard:[],status:{},pick:null}))};
+    P:setup.map((s,i)=>({idx:i,label:s.ai?'電腦':'玩家 '+(i+1),ai:!!s.ai,char:s.char,hp:CONFIG.HP,drawPile:shuffle(expand(s.deck)),hand:[],discard:[],status:{},statusFrom:{},pick:null}))};
   g.P.forEach(p=>draw(g,p,CONFIG.START_HAND));
   startRound(g);return g;
 }
@@ -312,7 +317,7 @@ function draw(g,p,n){
   }
 }
 const active=(g,p,k)=>p.status[k]===g.round;
-function applyStatus(g,p,k){p.status[k]=g.round+1;}
+function applyStatus(g,p,k,src){p.status[k]=g.round+1;if(src)p.statusFrom[k]=src;}
 function startRound(g){
   g.round++;g.rep=null;
   g.P.forEach(p=>{p.pick=null;draw(g,p,CONFIG.DRAW_PER_ROUND);});
@@ -341,7 +346,11 @@ function targetFor(g,p){return CARD[p.pick].target+(active(g,p,'threshUp')?CONFI
 function pointDiceCount(g,p){let n=CONFIG.BASE_DICE+(g.rep&&g.rep.bonusTo===p.idx&&CONFIG.ADVANTAGE_MODE!=='direct'?CONFIG.COUNTER_BONUS_DIE:0);if(active(g,p,'bonusDie'))n++;if(active(g,p,'suppress'))n--;return Math.max(CONFIG.MIN_POINT_DICE,n);}
 function stepPoints(g){
   if(g.phase!=='MATCHUP_CHECK'||!['dice','solo'].includes(g.rep.outcome))return false;
-  const roll=p=>{const n=pointDiceCount(g,p),dice=[];for(let k=0;k<n;k++)dice.push(DICE.d6());const sum=dice.reduce((s,v)=>s+v,0),target=targetFor(g,p);return{n,dice,sum,target,ok:sum>=target};};
+  const roll=p=>{const n=pointDiceCount(g,p),dice=[];for(let k=0;k<n;k++)dice.push(DICE.d6());const sum=dice.reduce((s,v)=>s+v,0),target=targetFor(g,p),mods=[],tmods=[];
+    if(g.rep.bonusTo===p.idx&&CONFIG.ADVANTAGE_MODE!=='direct')mods.push('克制 +'+CONFIG.COUNTER_BONUS_DIE);
+    if(active(g,p,'bonusDie'))mods.push('閃避餘裕 +1');if(active(g,p,'suppress'))mods.push('點數壓制 −1');
+    if(active(g,p,'threshUp'))tmods.push('門檻壓制 +'+CONFIG.THRESH_UP);
+    return{n,dice,sum,target,ok:sum>=target,mods,tmods};};
   if(g.rep.outcome==='solo'){const i=g.rep.roller,q=roll(g.P[i]);g.rep.points=g.P.map(p=>p.idx===i?q:null);
     if(q.ok)g.rep.winner=i;else g.rep.outcome='soloFail';g.phase='POINT_DICE';return true;}
   const pts=g.P.map(roll);
@@ -356,7 +365,7 @@ function runEffects(g,list,self,opp,ctx){
   for(const e of list||[]){
     if(e.kind==='bonusDmg')ctx.bonus+=e.amount;
     else if(e.kind==='counter')ctx.counter+=e.amount;
-    else if(e.kind==='status'){const t=e.who==='opp'?opp:self;applyStatus(g,t,e.status);ctx.lines.push(`${t.label} 下一回合受到「${STATUS[e.status].label}」（${STATUS[e.status].desc}）`);}
+    else if(e.kind==='status'){const t=e.who==='opp'?opp:self;applyStatus(g,t,e.status,ctx.src);ctx.lines.push(`${t.label} 下一回合受到「${STATUS[e.status].label}」（${STATUS[e.status].desc}）`);}
   }
 }
 function hit(p,d){const before=p.hp;p.hp=Math.max(0,p.hp-d);return before-p.hp;}
@@ -365,7 +374,7 @@ function stepResolve(g){
   g.phase='RESOLUTION';const r=g.rep,lines=[];r.damage=[0,0];
   if(r.winner!=null){
     const W=g.P[r.winner],L=g.P[1-r.winner],wc=CARD[W.pick],lc=CARD[L.pick];
-    const ctx={bonus:0,counter:0,lines:[]};
+    const ctx={bonus:0,counter:0,lines:[],src:{card:wc.name,by:W.label}};
     if(wc.type!=='def'){
       runEffects(g,wc.onWin,W,L,ctx);
       const d=Math.max(0,wc.dmg+ctx.bonus);r.damage[L.idx]=hit(L,d);
@@ -378,14 +387,15 @@ function stepResolve(g){
       if(ctx.counter>0){const d=ctx.counter;r.damage[L.idx]=hit(L,d);lines.push(`反擊！造成 ${d} 點反擊傷害`);}
     }
     lines.push(...ctx.lines);
-    const fx={lines:[]};runEffects(g,lc.onFail,L,W,fx);if(fx.lines.length)lines.push(`「${lc.name}」失敗懲罰：`+fx.lines.join('；'));
+    const fx={lines:[],src:{card:lc.name,by:L.label,fail:true}};runEffects(g,lc.onFail,L,W,fx);if(fx.lines.length)lines.push(`「${lc.name}」失敗懲罰：`+fx.lines.join('；'));
   }else if(r.outcome==='tie'){lines.push('點數相同，平局！雙方都不造成傷害。');}
   else{
     lines.push(r.outcome==='soloFail'?`${g.P[r.roller].label} 相剋成立，但點數骰未達門檻，攻擊落空，雙方都不造成傷害。`:'雙方點數骰都未達門檻，平手，沒有攻擊產生。');
-    g.P.forEach(p=>{const fx={lines:[]};runEffects(g,CARD[p.pick].onFail,p,g.P[1-p.idx],fx);if(fx.lines.length)lines.push(`「${CARD[p.pick].name}」失敗懲罰：`+fx.lines.join('；'));});
+    g.P.forEach(p=>{const fx={lines:[],src:{card:CARD[p.pick].name,by:p.label,fail:true}};runEffects(g,CARD[p.pick].onFail,p,g.P[1-p.idx],fx);if(fx.lines.length)lines.push(`「${CARD[p.pick].name}」失敗懲罰：`+fx.lines.join('；'));});
   }
   r.lines=lines;r.cards=g.P.map(p=>p.pick);
-  g.P.forEach(p=>{p.discard.push(p.pick);for(const k in p.status)if(p.status[k]<=g.round)delete p.status[k];});
+  g.P.forEach(p=>{p.discard.push(p.pick);for(const k in p.status)if(p.status[k]<=g.round){delete p.status[k];delete p.statusFrom[k];}});
+  r.next=g.P.map(p=>Object.keys(p.status).filter(k=>p.status[k]===g.round+1).map(k=>({k,src:p.statusFrom[k]})));
   g.log.unshift({round:g.round,cards:r.cards,matchup:r.matchup,points:r.points,lines,hp:g.P.map(p=>p.hp)});
   const dead=g.P.filter(p=>p.hp<=0);
   if(dead.length){g.winner=dead.length===2?null:1-dead[0].idx;g.phase='GAME_OVER';}else g.phase='ROUND_END';
@@ -484,7 +494,9 @@ function renderDeck(){
 
 /* ---------- battle render ---------- */
 const PH_LABEL={ROUND_START:'回合開始',PLAYER_1_SELECT:'玩家 1 選牌',HANDOFF:'交接',PLAYER_2_SELECT:'玩家 2 選牌',REVEAL:'雙方揭示',ACTION_DICE:'行動骰',MATCHUP_CHECK:'相剋判定',POINT_DICE:'點數骰',RESOLUTION:'結算',ROUND_END:'回合結束',GAME_OVER:'遊戲結束'};
-function stChips(p){const out=[];for(const[k,r]of Object.entries(p.status)){const now=r===G.round;out.push(`<span class="st${now?'':' next'}" title="${STATUS[k].desc}">${STATUS[k].label}${now?'':'（下回合）'}</span>`);}return out.join('');}
+function stChips(p){const out=[];for(const[k,r]of Object.entries(p.status)){const now=r===G.round;out.push(`<span class="st${now?'':' next'}" title="${srcText(p.statusFrom[k],p)}">${STATUS[k].label}：${STATUS[k].desc}${now?'':'（下回合）'}</span>`);}return out.join('');}
+function srcText(src,p){if(!src)return '';return `來自${src.by===p.label?'自己':' '+src.by+' '}的「${src.card}」${src.fail?'（失敗懲罰）':''}`;}
+function fxList(items,p){return items.map(({k,src})=>`<li><b>${STATUS[k].label}</b>：${STATUS[k].desc}<small>${esc(srcText(src,p))}</small></li>`).join('');}
 function renderHud(){
   $('#hud').innerHTML=G.P.map((p,i)=>{const c=charOf(p.char);return `<div class="pl${i?' r':''}" style="--pc:var(--p${i+1})">${fighter(c.color,i===1)}<div style="flex:1"><div class="row" style="justify-content:space-between;${i?'flex-direction:row-reverse':''}"><span class="pname">${p.label}｜${esc(c.name)}</span><span class="hpn">${p.hp}</span></div>
     <div class="hpbar"><i style="width:${p.hp/CONFIG.HP*100}%"></i></div><div class="sts">${stChips(p)}</div><div class="pilecount">牌庫 ${p.drawPile.length}・手牌 ${p.hand.length}・棄牌 ${p.discard.length}</div></div></div>`;}).join(`<div class="round">R${G.round}<small>${G.ai&&G.phase==='PLAYER_2_SELECT'?'電腦選牌':PH_LABEL[G.phase]}</small></div>`);
@@ -497,7 +509,8 @@ function sideHTML(i){
   if(r&&r.matchup){const v=i===0?r.matchup.value:-r.matchup.value;h+=`<div class="verdict ${v>0?'up':v<0?'down':''}">${v>0?'克制':v<0?'被克制':'同類型'}</div>`;}
   if(r&&r.points&&r.points[i]){const q=r.points[i],won=r.winner===i;
     h+=`<div class="dice">${q.dice.map(v=>dieHTML(v,false,rolling==='points')).join('')}</div>`;
-    if(rolling!=='points')h+=`<div class="sum ${q.ok?(won||r.outcome==='tie'?'win':''):'lose'}">${q.sum} / ${q.target} ${q.ok?'成功':'失敗'}</div><div class="mute" style="font-size:13px">點數骰 ${q.n} 顆${r.bonusTo===i?'（含克制 +1）':''}</div>`;}
+    if(rolling!=='points')h+=`<div class="sum ${q.ok?(won||r.outcome==='tie'?'win':''):'lose'}">${q.sum} / ${q.target} ${q.ok?'成功':'失敗'}</div><div class="mute" style="font-size:13px;text-align:center">點數骰 ${q.n} 顆${q.mods&&q.mods.length?'（'+q.mods.join('、')+'）':''}${q.tmods&&q.tmods.length?'<br>門檻 '+q.target+'（'+q.tmods.join('、')+'）':''}</div>`;}
+  if(r&&r.next&&r.next[i]&&r.next[i].length&&rolling!=='points')h+=`<div class="fxbox next"><b>下回合受到影響</b><ul>${fxList(r.next[i],p)}</ul></div>`;
   return h;
 }
 function centerHTML(){
@@ -526,8 +539,9 @@ function renderHand(){
   const p=G.P[i],nd=needDiscard(G,i);
   $('#hand').innerHTML=`<div class="handinfo"><b>${p.label} 的手牌（${p.hand.length}/${CONFIG.HAND_LIMIT}）</b>${nd?`<span class="warn">手牌超過上限，請先棄置 ${nd} 張</span>`:''}
    <div class="row">${nd?`<button data-act="discard" ${sel==null?'disabled':''}>棄置所選卡牌</button>`:`<button class="pri" data-act="confirm" ${sel==null?'disabled':''}>確認出牌${sel!=null?'：'+esc(CARD[p.hand[sel]].name):''}</button>`}</div></div>
+   ${(()=>{const now=Object.keys(p.status).filter(k=>p.status[k]===G.round).map(k=>({k,src:p.statusFrom[k]}));return now.length?`<div class="fxbox now"><b>本回合生效中</b><ul>${fxList(now,p)}</ul></div>`:'';})()}
    <div class="handcards">${p.hand.map((id,h)=>`<button class="card t-${CARD[id].type}" data-act="sel" data-h="${h}" aria-pressed="${sel===h}">${cardHTML(id)}</button>`).join('')}</div>
-   ${Object.keys(p.status).some(k=>p.status[k]===G.round)?`<p class="mute" style="margin:4px 0 0;font-size:14px">本回合生效：${Object.keys(p.status).filter(k=>p.status[k]===G.round).map(k=>STATUS[k].label+'（'+STATUS[k].desc+'）').join('、')}</p>`:''}`;
+`;
 }
 function renderLog(){
   $('#log').innerHTML=G.log.filter(e=>typeof e==='object').map(e=>`<p><b>R${e.round}</b>　${e.cards.map(id=>CARD[id].name).join(' vs ')}｜${e.matchup.value>0?G.P[0].label+' 克制':e.matchup.value<0?G.P[1].label+' 克制':'同類型'}${e.points?`｜點數 ${e.points.map(q=>q?q.sum:'—').join(' : ')}`:''}<br>${e.lines.map(esc).join('；')}<br><span class="mute">HP ${e.hp.join(' : ')}</span></p>`).join('')||'<p class="mute">尚無紀錄。</p>';
