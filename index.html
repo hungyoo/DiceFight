@@ -56,7 +56,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
         <button data-act="go" data-to="rules">遊戲規則</button>
         <button data-act="go" data-to="cards">卡牌資料</button>
       </div>
-      <button class="ver" data-act="go" data-to="log" id="verBtn">v2.3.1・更新紀錄</button>
+      <button class="ver" data-act="go" data-to="log" id="verBtn">v2.3.2・更新紀錄</button>
     </div>
   </div>
 </section>
@@ -259,8 +259,9 @@ const CARDS=[
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const DEFAULT_DECK={c01:3,c02:3,c03:3,c04:3,c05:1,c06:3,c07:3,c08:2,c09:3,c10:2,c11:2,c12:2};
 /* ====== 版本 ====== */
-const VERSION='2.3.1';
+const VERSION='2.3.2';
 const CHANGELOG=[
+ {v:'2.3.2',date:'2026-12-10',prd:'PRD v2.0',items:['取消「玩家 1 開始選牌」按鈕，每回合直接進入選牌','加回「繼續下一回合」按鈕，可立即進入下一回合；不按則 3 秒後自動進入']},
  {v:'2.3.1',date:'2026-12-10',prd:'PRD v2.0',items:['取消「下一回合」按鈕：回合結果顯示約 3 秒後自動進入下一回合','擊倒後約 2 秒自動顯示勝負畫面']},
  {v:'2.3.0',date:'2026-12-10',prd:'PRD v2.0',items:['所有技能卡成功門檻下修 40%（四捨五入），例如快速直拳 8 → 5、蓄力重擊 19 → 11']},
  {v:'2.2.0',date:'2026-12-10',prd:'PRD v2.0',items:['被克制的一方也能擲點數骰：每回合雙方都擲骰，克制方多擲 1 顆','雙方都過門檻比總和，高者贏；只有一方過門檻則該方贏；都沒過門檻為平手，沒有攻擊產生，但仍套用失敗懲罰']},
@@ -499,7 +500,7 @@ function centerHTML(){
   const r=G.rep,ph=G.phase;let h='';
   if(ph==='ROUND_START')return `<div class="msg">第 ${G.round} 回合</div><p>雙方已抽 ${CONFIG.DRAW_PER_ROUND} 張牌。${G.ai?'請 <b>玩家 1</b> 選牌，電腦會在你出牌後行動。':'請 <b>玩家 1</b> 操作，玩家 2 請勿觀看螢幕。'}</p><button class="pri" data-act="beginP1">玩家 1 開始選牌</button>`;
   if(ph==='PLAYER_2_SELECT'&&G.ai)return `<div class="msg">電腦思考中…</div><p class="mute">電腦看不到你出的牌。</p>`;
-  if(ph==='PLAYER_1_SELECT'||ph==='PLAYER_2_SELECT')return `<div class="msg">${ph==='PLAYER_1_SELECT'?'玩家 1':'玩家 2'} 選牌中</div><p class="mute">從下方手牌選擇一張技能卡並確認。</p>`;
+  if(ph==='PLAYER_1_SELECT'||ph==='PLAYER_2_SELECT')return `<div class="msg">${ph==='PLAYER_1_SELECT'?`第 ${G.round} 回合・玩家 1`:'玩家 2'} 選牌中</div><p class="mute">從下方手牌選擇一張技能卡並確認。${ph==='PLAYER_1_SELECT'&&!G.ai?'<br>玩家 2 請勿觀看螢幕。':''}</p>`;
   if(ph==='REVEAL')return `<div class="msg">雙方揭示！</div><p>${G.P.map(p=>`${p.label}：<b>${CARD[p.pick].name}</b>（${TYPES[CARD[p.pick].type].label}）`).join('<br>')}</p><p class="mute">相剋判定中…</p>`;
   if(rolling)return `<div class="msg">擲骰中…</div>`;
   if(r&&r.matchup){const m=r.matchup,t=G.P.map(p=>TYPES[CARD[r.cards?r.cards[p.idx]:p.pick].type].label);
@@ -512,7 +513,7 @@ function centerHTML(){
   if(ph==='POINT_DICE'){const msg=r.outcome==='solo'?`${G.P[r.winner].label} 點數骰成功，攻擊命中！`:r.outcome==='soloFail'?`${G.P[r.roller].label} 點數骰失敗，攻擊落空！`:r.winner!=null?`${G.P[r.winner].label} 點數骰勝出！`:r.outcome==='tie'?'點數相同，平局！':'雙方都未過門檻，平手！';return `<div class="msg">${msg}</div>`+h;}
   if(ph==='ROUND_END'||ph==='GAME_OVER'){const dm=r.damage;
     return `<div class="msg">${r.winner!=null?G.P[r.winner].label+' 贏下本回合':'本回合無勝方'}</div><div class="row" style="justify-content:center;gap:24px">${[0,1].map(i=>`<div><div class="mute" style="font-size:13px">${G.P[i].label} 受到</div><div class="dmg" style="color:var(--p${i+1})">${dm[i]}</div></div>`).join('')}</div>
-      <div class="calc" style="font-size:14px">${r.lines.map(l=>`<p style="margin:2px 0">${esc(l)}</p>`).join('')}</div><div class="nextbar"><i style="animation-duration:${ph==='ROUND_END'?CONFIG.NEXT_ROUND_MS:CONFIG.GAME_OVER_MS}ms"></i></div><p class="mute" style="margin:0;font-size:14px">${ph==='ROUND_END'?'即將進入下一回合…':'即將顯示勝負結果…'}</p>`;}
+      <div class="calc" style="font-size:14px">${r.lines.map(l=>`<p style="margin:2px 0">${esc(l)}</p>`).join('')}</div><div class="nextbar"><i style="animation-duration:${ph==='ROUND_END'?CONFIG.NEXT_ROUND_MS:CONFIG.GAME_OVER_MS}ms"></i></div>${ph==='ROUND_END'?`<button class="pri" data-act="next">繼續下一回合</button><p class="mute" style="margin:0;font-size:14px">${CONFIG.NEXT_ROUND_MS/1000} 秒後自動進入下一回合</p>`:'<p class="mute" style="margin:0;font-size:14px">即將顯示勝負結果…</p>'}`;}
   return h;
 }
 function renderHand(){
@@ -543,6 +544,10 @@ function animate(kind,done){
   const t=setInterval(()=>{document.querySelectorAll('.die.roll').forEach(d=>{const v=1+Math.floor(Math.random()*6);d.outerHTML=dieHTML(v,d.classList.contains('big'),true);});},90);
   setTimeout(()=>{clearInterval(t);rolling=false;renderBattle();done&&done();},700);
 }
+/* 回合開始直接進入玩家 1 選牌（不再需要按鈕） */
+function beginRound(){if(G&&G.phase==='ROUND_START'){G.phase='PLAYER_1_SELECT';sel=null;}}
+/* 進入下一回合：按鈕或倒數結束時呼叫，重複呼叫不會跳兩回合 */
+function advance(){if(!G||G.phase!=='ROUND_END')return;if(nextRound(G)){beginRound();renderBattle();window.scrollTo(0,0);}}
 /* 電腦回合：跳過交接畫面，電腦自行棄牌與出牌 */
 function aiTurn(){
   const g=G;if(g.phase!=='HANDOFF')return;g.phase='PLAYER_2_SELECT';auto=true;renderBattle();
@@ -554,9 +559,10 @@ function aiTurn(){
 let auto=false;
 function autoPlay(){
   const g=G,wait=(ms,f)=>setTimeout(()=>{if(G!==g){auto=false;return;}f();},ms);
-  const finish=()=>{stepResolve(g);renderBattle();
-    if(g.phase==='ROUND_END')wait(CONFIG.NEXT_ROUND_MS,()=>{auto=false;if(nextRound(g)){sel=null;renderBattle();window.scrollTo(0,0);}});
-    else if(g.phase==='GAME_OVER')wait(CONFIG.GAME_OVER_MS,()=>{auto=false;g.showOver=true;renderBattle();});
+  const finish=()=>{stepResolve(g);
+    if(g.phase==='ROUND_END'){auto=false;renderBattle();const r=g.round;setTimeout(()=>{if(G===g&&g.round===r)advance();},CONFIG.NEXT_ROUND_MS);return;}
+    renderBattle();
+    if(g.phase==='GAME_OVER')wait(CONFIG.GAME_OVER_MS,()=>{auto=false;g.showOver=true;renderBattle();});
     else auto=false;};
   auto=true;renderBattle();
   wait(900,()=>{if(!stepMatchup(g))return finish();renderBattle();
@@ -574,10 +580,10 @@ document.addEventListener('click',e=>{
   else if(a==='deckTab'){deckTab=+d.p;renderDeck();}
   else if(a==='qty'){const dk=setup[deckTab].deck,v=dk[d.id]+(+d.d);if(v>=0&&v<=CONFIG.MAX_COPIES&&(+d.d<0||deckCount(dk)<CONFIG.DECK_SIZE)){dk[d.id]=v;save();}renderDeck();}
   else if(a==='deckReset'){setup[deckTab].deck={...DEFAULT_DECK};save();renderDeck();}
-  else if(a==='startGame'||a==='rematch'){if(!deckValid(setup[0].deck)||!deckValid(setup[1].deck))return;G=newGame(setup);G.ai=!!setup[1].ai;sel=null;show('battle');renderBattle();}
+  else if(a==='startGame'||a==='rematch'){if(!deckValid(setup[0].deck)||!deckValid(setup[1].deck))return;G=newGame(setup);G.ai=!!setup[1].ai;beginRound();show('battle');renderBattle();}
   else if(a==='quit'){G=null;renderOverlay();show('home');}
   else if(!G)return;
-  else if(a==='beginP1'&&G.phase==='ROUND_START'){G.phase='PLAYER_1_SELECT';sel=null;renderBattle();}
+  else if(a==='next')advance();
   else if(a==='sel'){sel=+d.h;renderHand();}
   else if(a==='discard'){const i=G.phase==='PLAYER_1_SELECT'?0:1;if(sel!=null&&discardFromHand(G,i,sel)){sel=null;renderBattle();}}
   else if(a==='confirm'){const i=G.phase==='PLAYER_1_SELECT'?0:G.phase==='PLAYER_2_SELECT'?1:-1;if(i>=0&&lockPick(G,i,sel)){sel=null;window.scrollTo(0,0);if(G.phase==='REVEAL')autoPlay();else if(G.ai)aiTurn();else renderBattle();}}
