@@ -56,7 +56,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
         <button data-act="go" data-to="rules">遊戲規則</button>
         <button data-act="go" data-to="cards">卡牌資料</button>
       </div>
-      <button class="ver" data-act="go" data-to="log" id="verBtn">v2.5.0・更新紀錄</button>
+      <button class="ver" data-act="go" data-to="log" id="verBtn">v3.0.0・更新紀錄</button>
     </div>
   </div>
 </section>
@@ -79,6 +79,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
       <h3>傷害</h3><p>傷害即卡牌的基礎傷害（連續拳成功時額外 +2）。防禦卡勝出時完全抵銷對方攻擊；反擊架勢會再造成反擊傷害。</p></div>
     <div><h3>控制效果</h3><p><b>點數壓制</b>：下一回合點數骰 −1 顆（最少 1 顆）。<b>門檻壓制</b>：下一回合成功門檻 +2。<b>閃避餘裕</b>：下一回合點數骰 +1 顆。</p><p>效果只在下一回合生效，該回合結束後解除。同種效果不疊加，再次受到時刷新時間；不同效果可同時存在。</p>
       <h3>失敗懲罰</h3><p>出牌一方沒有贏下該回合（點數骰對決落敗，或雙方都沒過門檻）時套用；平局不套用。</p></div>
+    <div><h3>角色與特性</h3><p>角色分為<b>力量</b>、<b>敏捷</b>、<b>技巧</b>三類，每位角色有一個特性：</p><ul id="traitRules"></ul></div>
     <div><h3>牌組與手牌</h3><p>牌組 30 張，同名卡最多 3 張。起始手牌 5 張，每回合開始抽 1 張，手牌上限 7 張（超過時須自行棄牌）。使用過的牌進棄牌堆，牌庫抽完時洗回棄牌堆。</p></div>
   </div>
 </div></section>
@@ -124,6 +125,8 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .cpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
 .cpick button{padding:4px;border-color:#fff8;background:#ffffff1f;color:#fff;font-size:13px;min-height:44px}
 .cpick button[aria-pressed=true]{background:#fff;color:#141414;border-color:#141414}
+.trait{background:#ffffff26;border-radius:10px;padding:8px 12px;margin-top:10px;font-size:14px;line-height:1.45}.trait b{display:block}
+.cpick button small{display:block;font-weight:400;font-size:11.5px;opacity:.85}
 .cname-big{font-family:Anton,"Noto Sans TC",sans-serif;font-size:32px;text-align:center}
 @media(max-width:600px){.chars{grid-template-columns:minmax(0,1fr)}.cpick{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -154,7 +157,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;max-width:1240px;margin:0 auto}
 .pl{display:flex;gap:10px;align-items:center}.pl.r{flex-direction:row-reverse;text-align:right}
 .pl .ftr{width:54px;height:70px;flex:none}
-.pname{font-weight:900}.hpbar{height:20px;border:2px solid var(--ink);border-radius:6px;background:var(--panel);overflow:hidden;margin-top:4px}
+.pname{font-weight:900}.cls{font-weight:700;font-size:12px;margin-inline-start:6px;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--pc) 15%,transparent);color:var(--ink)}.hpbar{height:20px;border:2px solid var(--ink);border-radius:6px;background:var(--panel);overflow:hidden;margin-top:4px}
 .hpbar i{display:block;height:100%;background:var(--pc);transition:width .6s}.pl.r .hpbar i{margin-left:auto}
 .hpn{font:22px Anton,sans-serif;white-space:nowrap}
 .sts{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;min-height:22px}.pl.r .sts{justify-content:flex-end}
@@ -243,7 +246,11 @@ const CONFIG={HP:50,DECK_SIZE:30,MAX_COPIES:3,START_HAND:5,DRAW_PER_ROUND:1,HAND
   ADVANTAGE_MODE:'duel',
   THRESH_UP:2, /* 門檻壓制：成功門檻增加值 */
   COUNTER_BONUS_DIE:1, /* 克制方擲點數骰時額外增加的骰子數 */
-  NEXT_ROUND_MS:10000, /* 回合結果顯示多久後自動進入下一回合 */
+  NEXT_ROUND_MS:10000,
+  /* 角色特性參數 */
+  HAYATE_BONUS:[1,4], /* 赤羽 隼「豪腕」追加傷害範圍 */
+  RIN_FOLLOW_MIN:10, /* 蒼牙 凜「連擊」：點數骰總和達此值可追擊 */
+  GOU_HEAL:5, /* 橙鐵 剛「鐵壁」：防禦成功回復量 */ /* 回合結果顯示多久後自動進入下一回合 */
   GAME_OVER_MS:2000 /* 擊倒後多久顯示勝負畫面 */};
 const TYPES={atk:{label:'攻擊',beats:'grb'},grb:{label:'擒抱',beats:'def'},def:{label:'防禦',beats:'atk'}};
 const STATUS={suppress:{label:'點數壓制',desc:'點數骰 −1 顆'},threshUp:{label:'門檻壓制',desc:'成功門檻 +2'},bonusDie:{label:'閃避餘裕',desc:'點數骰 +1 顆'}};
@@ -264,8 +271,9 @@ const CARDS=[
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const DEFAULT_DECK={c01:3,c02:3,c03:3,c04:3,c05:1,c06:3,c07:3,c08:2,c09:3,c10:2,c11:2,c12:2};
 /* ====== 版本 ====== */
-const VERSION='2.5.0';
+const VERSION='3.0.0';
 const CHANGELOG=[
+ {v:'3.0.0',date:'2026-12-10',prd:'PRD v3.0',items:['角色分為力量、敏捷、技巧三類，每位角色有專屬特性','赤羽 隼（力量）「豪腕」：造成傷害時追加 1~4 點','蒼牙 凜（敏捷）「連擊」：點數骰總和 ≥10 時可再出一張攻擊卡追擊（擲骰達門檻才命中）','翠嵐（技巧）「洞察」：點數骰達門檻時，對手下回合點數骰 −1','橙鐵 剛（力量）「鐵壁」：防禦卡成功擋下攻擊時回復 5 HP']},
  {v:'2.5.0',date:'2026-12-10',prd:'PRD v2.0',items:['雙方生命值由 100 調整為 50']},
  {v:'2.4.2',date:'2026-12-10',prd:'PRD v2.0',items:['技能影響下一回合時，被影響的一方會看到說明：回合結果顯示「下回合受到影響」、下一回合選牌時顯示「本回合生效中」，並註明效果來源','擲骰結果註明骰數與門檻的加減原因（克制、點數壓制、閃避餘裕、門檻壓制）','HP 下方的狀態標籤直接寫出效果內容']},
  {v:'2.4.1',date:'2026-12-10',prd:'PRD v2.0',items:['防禦卡對防禦卡時，結果改顯示「雙方防守，沒有攻擊發生」，避免誤以為點數較高卻平手']},
@@ -282,7 +290,12 @@ const CHANGELOG=[
  {v:'1.0.2',date:'2026-12-10',prd:'PRD v1.0',items:['行動骰骰面直接顯示「積極／普通／謹慎」']},
  {v:'1.0.1',date:'2026-12-10',prd:'PRD v1.0',items:['對戰畫面右上角顯示相剋關係','雙方出牌確認後自動揭示、擲骰、判定與結算']},
  {v:'1.0.0',date:'2026-12-10',prd:'PRD v1.0',items:['依 PRD v1.0 完成雙人本機對戰 MVP']}];
-const CHARS=[{id:'hayate',name:'赤羽 隼',color:'#e02434'},{id:'rin',name:'蒼牙 凜',color:'#1f5fd6'},{id:'arashi',name:'翠嵐',color:'#14946b'},{id:'gou',name:'橙鐵 剛',color:'#e07a1f'}];
+const CHARS=[
+ {id:'hayate',name:'赤羽 隼',color:'#e02434',cls:'力量',trait:'豪腕',desc:'技能命中或反擊造成傷害時，額外追加 1~4 點傷害'},
+ {id:'rin',name:'蒼牙 凜',color:'#1f5fd6',cls:'敏捷',trait:'連擊',desc:'點數骰總和達 10 點以上時，可再從手牌打出一張攻擊卡追擊（擲 3 顆骰，達門檻才命中）'},
+ {id:'arashi',name:'翠嵐',color:'#14946b',cls:'技巧',trait:'洞察',desc:'點數骰達到門檻時，對手下一回合點數骰 −1 顆'},
+ {id:'gou',name:'橙鐵 剛',color:'#e07a1f',cls:'力量',trait:'鐵壁',desc:'防禦卡成功擋下攻擊時，回復 5 HP'}];
+const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 
 function effectText(c){
   const t=[];
@@ -298,6 +311,8 @@ function effectText(c){
 
 /* ====== 擲骰（可測試、可指定） ====== */
 const DICE={queue:[],rand:()=>Math.random(),
+  queue4:[],
+  bonus(){const[a,b]=CONFIG.HAYATE_BONUS;if(this.queue4.length)return this.queue4.shift();return a+Math.floor(this.rand()*(b-a+1));},
   d6(){if(this.queue.length){const v=Math.round(+this.queue.shift());return Math.min(CONFIG.DIE_SIDES,Math.max(1,v||1));}return 1+Math.floor(this.rand()*CONFIG.DIE_SIDES);}};
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function deckCount(d){return Object.values(d).reduce((s,n)=>s+n,0);}
@@ -380,12 +395,14 @@ function stepResolve(g){
       runEffects(g,wc.onWin,W,L,ctx);
       const d=Math.max(0,wc.dmg+ctx.bonus);r.damage[L.idx]=hit(L,d);
       lines.push(`${W.label} 的「${wc.name}」命中！傷害 ${ctx.bonus?wc.dmg+' + '+ctx.bonus+' = ':''}${d}`);
+      if(d>0)traitHayate(g,W,L,r,lines);
     }else if(lc.type==='def'){
       r.standoff=true;lines.push(`雙方都採取防守，沒有攻擊發生（${W.label} 點數較高，但沒有攻擊可以抵擋）。`);
     }else{
       runEffects(g,wc.onWin,W,L,ctx);
       lines.push(`${W.label} 的「${wc.name}」完全抵銷了「${lc.name}」！`);
-      if(ctx.counter>0){const d=ctx.counter;r.damage[L.idx]=hit(L,d);lines.push(`反擊！造成 ${d} 點反擊傷害`);}
+      if(ctx.counter>0){const d=ctx.counter;r.damage[L.idx]=hit(L,d);lines.push(`反擊！造成 ${d} 點反擊傷害`);traitHayate(g,W,L,r,lines);}
+      if(W.char==='gou'){const before=W.hp;W.hp=Math.min(CONFIG.HP,W.hp+CONFIG.GOU_HEAL);r.heal=r.heal||[0,0];r.heal[W.idx]=W.hp-before;lines.push(`${W.label}（${CHAR.gou.name}）特性「鐵壁」：回復 ${W.hp-before} HP`);}
     }
     lines.push(...ctx.lines);
     const fx={lines:[],src:{card:lc.name,by:L.label,fail:true}};runEffects(g,lc.onFail,L,W,fx);if(fx.lines.length)lines.push(`「${lc.name}」失敗懲罰：`+fx.lines.join('；'));
@@ -394,14 +411,47 @@ function stepResolve(g){
     lines.push(r.outcome==='soloFail'?`${g.P[r.roller].label} 相剋成立，但點數骰未達門檻，攻擊落空，雙方都不造成傷害。`:'雙方點數骰都未達門檻，平手，沒有攻擊產生。');
     g.P.forEach(p=>{const fx={lines:[],src:{card:CARD[p.pick].name,by:p.label,fail:true}};runEffects(g,CARD[p.pick].onFail,p,g.P[1-p.idx],fx);if(fx.lines.length)lines.push(`「${CARD[p.pick].name}」失敗懲罰：`+fx.lines.join('；'));});
   }
-  r.lines=lines;r.cards=g.P.map(p=>p.pick);
-  g.P.forEach(p=>{p.discard.push(p.pick);for(const k in p.status)if(p.status[k]<=g.round){delete p.status[k];delete p.statusFrom[k];}});
-  r.next=g.P.map(p=>Object.keys(p.status).filter(k=>p.status[k]===g.round+1).map(k=>({k,src:p.statusFrom[k]})));
-  g.log.unshift({round:g.round,cards:r.cards,matchup:r.matchup,points:r.points,lines,hp:g.P.map(p=>p.hp)});
-  const dead=g.P.filter(p=>p.hp<=0);
-  if(dead.length){g.winner=dead.length===2?null:1-dead[0].idx;g.phase='GAME_OVER';}else g.phase='ROUND_END';
+  /* 翠嵐「洞察」：點數骰達門檻 → 對手下回合點數骰 −1 */
+  g.P.forEach(p=>{if(p.char==='arashi'&&r.points&&r.points[p.idx]&&r.points[p.idx].ok){const o=g.P[1-p.idx];applyStatus(g,o,'suppress',{card:'洞察',by:p.label,trait:true});lines.push(`${p.label}（${CHAR.arashi.name}）特性「洞察」：${o.label} 下一回合點數骰 −1 顆`);}});
+  r.lines=lines;r.cards=g.P.map(p=>p.pick);r.follows=[];
+  g.P.forEach(p=>p.discard.push(p.pick));
+  /* 蒼牙 凜「連擊」：點數骰總和 ≥ 10 且手上有攻擊卡 → 進入追擊 */
+  g.followQueue=g.P.filter(p=>p.char==='rin'&&r.points&&r.points[p.idx]&&r.points[p.idx].sum>=CONFIG.RIN_FOLLOW_MIN&&p.hand.some(id=>CARD[id].type==='atk')).map(p=>p.idx);
+  if(g.followQueue.length&&g.P.every(p=>p.hp>0)){g.phase='FOLLOW_UP';g.followQueue.forEach(i=>lines.push(`${g.P[i].label}（${CHAR.rin.name}）特性「連擊」發動：點數 ${r.points[i].sum}，可再出一張攻擊卡追擊`));return true;}
+  finishRound(g);return true;
+}
+function traitHayate(g,W,L,r,lines){if(W.char!=='hayate')return;const x=DICE.bonus(),d=hit(L,x);r.damage[L.idx]+=d;lines.push(`${W.label}（${CHAR.hayate.name}）特性「豪腕」：追加 ${x} 點傷害`);}
+function followCandidates(g,i){return g.P[i].hand.map((id,h)=>({id,h})).filter(x=>CARD[x.id].type==='atk');}
+/* 追擊：h = 手牌索引（必須是攻擊卡），null = 放棄 */
+function stepFollow(g,h){
+  if(g.phase!=='FOLLOW_UP'||!g.followQueue.length)return false;
+  const i=g.followQueue[0],P=g.P[i],O=g.P[1-i],r=g.rep;
+  if(h==null){r.lines.push(`${P.label} 放棄追擊`);r.follows.push({who:i,skipped:true});}
+  else{
+    if(!P.hand[h]||CARD[P.hand[h]].type!=='atk')return false;
+    const id=P.hand.splice(h,1)[0],c=CARD[id];P.discard.push(id);
+    let n=CONFIG.BASE_DICE;if(active(g,P,'bonusDie'))n++;if(active(g,P,'suppress'))n--;n=Math.max(CONFIG.MIN_POINT_DICE,n);
+    const target=c.target+(active(g,P,'threshUp')?CONFIG.THRESH_UP:0),dice=[];for(let k=0;k<n;k++)dice.push(DICE.d6());
+    const sum=dice.reduce((a,b)=>a+b,0),ok=sum>=target;let dmg=0;
+    if(ok){dmg=hit(O,c.dmg+(c.onWin||[]).filter(e=>e.kind==='bonusDmg').reduce((a,e)=>a+e.amount,0));r.damage[O.idx]+=dmg;}
+    r.follows.push({who:i,id,dice,sum,target,ok,dmg,n});
+    r.lines.push(`${P.label} 追擊「${c.name}」：${sum} / ${target}，${ok?`命中！傷害 ${dmg}`:'未達門檻，追擊落空'}`);
+  }
+  g.followQueue.shift();
+  if(!g.followQueue.length||g.P.some(p=>p.hp<=0)){g.followQueue=[];finishRound(g);}
   return true;
 }
+function finishRound(g){
+  const r=g.rep;
+  g.P.forEach(p=>{for(const k in p.status)if(p.status[k]<=g.round){delete p.status[k];delete p.statusFrom[k];}});
+  r.next=g.P.map(p=>Object.keys(p.status).filter(k=>p.status[k]===g.round+1).map(k=>({k,src:p.statusFrom[k]})));
+  g.log.unshift({round:g.round,cards:r.cards,matchup:r.matchup,points:r.points,lines:r.lines,hp:g.P.map(p=>p.hp)});
+  const dead=g.P.filter(p=>p.hp<=0);
+  if(dead.length){g.winner=dead.length===2?null:1-dead[0].idx;g.phase='GAME_OVER';}else g.phase='ROUND_END';
+}
+/* 電腦追擊：選期望傷害最高的攻擊卡 */
+function aiFollowChoice(g,i){const P=g.P[i];let n=CONFIG.BASE_DICE;if(active(g,P,'bonusDie'))n++;if(active(g,P,'suppress'))n--;n=Math.max(1,n);
+  let best=null,bv=-1;for(const{id,h}of followCandidates(g,i)){const c=CARD[id],v=pSolo(n,c.target+(active(g,P,'threshUp')?CONFIG.THRESH_UP:0))*c.dmg;if(v>bv){bv=v;best=h;}}return best;}
 function nextRound(g){if(g.phase!=='ROUND_END')return false;startRound(g);return true;}
 
 /* ====== 電腦對手：只看公開資訊（對手牌組組成、過去出牌、雙方狀態），看不到對手本回合的牌 ====== */
@@ -473,6 +523,7 @@ function show(name){document.querySelectorAll('.screen').forEach(s=>s.classList.
 $('#homeF1').innerHTML=fighter('#ffffff',false);$('#homeF2').innerHTML=fighter('#141414',true);
 {const ty=t=>`<span class="ty t-${t}"><svg viewBox="0 0 24 24">${ICON[t]}</svg>${TYPES[t].label}</span>`;
  $('#cycle').innerHTML=`<span class="lb">相剋</span>${ty('atk')}<span class="ar">克 →</span>${ty('grb')}<span class="ar">克 →</span>${ty('def')}<span class="ar">克 →</span>${ty('atk')}`;}
+$('#traitRules').innerHTML=CHARS.map(c=>`<li><b>${esc(c.name)}</b>（${c.cls}）「${esc(c.trait)}」：${esc(c.desc)}</li>`).join('');
 $('#verTag').textContent=`DICE FIGHT v${VERSION}`;
 $('#verBtn').textContent=`v${VERSION}・更新紀錄`;
 $('#clog').innerHTML=CHANGELOG.map(c=>`<article><h3>v${c.v}${c.v===VERSION?'<span class="now">目前版本</span>':''}<small>${c.date}・${c.prd}</small></h3><ul>${c.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></article>`).join('');
@@ -480,8 +531,9 @@ $('#libGrid').innerHTML=CARDS.map(c=>`<div class="card t-${c.type}">${cardHTML(c
 
 function renderChars(){
   $('#charsBox').innerHTML=setup.map((s,i)=>{const c=charOf(s.char);return `<div class="cside p${i+1}"><h3>玩家 ${i+1}${s.ai?'（電腦）':''}</h3>${i===1?`<div class="cpick" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 8px">${[['0','真人操作'],['1','電腦 AI']].map(([v,t])=>`<button data-act="setAI" data-v="${v}" aria-pressed="${(s.ai?'1':'0')===v}">${t}</button>`).join('')}</div>`:''}${fighter(c.color==='#e02434'&&i===0||c.color==='#1f5fd6'&&i===1?'#ffffff':c.color,i===1)}
-    <div class="cname-big">${esc(c.name)}</div><div style="text-align:center;font-weight:700">HP ${CONFIG.HP}</div>
-    <div class="cpick">${CHARS.map(ch=>`<button data-act="pickChar" data-p="${i}" data-c="${ch.id}" aria-pressed="${ch.id===s.char}">${esc(ch.name)}</button>`).join('')}</div></div>`;}).join('');
+    <div class="cname-big">${esc(c.name)}</div><div style="text-align:center;font-weight:700">${c.cls}・HP ${CONFIG.HP}</div>
+    <div class="trait"><b>特性「${esc(c.trait)}」</b>${esc(c.desc)}</div>
+    <div class="cpick">${CHARS.map(ch=>`<button data-act="pickChar" data-p="${i}" data-c="${ch.id}" aria-pressed="${ch.id===s.char}">${esc(ch.name)}<small>${ch.cls}</small></button>`).join('')}</div></div>`;}).join('');
 }
 function renderDeck(){
   $('#deckTabs').innerHTML=[0,1].map(i=>{const v=deckValid(setup[i].deck);return `<button data-act="deckTab" data-p="${i}" aria-pressed="${deckTab===i}">${setup[i].ai?'電腦':'玩家 '+(i+1)} 牌組 ${v?'✓':'（未完成）'}</button>`;}).join('');
@@ -494,12 +546,12 @@ function renderDeck(){
 }
 
 /* ---------- battle render ---------- */
-const PH_LABEL={ROUND_START:'回合開始',PLAYER_1_SELECT:'玩家 1 選牌',HANDOFF:'交接',PLAYER_2_SELECT:'玩家 2 選牌',REVEAL:'雙方揭示',ACTION_DICE:'行動骰',MATCHUP_CHECK:'相剋判定',POINT_DICE:'點數骰',RESOLUTION:'結算',ROUND_END:'回合結束',GAME_OVER:'遊戲結束'};
+const PH_LABEL={FOLLOW_UP:'追擊',ROUND_START:'回合開始',PLAYER_1_SELECT:'玩家 1 選牌',HANDOFF:'交接',PLAYER_2_SELECT:'玩家 2 選牌',REVEAL:'雙方揭示',ACTION_DICE:'行動骰',MATCHUP_CHECK:'相剋判定',POINT_DICE:'點數骰',RESOLUTION:'結算',ROUND_END:'回合結束',GAME_OVER:'遊戲結束'};
 function stChips(p){const out=[];for(const[k,r]of Object.entries(p.status)){const now=r===G.round;out.push(`<span class="st${now?'':' next'}" title="${srcText(p.statusFrom[k],p)}">${STATUS[k].label}：${STATUS[k].desc}${now?'':'（下回合）'}</span>`);}return out.join('');}
-function srcText(src,p){if(!src)return '';return `來自${src.by===p.label?'自己':' '+src.by+' '}的「${src.card}」${src.fail?'（失敗懲罰）':''}`;}
+function srcText(src,p){if(!src)return '';return `來自${src.by===p.label?'自己':' '+src.by+' '}的「${src.card}」${src.fail?'（失敗懲罰）':''}${src.trait?'（角色特性）':''}`;}
 function fxList(items,p){return items.map(({k,src})=>`<li><b>${STATUS[k].label}</b>：${STATUS[k].desc}<small>${esc(srcText(src,p))}</small></li>`).join('');}
 function renderHud(){
-  $('#hud').innerHTML=G.P.map((p,i)=>{const c=charOf(p.char);return `<div class="pl${i?' r':''}" style="--pc:var(--p${i+1})">${fighter(c.color,i===1)}<div style="flex:1"><div class="row" style="justify-content:space-between;${i?'flex-direction:row-reverse':''}"><span class="pname">${p.label}｜${esc(c.name)}</span><span class="hpn">${p.hp}</span></div>
+  $('#hud').innerHTML=G.P.map((p,i)=>{const c=charOf(p.char);return `<div class="pl${i?' r':''}" style="--pc:var(--p${i+1})">${fighter(c.color,i===1)}<div style="flex:1"><div class="row" style="justify-content:space-between;${i?'flex-direction:row-reverse':''}"><span class="pname" title="特性「${esc(c.trait)}」：${esc(c.desc)}">${p.label}｜${esc(c.name)}<span class="cls">${c.cls}・${esc(c.trait)}</span></span><span class="hpn">${p.hp}</span></div>
     <div class="hpbar"><i style="width:${p.hp/CONFIG.HP*100}%"></i></div><div class="sts">${stChips(p)}</div><div class="pilecount">牌庫 ${p.drawPile.length}・手牌 ${p.hand.length}・棄牌 ${p.discard.length}</div></div></div>`;}).join(`<div class="round">R${G.round}<small>${G.ai&&G.phase==='PLAYER_2_SELECT'?'電腦選牌':PH_LABEL[G.phase]}</small></div>`);
 }
 const revealed=()=>!['ROUND_START','PLAYER_1_SELECT','HANDOFF','PLAYER_2_SELECT'].includes(G.phase);
@@ -511,6 +563,8 @@ function sideHTML(i){
   if(r&&r.points&&r.points[i]){const q=r.points[i],won=r.winner===i;
     h+=`<div class="dice">${q.dice.map(v=>dieHTML(v,false,rolling==='points')).join('')}</div>`;
     if(rolling!=='points')h+=`<div class="sum ${q.ok?(won||r.outcome==='tie'?'win':''):'lose'}">${q.sum} / ${q.target} ${q.ok?'成功':'失敗'}</div><div class="mute" style="font-size:13px;text-align:center">點數骰 ${q.n} 顆${q.mods&&q.mods.length?'（'+q.mods.join('、')+'）':''}${q.tmods&&q.tmods.length?'<br>門檻 '+q.target+'（'+q.tmods.join('、')+'）':''}</div>`;}
+  if(r&&r.follows)for(const f of r.follows.filter(f=>f.who===i&&!f.skipped)){const roll=rolling==='follow'&&f===r.follows.at(-1);
+    h+=`<div class="fxbox next" style="text-align:center"><b>追擊「${esc(CARD[f.id].name)}」</b><div class="dice" style="margin:6px 0">${f.dice.map(v=>dieHTML(v,false,roll)).join('')}</div>${roll?'擲骰中…':`${f.sum} / ${f.target} ${f.ok?'命中！傷害 '+f.dmg:'落空'}`}</div>`;}
   if(r&&r.next&&r.next[i]&&r.next[i].length&&rolling!=='points')h+=`<div class="fxbox next"><b>下回合受到影響</b><ul>${fxList(r.next[i],p)}</ul></div>`;
   return h;
 }
@@ -529,13 +583,19 @@ function centerHTML(){
     if(r.bonusTo!=null)return `<div class="msg">${G.P[r.bonusTo].label} 克制！雙方擲點數骰，${G.P[r.bonusTo].label} 多擲 1 顆</div>`+h;
     return `<div class="msg">同類型對撞，雙方擲點數骰對決！</div>`+h;}
   if(ph==='POINT_DICE'){const msg=r.outcome==='solo'?`${G.P[r.winner].label} 點數骰成功，攻擊命中！`:r.outcome==='soloFail'?`${G.P[r.roller].label} 點數骰失敗，攻擊落空！`:r.winner!=null?`${G.P[r.winner].label} 點數骰勝出！`:r.outcome==='tie'?'點數相同，平局！':'雙方都未過門檻，平手！';return `<div class="msg">${msg}</div>`+h;}
+  if(ph==='FOLLOW_UP'){const w=G.followQueue[0],P=G.P[w];
+    return `<div class="msg">${P.label} 特性「連擊」！</div><div class="calc" style="font-size:14px">${r.lines.map(l=>`<p style="margin:2px 0">${esc(l)}</p>`).join('')}</div><p>${P.ai?'電腦選擇追擊中…':`點數骰 ${r.points[w].sum} 點，可以再出一張<b>攻擊卡</b>追擊（擲 ${CONFIG.BASE_DICE} 顆骰，達門檻才命中）。請從下方手牌選擇，或放棄追擊。`}</p>`;}
   if(ph==='ROUND_END'||ph==='GAME_OVER'){const dm=r.damage;
     return `<div class="msg">${r.standoff?'雙方防守，沒有攻擊發生':r.winner!=null?G.P[r.winner].label+' 贏下本回合':'本回合無勝方'}</div><div class="row" style="justify-content:center;gap:24px">${[0,1].map(i=>`<div><div class="mute" style="font-size:13px">${G.P[i].label} 受到</div><div class="dmg" style="color:var(--p${i+1})">${dm[i]}</div></div>`).join('')}</div>
       <div class="calc" style="font-size:14px">${r.lines.map(l=>`<p style="margin:2px 0">${esc(l)}</p>`).join('')}</div><div class="nextbar"><i style="animation-duration:${ph==='ROUND_END'?CONFIG.NEXT_ROUND_MS:CONFIG.GAME_OVER_MS}ms"></i></div>${ph==='ROUND_END'?`<button class="pri" data-act="next">繼續下一回合</button><p class="mute" style="margin:0;font-size:14px">${CONFIG.NEXT_ROUND_MS/1000} 秒後自動進入下一回合</p>`:'<p class="mute" style="margin:0;font-size:14px">即將顯示勝負結果…</p>'}`;}
   return h;
 }
 function renderHand(){
-  const ph=G.phase,i=ph==='PLAYER_1_SELECT'?0:ph==='PLAYER_2_SELECT'&&!G.ai?1:-1;
+  const ph=G.phase;
+  if(ph==='FOLLOW_UP'&&!G.P[G.followQueue[0]].ai){const w=G.followQueue[0],p=G.P[w];
+    $('#hand').innerHTML=`<div class="handinfo"><b>${p.label} 追擊：選一張攻擊卡</b><div class="row"><button data-act="skipFollow">放棄追擊</button><button class="pri" data-act="follow" ${sel==null?'disabled':''}>追擊${sel!=null?'：'+esc(CARD[p.hand[sel]].name):''}</button></div></div>
+     <div class="handcards">${p.hand.map((id,h)=>`<button class="card t-${CARD[id].type}" data-act="sel" data-h="${h}" aria-pressed="${sel===h}" ${CARD[id].type!=='atk'?'disabled style="opacity:.35"':''}>${cardHTML(id)}</button>`).join('')}</div>`;return;}
+  const i=ph==='PLAYER_1_SELECT'?0:ph==='PLAYER_2_SELECT'&&!G.ai?1:-1;
   if(i<0){$('#hand').innerHTML=`<div class="handinfo"><b>手牌</b><span class="mute">${ph==='HANDOFF'||ph==='ROUND_START'?'手牌已隱藏，輪到操作的玩家時才會顯示。':'雙方手牌已隱藏。'}</span></div>`;return;}
   const p=G.P[i],nd=needDiscard(G,i);
   $('#hand').innerHTML=`<div class="handinfo"><b>${p.label} 的手牌（${p.hand.length}/${CONFIG.HAND_LIMIT}）</b>${nd?`<span class="warn">手牌超過上限，請先棄置 ${nd} 張</span>`:''}
@@ -563,6 +623,20 @@ function animate(kind,done){
   const t=setInterval(()=>{document.querySelectorAll('.die.roll').forEach(d=>{const v=1+Math.floor(Math.random()*6);d.outerHTML=dieHTML(v,d.classList.contains('big'),true);});},90);
   setTimeout(()=>{clearInterval(t);rolling=false;renderBattle();done&&done();},700);
 }
+/* 結算後：追擊 → 回合結束倒數 → 或勝負畫面 */
+function afterResolve(g){
+  if(G!==g){auto=false;return;}
+  if(g.phase==='FOLLOW_UP'){const w=g.followQueue[0];sel=null;
+    if(g.P[w].ai){auto=true;renderBattle();setTimeout(()=>{if(G!==g){auto=false;return;}doFollow(g,aiFollowChoice(g,w));},1100);}
+    else{auto=false;renderBattle();}
+    return;}
+  if(g.phase==='ROUND_END'){auto=false;renderBattle();const r=g.round;setTimeout(()=>{if(G===g&&g.round===r)advance();},CONFIG.NEXT_ROUND_MS);return;}
+  renderBattle();
+  if(g.phase==='GAME_OVER'){auto=true;setTimeout(()=>{if(G!==g){auto=false;return;}auto=false;g.showOver=true;renderBattle();},CONFIG.GAME_OVER_MS);}
+  else auto=false;
+}
+function doFollow(g,h){if(!stepFollow(g,h))return;sel=null;const f=g.rep.follows.at(-1);
+  if(f&&!f.skipped)animate('follow',()=>setTimeout(()=>afterResolve(g),500));else afterResolve(g);}
 /* 回合開始直接進入玩家 1 選牌（不再需要按鈕） */
 function beginRound(){if(G&&G.phase==='ROUND_START'){G.phase='PLAYER_1_SELECT';sel=null;}}
 /* 進入下一回合：按鈕或倒數結束時呼叫，重複呼叫不會跳兩回合 */
@@ -578,11 +652,7 @@ function aiTurn(){
 let auto=false;
 function autoPlay(){
   const g=G,wait=(ms,f)=>setTimeout(()=>{if(G!==g){auto=false;return;}f();},ms);
-  const finish=()=>{stepResolve(g);
-    if(g.phase==='ROUND_END'){auto=false;renderBattle();const r=g.round;setTimeout(()=>{if(G===g&&g.round===r)advance();},CONFIG.NEXT_ROUND_MS);return;}
-    renderBattle();
-    if(g.phase==='GAME_OVER')wait(CONFIG.GAME_OVER_MS,()=>{auto=false;g.showOver=true;renderBattle();});
-    else auto=false;};
+  const finish=()=>{stepResolve(g);afterResolve(g);};
   auto=true;renderBattle();
   wait(900,()=>{if(!stepMatchup(g))return finish();renderBattle();
     if(g.rep.outcome!=='direct')wait(900,()=>{stepPoints(g);animate('points',()=>wait(700,finish));});
@@ -603,6 +673,8 @@ document.addEventListener('click',e=>{
   else if(a==='quit'){G=null;renderOverlay();show('home');}
   else if(!G)return;
   else if(a==='next')advance();
+  else if(a==='follow'&&G.phase==='FOLLOW_UP'&&sel!=null){auto=true;doFollow(G,sel);}
+  else if(a==='skipFollow'&&G.phase==='FOLLOW_UP'){doFollow(G,null);}
   else if(a==='sel'){sel=+d.h;renderHand();}
   else if(a==='discard'){const i=G.phase==='PLAYER_1_SELECT'?0:1;if(sel!=null&&discardFromHand(G,i,sel)){sel=null;renderBattle();}}
   else if(a==='confirm'){const i=G.phase==='PLAYER_1_SELECT'?0:G.phase==='PLAYER_2_SELECT'?1:-1;if(i>=0&&lockPick(G,i,sel)){sel=null;window.scrollTo(0,0);if(G.phase==='REVEAL')autoPlay();else if(G.ai)aiTurn();else renderBattle();}}
