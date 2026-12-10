@@ -56,7 +56,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
         <button data-act="go" data-to="rules">遊戲規則</button>
         <button data-act="go" data-to="cards">卡牌資料</button>
       </div>
-      <button class="ver" data-act="go" data-to="log" id="verBtn">v2.0.0・更新紀錄</button>
+      <button class="ver" data-act="go" data-to="log" id="verBtn">v2.1.0・更新紀錄</button>
     </div>
   </div>
 </section>
@@ -74,7 +74,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
   <div class="rules">
     <div><h3>勝利條件</h3><p>雙方各 100 HP。對手 HP 歸零即獲勝。每回合雙方秘密各出一張技能卡，同時揭示後擲骰判定。</p>
       <h3>類型相剋</h3><p><b>攻擊</b> 克 <b>擒抱</b>，<b>擒抱</b> 克 <b>防禦</b>，<b>防禦</b> 克 <b>攻擊</b>。克制 +1、被克 −1、同類 0。</p></div>
-    <div><h3>判定</h3><p>雙方揭示後只看卡牌類型：</p><ul><li><b>克制對方</b>：由你單獨擲點數骰，達到成功門檻才命中，未達則攻擊落空。</li><li><b>被對方克制</b>：由對方單獨擲點數骰判定。</li><li><b>同類型</b>：雙方進入點數骰對決。</li></ul></div>
+    <div><h3>判定</h3><p>雙方揭示後只看卡牌類型：</p><ul><li><b>克制對方</b>：由你單獨擲點數骰，並<b>多擲 1 顆</b>，達到成功門檻才命中，未達則攻擊落空。</li><li><b>被對方克制</b>：由對方單獨擲點數骰（同樣多 1 顆）判定。</li><li><b>同類型</b>：雙方進入點數骰對決。</li></ul></div>
     <div><h3>點數骰對決</h3><p>雙方依卡牌設定擲骰，總和 ≥ 成功門檻即成功。都成功時比總和，高者勝；總和相同為平局（無傷害、無效果），直接進入下一回合。都失敗則雙方都不造成傷害。</p>
       <h3>傷害</h3><p>傷害即卡牌的基礎傷害（連續拳成功時額外 +2）。防禦卡勝出時完全抵銷對方攻擊；反擊架勢會再造成反擊傷害。</p></div>
     <div><h3>控制效果</h3><p><b>點數壓制</b>：下一回合點數骰 −1 顆（最少 1 顆）。<b>門檻壓制</b>：下一回合成功門檻 +2。<b>閃避餘裕</b>：下一回合點數骰 +1 顆。</p><p>效果只在下一回合生效，該回合結束後解除。同種效果不疊加，再次受到時刷新時間；不同效果可同時存在。</p>
@@ -233,7 +233,8 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 const CONFIG={HP:100,DECK_SIZE:30,MAX_COPIES:3,START_HAND:5,DRAW_PER_ROUND:1,HAND_LIMIT:7,DIE_SIDES:6,MIN_POINT_DICE:1,
   /* 相剋成立時：'roll' = 克制方單獨擲點數骰，達門檻才命中；'direct' = 克制方直接命中、不擲骰 */
   ADVANTAGE_MODE:'roll',
-  THRESH_UP:2 /* 門檻壓制：成功門檻增加值 */};
+  THRESH_UP:2, /* 門檻壓制：成功門檻增加值 */
+  COUNTER_BONUS_DIE:1 /* 克制方單獨擲點數骰時額外增加的骰子數 */};
 const TYPES={atk:{label:'攻擊',beats:'grb'},grb:{label:'擒抱',beats:'def'},def:{label:'防禦',beats:'atk'}};
 const STATUS={suppress:{label:'點數壓制',desc:'點數骰 −1 顆'},threshUp:{label:'門檻壓制',desc:'成功門檻 +2'},bonusDie:{label:'閃避餘裕',desc:'點數骰 +1 顆'}};
 /* ====== 卡牌資料（獨立管理） ====== */
@@ -253,8 +254,9 @@ const CARDS=[
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const DEFAULT_DECK={c01:3,c02:3,c03:3,c04:3,c05:1,c06:3,c07:3,c08:2,c09:3,c10:2,c11:2,c12:2};
 /* ====== 版本 ====== */
-const VERSION='2.0.0';
+const VERSION='2.1.0';
 const CHANGELOG=[
+ {v:'2.1.0',date:'2026-12-10',prd:'PRD v2.0',items:['克制方單獨擲點數骰時多擲 1 顆，提高相剋成立後的命中率']},
  {v:'2.0.0',date:'2026-12-10',prd:'PRD v2.0',items:['取消行動骰（姿態），相剋判定只看卡牌類型','相剋成立時由克制方單獨擲點數骰，達到門檻才命中，未達則攻擊落空；同類型才進入雙方點數骰對決','「積極封鎖」改為「門檻壓制」：下一回合成功門檻 +2（地面壓制、蓄力重擊）','取消姿態傷害修正，傷害即卡牌傷害']},
  {v:'1.1.0',date:'2026-12-10',prd:'PRD v1.1',items:['判定值不為 0 時，改由優勢方單獨擲點數骰，達到門檻才命中，未達則攻擊落空','點數骰對決總和相同為平局，直接進入下一回合','遊戲內顯示版本號與更新紀錄']},
  {v:'1.0.3',date:'2026-12-10',prd:'PRD v1.0',items:['玩家 2 可選擇交由電腦 AI 操作，電腦只依公開資訊出牌']},
@@ -323,7 +325,7 @@ function stepMatchup(g){
   g.phase='MATCHUP_CHECK';return true;
 }
 function targetFor(g,p){return CARD[p.pick].target+(active(g,p,'threshUp')?CONFIG.THRESH_UP:0);}
-function pointDiceCount(g,p){const c=CARD[p.pick];let n=c.dice;if(active(g,p,'bonusDie'))n++;if(active(g,p,'suppress'))n--;return Math.max(CONFIG.MIN_POINT_DICE,n);}
+function pointDiceCount(g,p){const c=CARD[p.pick];let n=c.dice+(g.rep&&g.rep.outcome==='solo'&&g.rep.roller===p.idx?CONFIG.COUNTER_BONUS_DIE:0);if(active(g,p,'bonusDie'))n++;if(active(g,p,'suppress'))n--;return Math.max(CONFIG.MIN_POINT_DICE,n);}
 function stepPoints(g){
   if(g.phase!=='MATCHUP_CHECK'||!['dice','solo'].includes(g.rep.outcome))return false;
   const roll=p=>{const n=pointDiceCount(g,p),dice=[];for(let k=0;k<n;k++)dice.push(DICE.d6());const sum=dice.reduce((s,v)=>s+v,0),target=targetFor(g,p);return{n,dice,sum,target,ok:sum>=target};};
@@ -394,7 +396,7 @@ function winValue(wc,lc,victimHp){let d=0;
   return Math.min(d,victimHp)+(d>=victimHp?50:0)+fx;}
 function evalPair(g,me,op,mc,oc){
   const v=baseMatchup(mc.type,oc.type),pen=c=>(c.onFail||[]).length*AI.PENALTY_VALUE;
-  const tm=tgtFor(g,me,mc),to=tgtFor(g,op,oc),ps=pSolo(diceFor(g,me,mc),tm),po=pSolo(diceFor(g,op,oc),to),solo=CONFIG.ADVANTAGE_MODE!=='direct';
+  const tm=tgtFor(g,me,mc),to=tgtFor(g,op,oc),ps=pSolo(diceFor(g,me,mc)+CONFIG.COUNTER_BONUS_DIE,tm),po=pSolo(diceFor(g,op,oc)+CONFIG.COUNTER_BONUS_DIE,to),solo=CONFIG.ADVANTAGE_MODE!=='direct';
   const W=winValue(mc,oc,op.hp),L=winValue(oc,mc,me.hp);
   if(v>0)return solo?ps*W-(1-ps)*pen(mc)+pen(oc):W+pen(oc);
   if(v<0)return -(solo?po*L+pen(mc)-(1-po)*pen(oc):L+pen(mc));
@@ -482,7 +484,7 @@ function sideHTML(i){
   if(r&&r.matchup){const v=i===0?r.matchup.value:-r.matchup.value;h+=`<div class="verdict ${v>0?'up':v<0?'down':''}">${v>0?'克制':v<0?'被克制':'同類型'}</div>`;}
   if(r&&r.points&&r.points[i]){const q=r.points[i],won=r.winner===i;
     h+=`<div class="dice">${q.dice.map(v=>dieHTML(v,false,rolling==='points')).join('')}</div>`;
-    if(rolling!=='points')h+=`<div class="sum ${q.ok?(won||r.outcome==='tie'?'win':''):'lose'}">${q.sum} / ${q.target} ${q.ok?'成功':'失敗'}</div><div class="mute" style="font-size:13px">點數骰 ${q.n} 顆</div>`;}
+    if(rolling!=='points')h+=`<div class="sum ${q.ok?(won||r.outcome==='tie'?'win':''):'lose'}">${q.sum} / ${q.target} ${q.ok?'成功':'失敗'}</div><div class="mute" style="font-size:13px">點數骰 ${q.n} 顆${r.roller===i?'（含克制 +1）':''}</div>`;}
   return h;
 }
 function centerHTML(){
@@ -496,7 +498,7 @@ function centerHTML(){
     h+=`<div class="calc"><div><span>相剋（${t[0]} vs ${t[1]}）</span><b>${m.value>0?G.P[0].label+' 克制':m.value<0?G.P[1].label+' 克制':'同類型'}</b></div></div>`;}
   if(ph==='MATCHUP_CHECK'){
     if(r.outcome==='direct')return `<div class="msg">${G.P[r.winner].label} 相剋成功，直接命中！</div>`+h;
-    if(r.outcome==='solo')return `<div class="msg">${G.P[r.roller].label} 相剋成立！擲點數骰，達門檻才命中</div>`+h;
+    if(r.outcome==='solo')return `<div class="msg">${G.P[r.roller].label} 相剋成立！多擲 1 顆點數骰，達門檻才命中</div>`+h;
     return `<div class="msg">同類型對撞，進入點數骰對決！</div>`+h;}
   if(ph==='POINT_DICE'){const msg=r.outcome==='solo'?`${G.P[r.winner].label} 點數骰成功，攻擊命中！`:r.outcome==='soloFail'?`${G.P[r.roller].label} 點數骰失敗，攻擊落空！`:r.winner!=null?`${G.P[r.winner].label} 點數骰勝出！`:r.outcome==='tie'?'點數相同，平局！':'雙方都失敗！';return `<div class="msg">${msg}</div>`+h;}
   if(ph==='ROUND_END'||ph==='GAME_OVER'){const dm=r.damage;
