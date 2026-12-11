@@ -56,7 +56,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
         <button data-act="go" data-to="rules">遊戲規則</button>
         <button data-act="go" data-to="cards">卡牌資料</button>
       </div>
-      <button class="ver" data-act="go" data-to="log" id="verBtn">v3.3.0・更新紀錄</button>
+      <button class="ver" data-act="go" data-to="log" id="verBtn">v3.4.0・更新紀錄</button>
     </div>
   </div>
 </section>
@@ -246,13 +246,14 @@ const CONFIG={HP:50,DECK_SIZE:30,MAX_COPIES:3,START_HAND:5,DRAW_PER_ROUND:1,HAND
   ADVANTAGE_MODE:'duel',
   THRESH_UP:2, /* 門檻壓制：成功門檻增加值 */
   COUNTER_BONUS_DIE:1, /* 克制方擲點數骰時額外增加的骰子數 */
-  NEXT_ROUND_MS:10000,
+  NEXT_ROUND_MS:10000, /* 回合結果顯示多久後自動進入下一回合 */
   /* 角色特性參數 */
   HAYATE_BONUS:[1,6], /* 赤羽 隼「豪腕」追加傷害範圍 */
   ARASHI_MIN:12, /* 翠嵐「洞察」：點數骰總和達此值才觸發 */
   RIN_FOLLOW_MIN:10, /* 蒼牙 凜「連擊」：點數骰總和達此值可追擊 */
-  GOU_HEAL:5, /* 橙鐵 剛「鐵壁」：防禦成功回復量 */
-  GOU_FOLLOW_RATE:0.5, /* 橙鐵 剛「鐵壁」追擊的傷害倍率（無條件捨去） */ /* 回合結果顯示多久後自動進入下一回合 */
+  RIN_FOLLOW_RATE:0.5, /* 蒼牙 凜「連擊」追擊的傷害倍率（無條件捨去） */
+  GOU_HEAL:8, /* 橙鐵 剛「鐵壁」：防禦通過判定時的回復量 */
+  GOU_FOLLOW_RATE:0.5, /* 橙鐵 剛「鐵壁」追擊的傷害倍率（無條件捨去） */
   GAME_OVER_MS:2000 /* 擊倒後多久顯示勝負畫面 */};
 const TYPES={atk:{label:'攻擊',beats:'grb'},grb:{label:'擒抱',beats:'def'},def:{label:'防禦',beats:'atk'}};
 const STATUS={suppress:{label:'點數壓制',desc:'點數骰 −1 顆'},threshUp:{label:'門檻壓制',desc:'成功門檻 +2'},bonusDie:{label:'閃避餘裕',desc:'點數骰 +1 顆'}};
@@ -273,8 +274,9 @@ const CARDS=[
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const DEFAULT_DECK={c01:3,c02:3,c03:3,c04:3,c05:1,c06:3,c07:3,c08:2,c09:3,c10:2,c11:2,c12:2};
 /* ====== 版本 ====== */
-const VERSION='3.3.0';
+const VERSION='3.4.0';
 const CHANGELOG=[
+ {v:'3.4.0',date:'2026-12-11',prd:'PRD v3.0',items:['橙鐵 剛「鐵壁」回復量 5 → 8 HP','蒼牙 凜「連擊」追擊傷害改為所出攻擊卡的 50%（無條件捨去）']},
  {v:'3.3.0',date:'2026-12-10',prd:'PRD v3.0',items:['翠嵐「洞察」改為點數骰總和 ≥ 12 才觸發','赤羽 隼「豪腕」骰改為 1~6']},
  {v:'3.2.2',date:'2026-12-10',prd:'PRD v3.0',items:['連擊、鐵壁可追擊但手上沒有攻擊卡時，結果會註明「手上沒有攻擊卡，無法追擊」']},
  {v:'3.2.1',date:'2026-12-10',prd:'PRD v3.0',items:['橙鐵 剛「鐵壁」觸發條件改為：出防禦卡且點數骰通過判定（達門檻）即觸發，不論是否贏下回合、對手出什麼牌']},
@@ -300,9 +302,9 @@ const CHANGELOG=[
  {v:'1.0.0',date:'2026-12-10',prd:'PRD v1.0',items:['依 PRD v1.0 完成雙人本機對戰 MVP']}];
 const CHARS=[
  {id:'hayate',name:'赤羽 隼',color:'#e02434',cls:'力量',trait:'豪腕',desc:'技能命中或反擊造成傷害時，擲一顆 1~6 的豪腕骰，追加擲出的傷害'},
- {id:'rin',name:'蒼牙 凜',color:'#1f5fd6',cls:'敏捷',trait:'連擊',desc:'點數骰總和達 10 點以上時，可再從手牌打出一張攻擊卡追擊（擲 3 顆骰，達門檻才命中）'},
+ {id:'rin',name:'蒼牙 凜',color:'#1f5fd6',cls:'敏捷',trait:'連擊',desc:'點數骰總和達 10 點以上時，可再從手牌打出一張攻擊卡追擊（擲 3 顆骰，達門檻才命中，傷害減半、無條件捨去）'},
  {id:'arashi',name:'翠嵐',color:'#14946b',cls:'技巧',trait:'洞察',desc:'點數骰總和達 12 點以上（且過門檻）時，對手下一回合點數骰 −1 顆'},
- {id:'gou',name:'橙鐵 剛',color:'#e07a1f',cls:'力量',trait:'鐵壁',desc:'出防禦卡且點數骰通過判定（達門檻）時，回復 5 HP，並可再打出一張攻擊卡追擊（擲 3 顆骰，達門檻才命中，傷害減半、無條件捨去）'}];
+ {id:'gou',name:'橙鐵 剛',color:'#e07a1f',cls:'力量',trait:'鐵壁',desc:'出防禦卡且點數骰通過判定（達門檻）時，回復 8 HP，並可再打出一張攻擊卡追擊（擲 3 顆骰，達門檻才命中，傷害減半、無條件捨去）'}];
 const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 
 function effectText(c){
@@ -436,7 +438,7 @@ function stepResolve(g){
 }
 function continueAfterBonus(g){
   const r=g.rep;
-  if(g.followQueue.length&&g.P.every(p=>p.hp>0)){g.phase='FOLLOW_UP';g.followQueue.forEach(i=>r.lines.push(g.P[i].char==='gou'?`${g.P[i].label}（${CHAR.gou.name}）特性「鐵壁」追擊：可再出一張攻擊卡，傷害減半`:`${g.P[i].label}（${CHAR.rin.name}）特性「連擊」發動：點數 ${r.points[i].sum}，可再出一張攻擊卡追擊`));return;}
+  if(g.followQueue.length&&g.P.every(p=>p.hp>0)){g.phase='FOLLOW_UP';g.followQueue.forEach(i=>r.lines.push(g.P[i].char==='gou'?`${g.P[i].label}（${CHAR.gou.name}）特性「鐵壁」追擊：可再出一張攻擊卡，傷害減半`:`${g.P[i].label}（${CHAR.rin.name}）特性「連擊」發動：點數 ${r.points[i].sum}，可再出一張攻擊卡追擊，傷害減半`));return;}
   g.followQueue=[];finishRound(g);
 }
 function traitHayate(g,W,L,r,lines){if(W.char!=='hayate')return;r.pendingBonus={who:W.idx,target:L.idx};}
@@ -448,6 +450,7 @@ function stepBonus(g){
   r.lines.push(`${W.label}（${CHAR.hayate.name}）「豪腕」擲出 ${x}：追加 ${d} 點傷害`);
   continueAfterBonus(g);return true;
 }
+function followRate(P){return P.char==='gou'?CONFIG.GOU_FOLLOW_RATE:P.char==='rin'?CONFIG.RIN_FOLLOW_RATE:1;}
 function followCandidates(g,i){return g.P[i].hand.map((id,h)=>({id,h})).filter(x=>CARD[x.id].type==='atk');}
 /* 追擊：h = 手牌索引（必須是攻擊卡），null = 放棄 */
 function stepFollow(g,h){
@@ -460,7 +463,7 @@ function stepFollow(g,h){
     let n=CONFIG.BASE_DICE;if(active(g,P,'bonusDie'))n++;if(active(g,P,'suppress'))n--;n=Math.max(CONFIG.MIN_POINT_DICE,n);
     const target=c.target+(active(g,P,'threshUp')?CONFIG.THRESH_UP:0),dice=[];for(let k=0;k<n;k++)dice.push(DICE.d6());
     const sum=dice.reduce((a,b)=>a+b,0),ok=sum>=target;let dmg=0;
-    const rate=P.char==='gou'?CONFIG.GOU_FOLLOW_RATE:1,full=c.dmg+(c.onWin||[]).filter(e=>e.kind==='bonusDmg').reduce((a,e)=>a+e.amount,0),raw=Math.floor(full*rate);
+    const rate=followRate(P),full=c.dmg+(c.onWin||[]).filter(e=>e.kind==='bonusDmg').reduce((a,e)=>a+e.amount,0),raw=Math.floor(full*rate);
     if(ok){dmg=hit(O,raw);r.damage[O.idx]+=dmg;}
     r.follows.push({who:i,id,dice,sum,target,ok,dmg,n,rate});
     r.lines.push(`${P.label} 追擊「${c.name}」：${sum} / ${target}，${ok?`命中！傷害 ${rate<1?full+' × '+(rate*100)+'% = ':''}${dmg}`:'未達門檻，追擊落空'}`);
@@ -479,7 +482,7 @@ function finishRound(g){
 }
 /* 電腦追擊：選期望傷害最高的攻擊卡 */
 function aiFollowChoice(g,i){const P=g.P[i];let n=CONFIG.BASE_DICE;if(active(g,P,'bonusDie'))n++;if(active(g,P,'suppress'))n--;n=Math.max(1,n);
-  let best=null,bv=-1;for(const{id,h}of followCandidates(g,i)){const c=CARD[id],v=pSolo(n,c.target+(active(g,P,'threshUp')?CONFIG.THRESH_UP:0))*Math.floor(c.dmg*(P.char==='gou'?CONFIG.GOU_FOLLOW_RATE:1));if(v>bv){bv=v;best=h;}}return best;}
+  let best=null,bv=-1;for(const{id,h}of followCandidates(g,i)){const c=CARD[id],v=pSolo(n,c.target+(active(g,P,'threshUp')?CONFIG.THRESH_UP:0))*Math.floor(c.dmg*followRate(P));if(v>bv){bv=v;best=h;}}return best;}
 function nextRound(g){if(g.phase!=='ROUND_END')return false;startRound(g);return true;}
 
 /* ====== 電腦對手：只看公開資訊（對手牌組組成、過去出牌、雙方狀態），看不到對手本回合的牌 ====== */
@@ -616,7 +619,7 @@ function centerHTML(){
     return `<div class="msg">${P.label} 特性「豪腕」！</div><div class="calc" style="font-size:14px">${r.lines.map(l=>`<p style="margin:2px 0">${esc(l)}</p>`).join('')}</div>${P.ai?'<p class="mute">電腦擲骰中…</p>':`<p>擲一顆骰子決定追加傷害（${CONFIG.HAYATE_BONUS[0]}~${CONFIG.HAYATE_BONUS[1]} 點）。</p><button class="pri" data-act="rollBonus">擲豪腕骰</button>`}`;}
   if(ph==='FOLLOW_UP'){const w=G.followQueue[0],P=G.P[w];
     const gou=P.char==='gou';
-    return `<div class="msg">${P.label} 特性「${gou?'鐵壁':'連擊'}」！</div><div class="calc" style="font-size:14px">${r.lines.map(l=>`<p style="margin:2px 0">${esc(l)}</p>`).join('')}</div><p>${P.ai?'電腦選擇追擊中…':`${gou?'防禦通過判定':'點數骰 '+r.points[w].sum+' 點'}，可以再出一張<b>攻擊卡</b>追擊（擲 ${CONFIG.BASE_DICE} 顆骰，達門檻才命中${gou?'，傷害 '+CONFIG.GOU_FOLLOW_RATE*100+'%、無條件捨去':''}）。請從下方手牌選擇，或放棄追擊。`}</p>`;}
+    return `<div class="msg">${P.label} 特性「${gou?'鐵壁':'連擊'}」！</div><div class="calc" style="font-size:14px">${r.lines.map(l=>`<p style="margin:2px 0">${esc(l)}</p>`).join('')}</div><p>${P.ai?'電腦選擇追擊中…':`${gou?'防禦通過判定':'點數骰 '+r.points[w].sum+' 點'}，可以再出一張<b>攻擊卡</b>追擊（擲 ${CONFIG.BASE_DICE} 顆骰，達門檻才命中，傷害 ${followRate(P)*100}%、無條件捨去）。請從下方手牌選擇，或放棄追擊。`}</p>`;}
   if(ph==='ROUND_END'||ph==='GAME_OVER'){const dm=r.damage;
     return `<div class="msg">${r.standoff?'雙方防守，沒有攻擊發生':r.winner!=null?G.P[r.winner].label+' 贏下本回合':'本回合無勝方'}</div><div class="row" style="justify-content:center;gap:24px">${[0,1].map(i=>`<div><div class="mute" style="font-size:13px">${G.P[i].label} 受到</div><div class="dmg" style="color:var(--p${i+1})">${dm[i]}</div></div>`).join('')}</div>
       <div class="calc" style="font-size:14px">${r.lines.map(l=>`<p style="margin:2px 0">${esc(l)}</p>`).join('')}</div><div class="nextbar"><i style="animation-duration:${ph==='ROUND_END'?CONFIG.NEXT_ROUND_MS:CONFIG.GAME_OVER_MS}ms"></i></div>${ph==='ROUND_END'?`<button class="pri" data-act="next">繼續下一回合</button><p class="mute" style="margin:0;font-size:14px">${CONFIG.NEXT_ROUND_MS/1000} 秒後自動進入下一回合</p>`:'<p class="mute" style="margin:0;font-size:14px">即將顯示勝負結果…</p>'}`;}
