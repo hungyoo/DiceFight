@@ -275,7 +275,7 @@ const CONFIG={HP:50,DECK_SIZE:30,MAX_COPIES:3,START_HAND:5,DRAW_PER_ROUND:2,HAND
   GAME_OVER_MS:2000, /* 擊倒後多久顯示勝負畫面 */
   /* 角色特性參數 */
   HAYATE_CHAIN_BONUS:5, /* 赤羽 隼「豪腕」：升冪成立時額外傷害 */
-  RIN_BUDGET_BONUS:1, /* 蒼牙 凜「連擊」：靠姿態克制取得出牌權時，出牌預算加成 */
+  RIN_BUDGET_BONUS:2, /* 蒼牙 凜「連擊」：靠姿態克制取得出牌權時，出牌預算加成 */
   ARASHI_TIE_BONUS:2, /* 翠嵐「洞察」：姿態相同比點數時的加成 */
   GOU_BLOCK_BONUS:3 /* 橙鐵 剛「鐵壁」：減傷值加成 */};
 const TYPES={atk:{label:'✌️',name:'剪刀',beats:'grb'},grb:{label:'✋',name:'布',beats:'def'},def:{label:'✊',name:'石頭',beats:'atk'}};
@@ -298,15 +298,16 @@ const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const DEFAULT_DECK={k01:3,k02:3,k03:3,k04:3,k05:3,k06:3,k07:3,k08:3,k09:2,k10:2,k11:1,k12:1};
 const CHARS=[
  {id:'hayate',name:'赤羽 隼',color:'#e02434',cls:'力量',trait:'豪腕',desc:'升冪成立時，這一串攻擊額外 +5 傷害'},
- {id:'rin',name:'蒼牙 凜',color:'#1f5fd6',cls:'敏捷',trait:'連擊',desc:'靠姿態克制取得出牌權時，出牌預算 +1'},
+ {id:'rin',name:'蒼牙 凜',color:'#1f5fd6',cls:'敏捷',trait:'連擊',desc:'靠姿態克制取得出牌權時，出牌預算 +2'},
  {id:'arashi',name:'翠嵐',color:'#14946b',cls:'技巧',trait:'洞察',desc:'姿態相同比點數時，點數骰 +2'},
  {id:'gou',name:'橙鐵 剛',color:'#e07a1f',cls:'力量',trait:'鐵壁',desc:'減傷時，減傷合計 +3（每回合一次）'}];
 const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='4.6.1';
+const VERSION='4.6.2';
 const CHANGELOG=[
+ {v:'4.6.2',date:'2026-12-11',prd:'PRD v4.0',items:['凜「連擊」：靠姿態克制取得出牌權時，出牌預算 +1 → +2']},
  {v:'4.6.1',date:'2026-12-11',prd:'PRD v4.0',items:['凜「連擊」調整：只有靠姿態克制取得出牌權時，出牌預算才 +1（比點數贏、減傷時都不加）']},
  {v:'4.6.0',date:'2026-12-11',prd:'PRD v4.0',items:['依技能卡表格調整減傷技能：側踢「拉開距離」直接抽 1 張','架擋「格擋反擊」直接讓對手受到 2 點傷害','重拳「以攻代守」對手受到的傷害 3 → 4','過肩摔「反摔」改為下回合對手的點數骰 −1']},
  {v:'4.5.1',date:'2026-12-11',prd:'PRD v4.0',items:['姿態只用猜拳圖示 ✌️ ✋ ✊ 表示，拿掉剪刀、石頭、布的文字']},
