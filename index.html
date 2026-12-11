@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DICE FIGHT</title>
-<meta name="claude:search" content="DICE FIGHT 是一款回合制卡牌格鬥遊戲，可雙人本機對戰或對電腦 AI。每回合雙方擲姿態骰（攻擊、擒抱、防禦）與點數骰，相剋的贏家用點數當預算打出技能卡，依 1→2→3 升冪順序出牌可觸發額外技能，輸家可出牌減傷。紅藍街機格鬥風格，有 HP 條、骰子動畫與角色特性。">
+<meta name="claude:search" content="DICE FIGHT 是一款回合制卡牌格鬥遊戲，可雙人本機對戰或對電腦 AI。每回合雙方擲姿態骰（剪刀、石頭、布）與點數骰，相剋的贏家用點數當預算打出技能卡，依 1→2→3 升冪順序出牌可觸發額外技能，輸家可出牌減傷。紅藍街機格鬥風格，有 HP 條、骰子動畫與角色特性。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -74,8 +74,8 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
   <div class="topbar"><h2>遊戲規則</h2><button data-act="go" data-to="home">返回首頁</button></div>
   <div class="rules">
     <div><h3>勝利條件</h3><p>雙方各 50 HP，對手 HP 歸零即獲勝。每回合開始雙方各抽 2 張牌（手牌上限 7 張，滿了就不再抽）。</p>
-      <h3>擲骰</h3><p>每回合雙方同時擲一顆<b>姿態骰</b>（攻擊／擒抱／防禦，各 1/3）與一顆<b>點數骰</b>（1~6）。</p></div>
-    <div><h3>姿態對決</h3><p><b>攻擊</b> 克 <b>擒抱</b>，<b>擒抱</b> 克 <b>防禦</b>，<b>防禦</b> 克 <b>攻擊</b>。克制的一方取得出牌權。</p><p>姿態相同時比點數骰，高者取得出牌權；點數也相同則平手，雙方都不出牌。</p></div>
+      <h3>擲骰</h3><p>每回合雙方同時擲一顆<b>姿態骰</b>（✌️ 剪刀／✊ 石頭／✋ 布，各 1/3）與一顆<b>點數骰</b>（1~6）。</p></div>
+    <div><h3>姿態對決</h3><p>就像猜拳：<b>✌️ 剪刀</b> 克 <b>✋ 布</b>，<b>✋ 布</b> 克 <b>✊ 石頭</b>，<b>✊ 石頭</b> 克 <b>✌️ 剪刀</b>。克制的一方取得出牌權。</p><p>姿態相同時比點數骰，高者取得出牌權；點數也相同則平手，雙方都不出牌。</p></div>
     <div><h3>出牌</h3><p>取得出牌權的贏家，用自己的<b>點數骰當預算</b>出牌：可以打出多張技能卡，技能點數加總不能超過預算，出牌順序自己決定，也可以不出。每張卡造成它的傷害。</p>
       <h3>升冪技能</h3><p>在出牌順序中連續打出 <b>1→2</b> 或 <b>1→2→3</b>（不一定要第一張就出 1），這一串卡的升冪技能全部觸發；例如 1→1→2，只有後面的 1→2 觸發：加傷害、抽卡，或加點數（本回合預算增加，可以接著出更多卡）。沒有形成升冪的卡只造成基本傷害。</p></div>
     <div><h3>卡片技能</h3><p>每張卡有兩個技能：<b>出牌技能</b>在當攻擊牌打出時觸發，<b>減傷技能</b>在拿來減傷時觸發。有些技能會影響下回合（點數骰 ±1、減傷 −3），下回合擲骰時會顯示。卡片技能和升冪技能是分開的，可以同時觸發。</p></div>
@@ -111,7 +111,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .ascl{display:inline-block;font-weight:700;color:var(--tc);margin-inline-end:6px}
 .ord{position:absolute;top:-10px;left:-10px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#141414;border:2px solid #141414;display:grid;place-items:center;font:900 15px "Noto Sans TC",sans-serif;z-index:2}
 .sdie{width:76px;height:56px;border-radius:12px;border:3px solid #141414;display:grid;place-items:center;align-content:center;gap:0;font:900 16px "Noto Sans TC",sans-serif;color:#141414;box-shadow:inset 0 -5px 0 #00000026}
-.sdie svg{width:20px;height:20px}.sdie.s-atk{background:#ffb4a6}.sdie.s-grb{background:#ffe08a}.sdie.s-def{background:#c5d1de}
+.sdie .rps{font-size:24px;line-height:1.1}.sdie.s-atk{background:#ffb4a6}.sdie.s-grb{background:#ffe08a}.sdie.s-def{background:#c5d1de}
 .sdie.roll{animation:shake .12s linear infinite}
 .dicepair{display:flex;gap:10px;align-items:center;justify-content:center}
 .played{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;margin:6px 0}
@@ -233,13 +233,13 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 <style>
 .cyclebar{max-width:1240px;margin:0 auto 8px;display:flex;justify-content:flex-end}
 .cycle{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:6px 12px;font-size:14px;font-weight:700}
-.cycle .ty{display:inline-flex;align-items:center;gap:4px;color:var(--tc)}.cycle svg{width:16px;height:16px}
+.cycle .ty{display:inline-flex;align-items:center;gap:4px;color:var(--tc)}.cycle .rps{font-size:17px;line-height:1}
 .cycle .ar{color:var(--mute);font-size:13px;font-weight:400;white-space:nowrap}
 .cycle .lb{color:var(--mute);font-weight:400;margin-right:4px}
 @media(max-width:600px){.cyclebar{justify-content:center}}
 </style>
 <section id="s-battle" class="screen hide">
-  <div class="cyclebar"><div class="cycle" id="cycle" aria-label="相剋關係：攻擊克擒抱，擒抱克防禦，防禦克攻擊"></div></div>
+  <div class="cyclebar"><div class="cycle" id="cycle" aria-label="相剋關係：剪刀克布，布克石頭，石頭克剪刀"></div></div>
   <div class="hud" id="hud"></div>
   <div class="arena" id="arena"></div>
   <div class="hand" id="hand"></div>
@@ -247,7 +247,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
     <div class="box"><h3>戰鬥紀錄</h3><p class="mute" style="margin:0 0 6px;font-size:13px">點開回合看詳細過程</p><div class="log" id="log"></div></div>
     <div class="box dev">
       <details><summary><b>開發測試模式</b>：指定骰子結果</summary>
-        <p class="mute" style="font-size:14px">依序填入接下來要擲出的點數（1–6，逗號分隔），每回合依序使用：P1 姿態骰、P1 點數骰、P2 姿態骰、P2 點數骰。姿態骰 1–2 攻擊、3–4 擒抱、5–6 防禦。用完後恢復隨機。</p>
+        <p class="mute" style="font-size:14px">依序填入接下來要擲出的點數（1–6，逗號分隔），每回合依序使用：P1 姿態骰、P1 點數骰、P2 姿態骰、P2 點數骰。姿態骰 1–2 剪刀、3–4 布、5–6 石頭。用完後恢復隨機。</p>
         <input id="devInput" placeholder="例如：3,5,6,6,1,2" inputmode="numeric">
         <div class="row" style="margin-top:8px"><button data-act="devSet">設定</button><button data-act="devClear">清除</button><span class="mute" id="devQ"></span></div>
       </details>
@@ -278,17 +278,17 @@ const CONFIG={HP:50,DECK_SIZE:30,MAX_COPIES:3,START_HAND:5,DRAW_PER_ROUND:2,HAND
   RIN_BUDGET_BONUS:1, /* 蒼牙 凜「連擊」：每回合出牌預算加成 */
   ARASHI_TIE_BONUS:2, /* 翠嵐「洞察」：姿態相同比點數時的加成 */
   GOU_BLOCK_BONUS:3 /* 橙鐵 剛「鐵壁」：減傷值加成 */};
-const TYPES={atk:{label:'攻擊',beats:'grb'},grb:{label:'擒抱',beats:'def'},def:{label:'防禦',beats:'atk'}};
+const TYPES={atk:{label:'剪刀',beats:'grb'},grb:{label:'布',beats:'def'},def:{label:'石頭',beats:'atk'}};
 const ASC={dmg:'傷害 +',draw:'抽 ',pts:'點數預算 +',none:''};
 /* ====== 卡牌資料（與「DICE FIGHT 技能卡」表格 v4.0 分頁一致） ====== */
 const CARDS=[
  {id:'k01',name:'刺拳',pts:1,dmg:3,block:2,asc:'dmg',av:2,ps:'試探',pt:'本回合第一張打出時，傷害 +1',bs:'撥開',bt:'只用這一張減傷時，減傷 +2'},
  {id:'k02',name:'墊步',pts:1,dmg:2,block:3,asc:'draw',av:1,ps:'游走',pt:'本回合出牌 3 張以上時，傷害 +2',bs:'閃身',bt:'減傷 +2'},
  {id:'k03',name:'蓄氣',pts:1,dmg:1,block:2,asc:'pts',av:1,ps:'聚氣',pt:'下回合自己的點數骰 +1',bs:'吐納',bt:'回復 2 HP'},
- {id:'k04',name:'掃腿',pts:1,dmg:3,block:1,asc:'dmg',av:2,ps:'絆腳',pt:'有造成傷害時，對手下回合點數骰 −1（最低 1）',bs:'下盤防守',bt:'對手的姿態是「擒抱」時，減傷 +3'},
- {id:'k05',name:'直拳',pts:2,dmg:6,block:3,asc:'dmg',av:3,ps:'正面突破',pt:'自己的姿態是「攻擊」時，傷害 +2',bs:'對拳',bt:'對手的姿態是「攻擊」時，減傷 +2'},
+ {id:'k04',name:'掃腿',pts:1,dmg:3,block:1,asc:'dmg',av:2,ps:'絆腳',pt:'有造成傷害時，對手下回合點數骰 −1（最低 1）',bs:'下盤防守',bt:'對手的姿態是「布」時，減傷 +3'},
+ {id:'k05',name:'直拳',pts:2,dmg:6,block:3,asc:'dmg',av:3,ps:'正面突破',pt:'自己的姿態是「剪刀」時，傷害 +2',bs:'對拳',bt:'對手的姿態是「剪刀」時，減傷 +2'},
  {id:'k06',name:'側踢',pts:2,dmg:5,block:4,asc:'draw',av:1,ps:'中段踢',pt:'本回合升冪成立時，傷害 +2',bs:'拉開距離',bt:'傷害全部擋下時，抽 1 張'},
- {id:'k07',name:'抱摔',pts:2,dmg:7,block:2,asc:'dmg',av:2,ps:'擒拿',pt:'自己的姿態是「擒抱」時，傷害 +3',bs:'纏抱',bt:'下回合對手的點數骰 −1（最低 1）'},
+ {id:'k07',name:'抱摔',pts:2,dmg:7,block:2,asc:'dmg',av:2,ps:'擒拿',pt:'自己的姿態是「布」時，傷害 +3',bs:'纏抱',bt:'下回合對手的點數骰 −1（最低 1）'},
  {id:'k08',name:'架擋',pts:2,dmg:2,block:6,asc:'pts',av:1,ps:'穩架',pt:'回復 2 HP',bs:'格擋反擊',bt:'傷害全部擋下時，對手受到 2 點傷害'},
  {id:'k09',name:'重拳',pts:3,dmg:10,block:4,asc:'dmg',av:4,ps:'重擊',pt:'這次攻擊至少造成 4 點傷害',bs:'以攻代守',bt:'對手受到 3 點傷害'},
  {id:'k10',name:'迴旋踢',pts:3,dmg:9,block:5,asc:'draw',av:2,ps:'氣勢',pt:'靠姿態克制取得出牌權時，傷害 +2',bs:'旋身',bt:'抽 1 張'},
@@ -305,8 +305,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='4.4.0';
+const VERSION='4.5.0';
 const CHANGELOG=[
+ {v:'4.5.0',date:'2026-12-11',prd:'PRD v4.0',items:['姿態改為猜拳：攻擊 → ✌️ 剪刀、擒抱 → ✋ 布、防禦 → ✊ 石頭，相剋關係不變（剪刀克布、布克石頭、石頭克剪刀）','姿態骰與相剋提示改用猜拳圖示','卡片技能文字同步改名（直拳、抱摔、掃腿）']},
  {v:'4.4.0',date:'2026-12-11',prd:'PRD v4.0',items:['每張技能卡新增「出牌技能」與「減傷技能」（依技能卡表格設計，共 24 個技能）','部分技能影響下回合：點數骰 ±1、減傷合計 −3，擲骰時顯示','戰鬥紀錄改為抽屜形式：收起時顯示雙方攻擊／減傷／受到傷害，點開看詳細過程','首頁新增「對戰履歷」：保存最近 20 場對戰的每回合紀錄']},
  {v:'4.3.0',date:'2026-12-11',prd:'PRD v4.0',items:['攻擊與減傷的牌一起揭露：贏家出的牌先蓋著，輸家在看不到攻擊牌的情況下選減傷','只要輸家有點數夠的卡就能減傷；贏家沒出牌時，減傷卡一樣會用掉','隼「豪腕」：升冪成立時額外傷害 +3 → +5']},
  {v:'4.2.0',date:'2026-12-11',prd:'PRD v4.0',items:['被克制方減傷改版：可出 1 張，或依升冪順序 1→2、1→2→3 出多張','減傷卡點數加總不能超過自己的點數骰，每張卡的減傷值累加','減傷時不觸發升冪技能','剛「鐵壁」：有減傷時合計 +3（每回合一次）']},
@@ -552,7 +553,7 @@ function fighter(color,flip){
   <circle cx="58" cy="30" r="16" fill="${color}"/><path d="M42 26 H75 L90 20" stroke="#fff" stroke-width="5" fill="none"/>
   <circle cx="106" cy="62" r="9" fill="${color}" stroke="#141414" stroke-width="2"/><path d="M34 146 H46 M84 146 H98" stroke="#141414" stroke-width="5"/></g></svg>`;
 }
-const ICON={atk:'<path d="M5 9h10v8H5z M5 9V6h10v3 M15 11h3v4h-3" fill="currentColor"/>',grb:'<path d="M3 12c3-6 6-7 9-4l-3 3c2 1 4 1 6-1l5 3c-4 6-11 7-17-1z" fill="currentColor"/>',def:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z" fill="currentColor"/>'};
+const ICON={atk:'✌️',grb:'✋',def:'✊'};
 const ASC_LABEL={dmg:'加傷害',draw:'抽卡',pts:'加點數',none:'無'};
 function cardHTML(id,extra=''){
   const c=CARD[id];
@@ -561,13 +562,13 @@ function cardHTML(id,extra=''){
 }
 function dieHTML(v,big,roll){const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[v]||[];
   return `<div class="die${big?' big':''}${roll?' roll':''}" aria-label="${v} 點">${Array.from({length:9},(_,k)=>`<i class="${P.includes(k)?'on':''}"></i>`).join('')}</div>`;}
-function sdieHTML(st,roll){return `<div class="sdie s-${st}${roll?' roll':''}" aria-label="姿態骰：${TYPES[st].label}"><svg viewBox="0 0 24 24">${ICON[st]}</svg>${TYPES[st].label}</div>`;}
+function sdieHTML(st,roll){return `<div class="sdie s-${st}${roll?' roll':''}" aria-label="姿態骰：${TYPES[st].label}"><span class="rps" aria-hidden="true">${ICON[st]}</span>${TYPES[st].label}</div>`;}
 
 /* ---------- screens ---------- */
 function show(name){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('hide',s.id!=='s-'+name));window.scrollTo(0,0);
   if(name==='chars')renderChars();if(name==='deck')renderDeck();if(name==='hist')renderHist();}
 $('#homeF1').innerHTML=fighter('#ffffff',false);$('#homeF2').innerHTML=fighter('#141414',true);
-{const ty=t=>`<span class="ty t-${t}"><svg viewBox="0 0 24 24">${ICON[t]}</svg>${TYPES[t].label}</span>`;
+{const ty=t=>`<span class="ty t-${t}"><span class="rps" aria-hidden="true">${ICON[t]}</span>${TYPES[t].label}</span>`;
  $('#cycle').innerHTML=`<span class="lb">姿態相剋</span>${ty('atk')}<span class="ar">克 →</span>${ty('grb')}<span class="ar">克 →</span>${ty('def')}<span class="ar">克 →</span>${ty('atk')}`;}
 $('#traitRules').innerHTML=CHARS.map(c=>`<li><b>${esc(c.name)}</b>（${c.cls}）「${esc(c.trait)}」：${esc(c.desc)}</li>`).join('');
 $('#verTag').textContent=`DICE FIGHT v${VERSION}`;
