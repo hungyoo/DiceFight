@@ -335,8 +335,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.1.0';
+const VERSION='5.1.1';
 const CHANGELOG=[
+ {v:'5.1.1',date:'2026-12-11',prd:'RPG 企劃書',items:['修正：HP 歸零後，減傷技能的回復效果（吐納）會讓角色復活的問題','戰鬥紀錄的「受到傷害」改為顯示實際造成的傷害（例如 24），不再被剩餘 HP 限制；並註明剩餘 HP 或 HP 歸零']},
  {v:'5.1.0',date:'2026-12-11',prd:'RPG 企劃書',items:['新增「冒險模式」原型：選一位異我，沿著路線地圖打三場戰鬥（第一、二層二選一，最後是魔王）','五種怪物，各有出拳習慣：碎石魔像、裂隙獵犬、鏡面幽靈、無面守衛（菁英）、崩壞的自己（魔王）','每場勝利後三選一取得本體輔助技能（重擲、洞悉、鼓舞、預判、集中），並回復 20 HP；HP 延續到下一場','輔助技能在選拳時使用，每場有次數限制']},
  {v:'5.0.0',date:'2026-12-11',prd:'PRD v4.6',items:['出拳改為玩家主動選擇：雙方暗中選 ✌️ ✋ ✊，一起揭曉後再擲點數骰（取消姿態骰）','兩人同機對戰時，選拳之間會提示換人，避免看到對方的選擇','選拳時可以參考自己的手牌','牌組管理改為每位角色各自一副牌']},
  {v:'4.6.2',date:'2026-12-11',prd:'PRD v4.6',items:['凜「連擊」：靠姿態克制取得出牌權時，出牌預算 +1 → +2']},
@@ -540,12 +541,12 @@ function stepResolve(g){
   let d=Math.max(0,raw-bl);
   r.revealed=true;r.lines.push('雙方同時揭露出牌',...(r.playLines||[]),...(r.blockLines||[]));
   if(pids.includes('k09')&&d<Math.min(4,raw)){d=Math.min(4,raw);r.lines.push(`「重拳」重擊：至少造成 4 點傷害`);}
-  const hpBefore=g.P.map(p=>p.hp);
-  L.hp=Math.max(0,L.hp-d);
-  if(raw>0)r.lines.push(`傷害 ${raw}${bl?` − 減傷 ${bl}`:''} = ${d}，${L.label} 受到 ${hpBefore[L.idx]-L.hp} 點傷害`);
+  const hpBefore=g.P.map(p=>p.hp),taken=[0,0]; /* taken：本回合各自受到的傷害（以造成的傷害計，不受剩餘 HP 限制） */
+  L.hp=Math.max(0,L.hp-d);taken[L.idx]+=d;
+  if(raw>0)r.lines.push(`傷害 ${raw}${bl?` − 減傷 ${bl}`:''} = ${d}，${L.label} 受到 ${d} 點傷害${L.hp<=0?`，HP 歸零`:`（剩餘 HP ${L.hp}）`}`);
   const dealt=hpBefore[L.idx]-L.hp,full=raw>0&&bl>=raw,sk=(t)=>r.lines.push(t);
-  const heal=(p,v,id,n)=>{const b=p.hp;p.hp=Math.min(p.maxHp,p.hp+v);sk(`${p.label}「${CARD[id].name}」${n}：${p.hp>b?`回復 ${p.hp-b} HP`:'HP 已滿，沒有回復'}`);};
-  const hurt=(p,v,id,n)=>{p.hp=Math.max(0,p.hp-v);sk(`${p.label === W.label?L.label:W.label}「${CARD[id].name}」${n}：${p.label} 受到 ${v} 點傷害`);};
+  const heal=(p,v,id,n)=>{if(p.hp<=0){sk(`${p.label}「${CARD[id].name}」${n}：已被擊倒，無法回復`);return;}const b=p.hp;p.hp=Math.min(p.maxHp,p.hp+v);sk(`${p.label}「${CARD[id].name}」${n}：${p.hp>b?`回復 ${p.hp-b} HP`:'HP 已滿，沒有回復'}`);};
+  const hurt=(p,v,id,n)=>{p.hp=Math.max(0,p.hp-v);taken[p.idx]+=v;sk(`${p.label === W.label?L.label:W.label}「${CARD[id].name}」${n}：${p.label} 受到 ${v} 點傷害`);};
   /* 出牌技能（結算效果） */
   pids.forEach(id=>{
     if(id==='k03'){W.next.point+=1;sk(`${W.label}「蓄氣」聚氣：下回合點數骰 +1`);}
@@ -563,7 +564,7 @@ function stepResolve(g){
     if(id==='k10'){const got=draw(g,L,1);sk(`${L.label}「迴旋踢」旋身：抽 ${got} 張`);}
     if(id==='k11'){W.next.point-=1;sk(`${L.label}「過肩摔」反摔：${W.label} 下回合點數骰 −1`);}
     if(id==='k12'){const v=Math.floor(Math.min(bl,raw)/2);if(v>0)hurt(W,v,id,'鐵山反震');}});
-  r.damage=g.P.map((p,i)=>Math.max(0,hpBefore[i]-p.hp));
+  r.damage=taken;
   if(r.play.draws){const got=draw(g,W,r.play.draws);r.drew=got;r.lines.push(`${W.label} 升冪抽卡：抽 ${got} 張${got<r.play.draws?'（手牌已達上限）':''}`);}
   finishRound(g);return true;
 }
