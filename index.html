@@ -275,7 +275,7 @@ const CONFIG={HP:50,DECK_SIZE:30,MAX_COPIES:3,START_HAND:5,DRAW_PER_ROUND:2,HAND
   GAME_OVER_MS:2000, /* 擊倒後多久顯示勝負畫面 */
   /* 角色特性參數 */
   HAYATE_CHAIN_BONUS:5, /* 赤羽 隼「豪腕」：升冪成立時額外傷害 */
-  RIN_BUDGET_BONUS:1, /* 蒼牙 凜「連擊」：每回合出牌預算加成 */
+  RIN_BUDGET_BONUS:1, /* 蒼牙 凜「連擊」：靠姿態克制取得出牌權時，出牌預算加成 */
   ARASHI_TIE_BONUS:2, /* 翠嵐「洞察」：姿態相同比點數時的加成 */
   GOU_BLOCK_BONUS:3 /* 橙鐵 剛「鐵壁」：減傷值加成 */};
 const TYPES={atk:{label:'✌️',name:'剪刀',beats:'grb'},grb:{label:'✋',name:'布',beats:'def'},def:{label:'✊',name:'石頭',beats:'atk'}};
@@ -298,15 +298,16 @@ const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const DEFAULT_DECK={k01:3,k02:3,k03:3,k04:3,k05:3,k06:3,k07:3,k08:3,k09:2,k10:2,k11:1,k12:1};
 const CHARS=[
  {id:'hayate',name:'赤羽 隼',color:'#e02434',cls:'力量',trait:'豪腕',desc:'升冪成立時，這一串攻擊額外 +5 傷害'},
- {id:'rin',name:'蒼牙 凜',color:'#1f5fd6',cls:'敏捷',trait:'連擊',desc:'每回合出牌預算 +1（比點數大小時不算）'},
+ {id:'rin',name:'蒼牙 凜',color:'#1f5fd6',cls:'敏捷',trait:'連擊',desc:'靠姿態克制取得出牌權時，出牌預算 +1'},
  {id:'arashi',name:'翠嵐',color:'#14946b',cls:'技巧',trait:'洞察',desc:'姿態相同比點數時，點數骰 +2'},
  {id:'gou',name:'橙鐵 剛',color:'#e07a1f',cls:'力量',trait:'鐵壁',desc:'減傷時，減傷合計 +3（每回合一次）'}];
 const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='4.6.0';
+const VERSION='4.6.1';
 const CHANGELOG=[
+ {v:'4.6.1',date:'2026-12-11',prd:'PRD v4.0',items:['凜「連擊」調整：只有靠姿態克制取得出牌權時，出牌預算才 +1（比點數贏、減傷時都不加）']},
  {v:'4.6.0',date:'2026-12-11',prd:'PRD v4.0',items:['依技能卡表格調整減傷技能：側踢「拉開距離」直接抽 1 張','架擋「格擋反擊」直接讓對手受到 2 點傷害','重拳「以攻代守」對手受到的傷害 3 → 4','過肩摔「反摔」改為下回合對手的點數骰 −1']},
  {v:'4.5.1',date:'2026-12-11',prd:'PRD v4.0',items:['姿態只用猜拳圖示 ✌️ ✋ ✊ 表示，拿掉剪刀、石頭、布的文字']},
  {v:'4.5.0',date:'2026-12-11',prd:'PRD v4.0',items:['姿態改為猜拳：攻擊 → ✌️ 剪刀、擒抱 → ✋ 布、防禦 → ✊ 石頭，相剋關係不變（剪刀克布、布克石頭、石頭克剪刀）','姿態骰與相剋提示改用猜拳圖示','卡片技能文字同步改名（直拳、抱摔、掃腿）']},
@@ -352,7 +353,7 @@ function startRound(g){
   g.P.forEach(p=>draw(g,p,CONFIG.DRAW_PER_ROUND));
   g.phase='ROLL';
 }
-const budgetOf=(p,point)=>point+(p.char==='rin'?CONFIG.RIN_BUDGET_BONUS:0);
+const budgetOf=(p,point)=>point; /* 凜「連擊」的 +1 在姿態克制取得出牌權後才加（見 stepMatchup） */
 const tieValue=(p,point)=>point+(p.char==='arashi'?CONFIG.ARASHI_TIE_BONUS:0);
 const blockValue=(p,id)=>CARD[id].block+(p.char==='gou'?CONFIG.GOU_BLOCK_BONUS:0);
 
@@ -374,7 +375,8 @@ function stepMatchup(g){
   if(base!==0){r.winner=base>0?0:1;r.reason='stance';}
   else if(r.tie[0]!==r.tie[1]){r.winner=r.tie[0]>r.tie[1]?0:1;r.reason='point';}
   else{r.winner=null;r.reason='tie';}
-  if(r.reason==='stance')r.lines.push(`${g.P[r.winner].label} 的「${TYPES[r.roll[r.winner].stance].label}」克制「${TYPES[r.roll[1-r.winner].stance].label}」，取得出牌權`);
+  if(r.reason==='stance'){r.lines.push(`${g.P[r.winner].label} 的「${TYPES[r.roll[r.winner].stance].label}」克制「${TYPES[r.roll[1-r.winner].stance].label}」，取得出牌權`);
+    if(g.P[r.winner].char==='rin'){r.roll[r.winner].budget+=CONFIG.RIN_BUDGET_BONUS;r.rinBonus=true;}}
   else if(r.reason==='point'){r.lines.push(`雙方都是「${TYPES[a.stance].label}」，比點數骰 ${r.tie[0]} : ${r.tie[1]}，${g.P[r.winner].label} 取得出牌權`);
     g.P.forEach((p,i)=>{if(p.char==='arashi')r.lines.push(`${p.label}（${CHAR.arashi.name}）特性「洞察」：比點數時 +${CONFIG.ARASHI_TIE_BONUS}`);});}
   else{r.lines.push(`雙方都是「${TYPES[a.stance].label}」，點數也相同（${r.tie[0]} : ${r.tie[1]}），平手，雙方都不能出牌`);finishRound(g);return true;}
@@ -428,7 +430,7 @@ function stepPlay(g,idxs){
     if(ev.active){PL.push(`升冪 ${runText(ev)} 成立！${ev.ids.filter((id,k)=>ev.trig[k]).map(id=>`「${CARD[id].name}」${ascText(CARD[id])}`).join('、')}`);
       if(P.char==='hayate')PL.push(`${P.label}（${CHAR.hayate.name}）特性「豪腕」：升冪額外 +${CONFIG.HAYATE_CHAIN_BONUS} 傷害`);}
     PL.push(...ev.sk);
-    if(P.char==='rin')PL.push(`${P.label}（${CHAR.rin.name}）特性「連擊」：出牌預算 +${CONFIG.RIN_BUDGET_BONUS}`);
+    if(r.rinBonus)PL.push(`${P.label}（${CHAR.rin.name}）特性「連擊」：出牌預算 +${CONFIG.RIN_BUDGET_BONUS}`);
   }
   const L=g.P[1-w];
   /* 攻擊牌先蓋著：輸家在看不到攻擊牌的情況下選減傷，結算時一起揭露 */
@@ -607,7 +609,7 @@ function sideHTML(i){
   const q=r.roll[i],roll=rolling==='roll';
   h+=`<div class="dicepair">${sdieHTML(q.stance,roll)}${dieHTML(q.die||q.point,true,roll)}</div>`;
   if(!roll){
-    h+=`<div class="mute" style="font-size:13px;text-align:center">點數 ${q.mod?`${q.die} ${q.mod>0?'+':'−'} ${Math.abs(q.mod)} = ${q.point}`:q.point}${G.P[i].char==='rin'?`・預算 ${q.budget}（連擊 +${CONFIG.RIN_BUDGET_BONUS}）`:''}${r.reason==='point'&&G.P[i].char==='arashi'?`・比點數 ${r.tie[i]}（洞察 +${CONFIG.ARASHI_TIE_BONUS}）`:''}</div>`;
+    h+=`<div class="mute" style="font-size:13px;text-align:center">點數 ${q.mod?`${q.die} ${q.mod>0?'+':'−'} ${Math.abs(q.mod)} = ${q.point}`:q.point}${r.rinBonus&&r.winner===i?`・預算 ${q.budget}（連擊 +${CONFIG.RIN_BUDGET_BONUS}）`:''}${r.reason==='point'&&G.P[i].char==='arashi'?`・比點數 ${r.tie[i]}（洞察 +${CONFIG.ARASHI_TIE_BONUS}）`:''}</div>`;
     if(r.reason){const w=r.winner===i,l=r.winner===1-i;h+=`<div class="verdict ${w?'up':l?'down':''}">${r.reason==='tie'?'平手':w?(r.reason==='stance'?'克制・出牌權':'點數勝・出牌權'):(r.reason==='stance'?'被克制':'點數輸')}</div>`;}
     if(r.play&&r.winner===i&&!r.revealed&&G.phase==='BLOCK')h+=`<div class="fxbox next" style="text-align:center"><b>出牌</b><div class="mute">已蓋牌，結算時揭露</div></div>`;
     if(r.revealed&&r.play&&r.winner===i&&r.play.ids.length)h+=`<div class="fxbox next" style="text-align:center"><b>出牌</b>${playedHTML(r.play.ids,r.play.trig)}<div>傷害 ${r.play.dmg}${r.play.active?'・升冪成立':''}</div></div>`;
