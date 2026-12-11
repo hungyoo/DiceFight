@@ -77,7 +77,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
     <div><h3>姿態對決</h3><p><b>攻擊</b> 克 <b>擒抱</b>，<b>擒抱</b> 克 <b>防禦</b>，<b>防禦</b> 克 <b>攻擊</b>。克制的一方取得出牌權。</p><p>姿態相同時比點數骰，高者取得出牌權；點數也相同則平手，雙方都不出牌。</p></div>
     <div><h3>出牌</h3><p>取得出牌權的贏家，用自己的<b>點數骰當預算</b>出牌：可以打出多張技能卡，技能點數加總不能超過預算，出牌順序自己決定，也可以不出。每張卡造成它的傷害。</p>
       <h3>升冪技能</h3><p>在出牌順序中連續打出 <b>1→2</b> 或 <b>1→2→3</b>（不一定要第一張就出 1），這一串卡的升冪技能全部觸發；例如 1→1→2，只有後面的 1→2 觸發：加傷害、抽卡，或加點數（本回合預算增加，可以接著出更多卡）。沒有形成升冪的卡只造成基本傷害。</p></div>
-    <div><h3>減傷</h3><p>輸家看到贏家出的牌之後，可以打出 1 張點數不超過自己點數骰的卡，用它的「減傷」值抵銷傷害（最低 0）。也可以不減傷。</p></div>
+    <div><h3>減傷</h3><p>輸家看到贏家出的牌之後可以出牌減傷：出 1 張，或依升冪順序出 1→2、1→2→3 多張，點數加總不能超過自己的點數骰。每張卡的「減傷」值會累加，抵銷傷害（最低 0）；減傷時不觸發升冪技能。也可以不減傷。</p></div>
     <div><h3>角色與特性</h3><p>角色分為<b>力量</b>、<b>敏捷</b>、<b>技巧</b>三類，每位角色有一個特性：</p><ul id="traitRules"></ul></div>
     <div><h3>牌組</h3><p>牌組 30 張，同名卡最多 3 張。起始手牌 5 張。使用過的牌（含減傷卡）進棄牌堆，牌庫抽完時洗回棄牌堆。</p></div>
   </div>
@@ -287,13 +287,14 @@ const CHARS=[
  {id:'hayate',name:'赤羽 隼',color:'#e02434',cls:'力量',trait:'豪腕',desc:'升冪成立時，這一串攻擊額外 +3 傷害'},
  {id:'rin',name:'蒼牙 凜',color:'#1f5fd6',cls:'敏捷',trait:'連擊',desc:'每回合出牌預算 +1（比點數大小時不算）'},
  {id:'arashi',name:'翠嵐',color:'#14946b',cls:'技巧',trait:'洞察',desc:'姿態相同比點數時，點數骰 +2'},
- {id:'gou',name:'橙鐵 剛',color:'#e07a1f',cls:'力量',trait:'鐵壁',desc:'輸掉姿態對決時，減傷卡的減傷值 +3'}];
+ {id:'gou',name:'橙鐵 剛',color:'#e07a1f',cls:'力量',trait:'鐵壁',desc:'減傷時，減傷合計 +3（每回合一次）'}];
 const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='4.1.0';
+const VERSION='4.2.0';
 const CHANGELOG=[
+ {v:'4.2.0',date:'2026-12-11',prd:'PRD v4.0',items:['被克制方減傷改版：可出 1 張，或依升冪順序 1→2、1→2→3 出多張','減傷卡點數加總不能超過自己的點數骰，每張卡的減傷值累加','減傷時不觸發升冪技能','剛「鐵壁」：有減傷時合計 +3（每回合一次）']},
  {v:'4.1.0',date:'2026-12-11',prd:'PRD v4.0',items:['升冪規則放寬：出牌順序中任何位置的 1→2 或 1→2→3 連續段都算升冪，不必第一張就出 1','例如 1→1→2：只有後面打出的 1→2 兩張觸發升冪效果，第一張 1 只造成基本傷害','修正：擲骰結果出來後馬上點手牌沒有反應的問題']},
  {v:'4.0.0',date:'2026-12-11',prd:'PRD v4.0',items:['核心機制改版：每回合雙方擲姿態骰（攻擊／擒抱／防禦）與一顆點數骰（1~6）','姿態相剋的贏家才能出牌；姿態相同比點數骰，高者贏','技能卡改為技能點數 1~3，取消類型與成功門檻；贏家出牌點數加總不能超過點數骰','從 1 點開始連續打出 1→2 或 1→2→3，這串卡的升冪技能全部觸發（加傷害、抽卡、加點數）','輸家可出 1 張點數不超過自己點數骰的卡減傷','12 張新技能卡；每回合抽 2 張','四位角色特性依新機制改寫']},
  {v:'3.5.0',date:'2026-12-11',prd:'PRD v3.0',items:['連擊與鐵壁的追擊傷害改為所出攻擊卡傷害的 60%']},
@@ -402,13 +403,26 @@ function stepPlay(g,idxs){
   if(ev.dmg>0&&g.phase==='RESOLVE')r.lines.push(`${L.label} 沒有點數 ≤ ${r.roll[L.idx].budget} 的卡，無法減傷`);
   return true;
 }
-/* 輸家減傷（h = 手牌索引，null = 不減傷） */
-function stepBlock(g,h){
+/* 輸家減傷：可出多張，但必須是升冪順序（單張，或 1→2、1→2→3），點數加總 ≤ 自己的點數預算；減傷累加，不觸發升冪技能 */
+function evalBlock(g,i,idxs){
+  const P=g.P[i],budget=g.rep.roll[i].budget,out={ok:true,reason:'',ids:[],spent:0,block:0,budget};
+  if(new Set(idxs).size!==idxs.length||idxs.some(h=>h==null||h<0||h>=P.hand.length)){out.ok=false;out.reason='選牌不正確';return out;}
+  out.ids=idxs.map(h=>P.hand[h]);
+  out.ids.forEach(id=>{out.spent+=CARD[id].pts;out.block+=CARD[id].block;});
+  if(out.ids.length&&P.char==='gou')out.block+=CONFIG.GOU_BLOCK_BONUS;
+  if(out.ids.length>1&&!out.ids.every((id,k)=>CARD[id].pts===k+1)){out.ok=false;out.reason='多張減傷必須依升冪順序：1→2 或 1→2→3';}
+  else if(out.spent>budget){out.ok=false;out.reason=`點數不足：已用 ${out.spent}，預算 ${budget}`;}
+  return out;
+}
+function stepBlock(g,idxs){
   if(g.phase!=='BLOCK')return false;
+  if(typeof idxs==='number')idxs=[idxs];
   const l=1-g.rep.winner,L=g.P[l],r=g.rep;
-  if(h==null){r.block=null;r.lines.push(`${L.label} 不減傷`);}
-  else{if(!canBlockWith(g,l,h))return false;const id=L.hand.splice(h,1)[0];L.discard.push(id);const v=blockValue(L,id);r.block={id,value:v};
-    r.lines.push(`${L.label} 打出「${CARD[id].name}」減傷 ${CARD[id].block}${L.char==='gou'?` + ${CONFIG.GOU_BLOCK_BONUS}（${CHAR.gou.name}「鐵壁」）`:''} = ${v}`);}
+  if(!idxs||!idxs.length){r.block=null;r.lines.push(`${L.label} 不減傷`);}
+  else{const ev=evalBlock(g,l,idxs);if(!ev.ok)return false;
+    [...idxs].sort((a,b)=>b-a).forEach(h=>L.discard.push(L.hand.splice(h,1)[0]));
+    r.block={ids:ev.ids,value:ev.block};
+    r.lines.push(`${L.label} ${ev.ids.length>1?'依序':''}打出 ${ev.ids.map(id=>`「${CARD[id].name}」(${CARD[id].pts})`).join(' → ')} 減傷 ${ev.ids.map(id=>CARD[id].block).join(' + ')}${L.char==='gou'?` + ${CONFIG.GOU_BLOCK_BONUS}（${CHAR.gou.name}「鐵壁」）`:''} = ${ev.block}`);}
   g.phase='RESOLVE';return true;
 }
 function stepResolve(g){
@@ -441,8 +455,13 @@ function aiPlayChoice(g,i){
   rec([]);return best;
 }
 function aiBlockChoice(g,i){
-  const P=g.P[i],dmg=g.rep.play.dmg;let best=null,bv=0;
-  P.hand.forEach((id,h)=>{if(!canBlockWith(g,i,h))return;const v=Math.min(blockValue(P,id),dmg)-CARD[id].dmg*0.15;if(v>bv){bv=v;best=h;}});
+  const P=g.P[i],dmg=g.rep.play.dmg,opts=[];
+  P.hand.forEach((_,h)=>opts.push([h]));
+  const by=n=>P.hand.map((id,h)=>[id,h]).filter(([id])=>CARD[id].pts===n).map(([,h])=>h);
+  by(1).forEach(a=>by(2).forEach(b=>{opts.push([a,b]);by(3).forEach(c=>opts.push([a,b,c]));}));
+  let best=null,bv=0;
+  opts.forEach(o=>{const ev=evalBlock(g,i,o);if(!ev.ok)return;
+    const v=Math.min(ev.block,dmg)-ev.ids.reduce((t,id)=>t+CARD[id].dmg*0.15,0)-(o.length-1)*1.2;if(v>bv){bv=v;best=o;}});
   return best;
 }
 </script>
@@ -524,7 +543,7 @@ function sideHTML(i){
     h+=`<div class="mute" style="font-size:13px;text-align:center">點數 ${q.point}${G.P[i].char==='rin'?`・預算 ${q.budget}（連擊 +${CONFIG.RIN_BUDGET_BONUS}）`:''}${r.reason==='point'&&G.P[i].char==='arashi'?`・比點數 ${r.tie[i]}（洞察 +${CONFIG.ARASHI_TIE_BONUS}）`:''}</div>`;
     if(r.reason){const w=r.winner===i,l=r.winner===1-i;h+=`<div class="verdict ${w?'up':l?'down':''}">${r.reason==='tie'?'平手':w?(r.reason==='stance'?'克制・出牌權':'點數勝・出牌權'):(r.reason==='stance'?'被克制':'點數輸')}</div>`;}
     if(r.play&&r.winner===i&&r.play.ids.length)h+=`<div class="fxbox next" style="text-align:center"><b>出牌</b>${playedHTML(r.play.ids,r.play.trig)}<div>傷害 ${r.play.dmg}${r.play.active?'・升冪成立':''}</div></div>`;
-    if(r.block&&r.winner===1-i)h+=`<div class="fxbox next" style="text-align:center"><b>減傷</b>${playedHTML([r.block.id])}<div>減傷 ${r.block.value}</div></div>`;
+    if(r.block&&r.winner===1-i)h+=`<div class="fxbox next" style="text-align:center"><b>減傷</b>${playedHTML(r.block.ids)}<div>減傷 ${r.block.value}</div></div>`;
   }
   return h;
 }
@@ -534,7 +553,7 @@ function centerHTML(){
   if(rolling)return `<div class="msg">擲骰中…</div>`;
   if(ph==='ROLL'||ph==='ROLLED')return `<div class="msg">第 ${G.round} 回合</div><p class="mute">雙方擲姿態骰與點數骰…</p>`;
   if(ph==='PLAY'){const W=G.P[r.winner];return `<div class="msg">${W.label} 取得出牌權！</div>${linesHTML(r)}<p>${W.ai?'電腦出牌中…':`點數預算 <b>${r.roll[r.winner].budget}</b>：從下方手牌依序點選要打出的卡。出牌順序中連續的 1→2 或 1→2→3 會觸發升冪技能（例如 1→1→2，後面的 1→2 觸發）。`}</p>`;}
-  if(ph==='BLOCK'){const L=G.P[1-r.winner];return `<div class="msg">${L.label} 減傷</div>${linesHTML(r)}<p>${L.ai?'電腦選擇中…':`即將受到 <b>${r.play.dmg}</b> 點傷害。可以打出 1 張點數 ≤ ${r.roll[L.idx].budget} 的卡減傷，或不減傷。`}</p>`;}
+  if(ph==='BLOCK'){const L=G.P[1-r.winner];return `<div class="msg">${L.label} 減傷</div>${linesHTML(r)}<p>${L.ai?'電腦選擇中…':`即將受到 <b>${r.play.dmg}</b> 點傷害。可以出 1 張，或依升冪順序 1→2、1→2→3 出多張減傷（點數合計 ≤ ${r.roll[L.idx].budget}，減傷累加），或不減傷。`}</p>`;}
   if(ph==='RESOLVE')return `<div class="msg">結算中…</div>`;
   if(ph==='ROUND_END'||ph==='GAME_OVER'){const dm=r.damage||[0,0];
     return `<div class="msg">${r.winner==null?'平手，雙方都沒有出牌':G.P[r.winner].label+' 取得本回合出牌權'}</div><div class="row" style="justify-content:center;gap:24px">${[0,1].map(i=>`<div><div class="mute" style="font-size:13px">${G.P[i].label} 受到</div><div class="dmg" style="color:var(--p${i+1})">${dm[i]}</div></div>`).join('')}</div>${linesHTML(r)}
@@ -549,9 +568,12 @@ function renderHand(){
       <div class="row"><button data-act="clearSeq" ${seq.length?'':'disabled'}>清除</button><button data-act="playNone">不出牌</button><button class="pri" data-act="playSeq" ${seq.length&&ev.ok?'':'disabled'}>出牌${seq.length?`（傷害 ${ev.dmg}）`:''}</button></div></div>
       <div class="seqbar">${seq.length?playedHTML(ev.ids,ev.trig):'<span class="mute">依序點選手牌加入出牌順序，再點一次可取消</span>'}${ev.active?`<span class="ascok">升冪 ${runText(ev)} 成立${ev.draws?`・抽 ${ev.draws} 張`:''}</span>`:''}${!ev.ok?`<span class="warn">${esc(ev.reason)}</span>`:''}</div>
       <div class="handcards">${p.hand.map((id,h)=>{const k=seq.indexOf(h);return `<button class="card k${CARD[id].pts}" data-act="seq" data-h="${h}" aria-pressed="${k>=0}">${k>=0?`<span class="ord">${k+1}</span>`:''}${cardHTML(id)}</button>`;}).join('')}</div>`;return;}
-  if(ph==='BLOCK'&&!G.P[1-r.winner].ai){const l=1-r.winner,p=G.P[l];
-    $('#hand').innerHTML=`<div class="handinfo"><b>${p.label} 減傷（點數 ≤ ${r.roll[l].budget}）</b><div class="row"><button data-act="blockNone">不減傷</button><button class="pri" data-act="block" ${sel==null?'disabled':''}>減傷${sel!=null?`：${esc(CARD[p.hand[sel]].name)}（−${Math.min(blockValue(p,p.hand[sel]),r.play.dmg)}）`:''}</button></div></div>
-      <div class="handcards">${p.hand.map((id,h)=>`<button class="card k${CARD[id].pts}" data-act="sel" data-h="${h}" aria-pressed="${sel===h}" ${canBlockWith(G,l,h)?'':'disabled style="opacity:.35"'}>${cardHTML(id)}${p.char==='gou'?`<div class="ctext">鐵壁：減傷 ${blockValue(p,id)}</div>`:''}</button>`).join('')}</div>`;return;}
+  if(ph==='BLOCK'&&!G.P[1-r.winner].ai){const l=1-r.winner,p=G.P[l],ev=evalBlock(G,l,seq),cut=Math.min(ev.block,r.play.dmg);
+    $('#hand').innerHTML=`<div class="handinfo"><b>${p.label} 減傷（手牌 ${p.hand.length}）</b>
+      <div class="budget ${ev.ok?'':'over'}">點數 <b>${ev.spent}</b> / ${ev.budget}</div>
+      <div class="row"><button data-act="clearSeq" ${seq.length?'':'disabled'}>清除</button><button data-act="blockNone">不減傷</button><button class="pri" data-act="block" ${seq.length&&ev.ok?'':'disabled'}>減傷${seq.length?`（−${cut}）`:''}</button></div></div>
+      <div class="seqbar">${seq.length?playedHTML(ev.ids):'<span class="mute">可出 1 張，或依升冪順序 1→2、1→2→3 出多張，減傷會累加（不觸發升冪技能）</span>'}${seq.length&&ev.ok?`<span class="ascok">減傷合計 ${ev.block}${p.char==='gou'?`（含鐵壁 +${CONFIG.GOU_BLOCK_BONUS}）`:''}</span>`:''}${!ev.ok?`<span class="warn">${esc(ev.reason)}</span>`:''}</div>
+      <div class="handcards">${p.hand.map((id,h)=>{const k=seq.indexOf(h);return `<button class="card k${CARD[id].pts}" data-act="bseq" data-h="${h}" aria-pressed="${k>=0}" ${CARD[id].pts<=ev.budget?'':'disabled style="opacity:.35"'}>${k>=0?`<span class="ord">${k+1}</span>`:''}${cardHTML(id)}</button>`;}).join('')}</div>`;return;}
   $('#hand').innerHTML=`<div class="handinfo"><b>手牌</b><span class="mute">${G.ai?`你的手牌 ${G.P[0].hand.length} 張，取得出牌權或需要減傷時會顯示。`:'取得出牌權或需要減傷的玩家，手牌會在這裡顯示。'}</span></div>`;
 }
 function renderLog(){
@@ -581,7 +603,7 @@ function proceed(g){
   const r=g.rep;
   if(g.phase==='ROLL'){auto=true;stepRoll(g);animate(()=>wait(400,()=>{stepMatchup(g);if(g.phase==='PLAY'&&!g.P[g.rep.winner].ai){proceed(g);return;}renderBattle();wait(900,()=>proceed(g));}));return;}
   if(g.phase==='PLAY'){seq=[];if(g.P[r.winner].ai){auto=true;renderBattle();wait(1100,()=>{stepPlay(g,aiPlayChoice(g,r.winner));proceed(g);});}else{auto=false;renderBattle();}return;}
-  if(g.phase==='BLOCK'){sel=null;const l=1-r.winner;if(g.P[l].ai){auto=true;renderBattle();wait(1000,()=>{stepBlock(g,aiBlockChoice(g,l));proceed(g);});}else{auto=false;renderBattle();}return;}
+  if(g.phase==='BLOCK'){sel=null;seq=[];const l=1-r.winner;if(g.P[l].ai){auto=true;renderBattle();wait(1000,()=>{stepBlock(g,aiBlockChoice(g,l));proceed(g);});}else{auto=false;renderBattle();}return;}
   if(g.phase==='RESOLVE'){auto=true;stepResolve(g);proceed(g);return;}
   if(g.phase==='ROUND_END'){auto=false;renderBattle();const rd=g.round;setTimeout(()=>{if(G===g&&g.round===rd)advance();},CONFIG.NEXT_ROUND_MS);return;}
   if(g.phase==='GAME_OVER'){auto=true;renderBattle();wait(CONFIG.GAME_OVER_MS,()=>{auto=false;g.showOver=true;renderBattle();});return;}
@@ -604,9 +626,9 @@ document.addEventListener('click',e=>{
   else if(a==='clearSeq'){seq=[];renderHand();}
   else if(a==='playSeq'&&G.phase==='PLAY'){if(stepPlay(G,seq)){seq=[];proceed(G);}}
   else if(a==='playNone'&&G.phase==='PLAY'){if(stepPlay(G,[])){seq=[];proceed(G);}}
-  else if(a==='sel'&&G.phase==='BLOCK'){sel=+d.h;renderHand();}
-  else if(a==='block'&&G.phase==='BLOCK'){if(stepBlock(G,sel)){sel=null;proceed(G);}}
-  else if(a==='blockNone'&&G.phase==='BLOCK'){if(stepBlock(G,null)){sel=null;proceed(G);}}
+  else if(a==='bseq'&&G.phase==='BLOCK'){const h=+d.h,k=seq.indexOf(h);if(k>=0)seq.splice(k,1);else seq.push(h);renderHand();}
+  else if(a==='block'&&G.phase==='BLOCK'){if(stepBlock(G,seq)){seq=[];proceed(G);}}
+  else if(a==='blockNone'&&G.phase==='BLOCK'){if(stepBlock(G,null)){seq=[];proceed(G);}}
   else if(a==='next')advance();
   else if(a==='devSet'){DICE.queue=$('#devInput').value.split(/[,\s，]+/).map(Number).filter(v=>v>=1&&v<=6);renderBattle();}
   else if(a==='devClear'){DICE.queue=[];$('#devInput').value='';renderBattle();}
