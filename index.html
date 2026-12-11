@@ -56,7 +56,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
         <button data-act="go" data-to="rules">遊戲規則</button>
         <button data-act="go" data-to="cards">卡牌資料</button>
       </div>
-      <button class="ver" data-act="go" data-to="log" id="verBtn">v3.4.0・更新紀錄</button>
+      <button class="ver" data-act="go" data-to="log" id="verBtn">v3.5.0・更新紀錄</button>
     </div>
   </div>
 </section>
@@ -251,9 +251,9 @@ const CONFIG={HP:50,DECK_SIZE:30,MAX_COPIES:3,START_HAND:5,DRAW_PER_ROUND:1,HAND
   HAYATE_BONUS:[1,6], /* 赤羽 隼「豪腕」追加傷害範圍 */
   ARASHI_MIN:12, /* 翠嵐「洞察」：點數骰總和達此值才觸發 */
   RIN_FOLLOW_MIN:10, /* 蒼牙 凜「連擊」：點數骰總和達此值可追擊 */
-  RIN_FOLLOW_RATE:0.5, /* 蒼牙 凜「連擊」追擊的傷害倍率（無條件捨去） */
+  RIN_FOLLOW_RATE:0.6, /* 蒼牙 凜「連擊」追擊的傷害倍率（無條件捨去） */
   GOU_HEAL:8, /* 橙鐵 剛「鐵壁」：防禦通過判定時的回復量 */
-  GOU_FOLLOW_RATE:0.5, /* 橙鐵 剛「鐵壁」追擊的傷害倍率（無條件捨去） */
+  GOU_FOLLOW_RATE:0.6, /* 橙鐵 剛「鐵壁」追擊的傷害倍率（無條件捨去） */
   GAME_OVER_MS:2000 /* 擊倒後多久顯示勝負畫面 */};
 const TYPES={atk:{label:'攻擊',beats:'grb'},grb:{label:'擒抱',beats:'def'},def:{label:'防禦',beats:'atk'}};
 const STATUS={suppress:{label:'點數壓制',desc:'點數骰 −1 顆'},threshUp:{label:'門檻壓制',desc:'成功門檻 +2'},bonusDie:{label:'閃避餘裕',desc:'點數骰 +1 顆'}};
@@ -274,8 +274,9 @@ const CARDS=[
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const DEFAULT_DECK={c01:3,c02:3,c03:3,c04:3,c05:1,c06:3,c07:3,c08:2,c09:3,c10:2,c11:2,c12:2};
 /* ====== 版本 ====== */
-const VERSION='3.4.0';
+const VERSION='3.5.0';
 const CHANGELOG=[
+ {v:'3.5.0',date:'2026-12-11',prd:'PRD v3.0',items:['連擊與鐵壁的追擊傷害改為所出攻擊卡傷害的 60%（無條件捨去）']},
  {v:'3.4.0',date:'2026-12-11',prd:'PRD v3.0',items:['橙鐵 剛「鐵壁」回復量 5 → 8 HP','蒼牙 凜「連擊」追擊傷害改為所出攻擊卡的 50%（無條件捨去）']},
  {v:'3.3.0',date:'2026-12-10',prd:'PRD v3.0',items:['翠嵐「洞察」改為點數骰總和 ≥ 12 才觸發','赤羽 隼「豪腕」骰改為 1~6']},
  {v:'3.2.2',date:'2026-12-10',prd:'PRD v3.0',items:['連擊、鐵壁可追擊但手上沒有攻擊卡時，結果會註明「手上沒有攻擊卡，無法追擊」']},
@@ -302,9 +303,9 @@ const CHANGELOG=[
  {v:'1.0.0',date:'2026-12-10',prd:'PRD v1.0',items:['依 PRD v1.0 完成雙人本機對戰 MVP']}];
 const CHARS=[
  {id:'hayate',name:'赤羽 隼',color:'#e02434',cls:'力量',trait:'豪腕',desc:'技能命中或反擊造成傷害時，擲一顆 1~6 的豪腕骰，追加擲出的傷害'},
- {id:'rin',name:'蒼牙 凜',color:'#1f5fd6',cls:'敏捷',trait:'連擊',desc:'點數骰總和達 10 點以上時，可再從手牌打出一張攻擊卡追擊（擲 3 顆骰，達門檻才命中，傷害減半、無條件捨去）'},
+ {id:'rin',name:'蒼牙 凜',color:'#1f5fd6',cls:'敏捷',trait:'連擊',desc:'點數骰總和達 10 點以上時，可再從手牌打出一張攻擊卡追擊（擲 3 顆骰，達門檻才命中，傷害 60%、無條件捨去）'},
  {id:'arashi',name:'翠嵐',color:'#14946b',cls:'技巧',trait:'洞察',desc:'點數骰總和達 12 點以上（且過門檻）時，對手下一回合點數骰 −1 顆'},
- {id:'gou',name:'橙鐵 剛',color:'#e07a1f',cls:'力量',trait:'鐵壁',desc:'出防禦卡且點數骰通過判定（達門檻）時，回復 8 HP，並可再打出一張攻擊卡追擊（擲 3 顆骰，達門檻才命中，傷害減半、無條件捨去）'}];
+ {id:'gou',name:'橙鐵 剛',color:'#e07a1f',cls:'力量',trait:'鐵壁',desc:'出防禦卡且點數骰通過判定（達門檻）時，回復 8 HP，並可再打出一張攻擊卡追擊（擲 3 顆骰，達門檻才命中，傷害 60%、無條件捨去）'}];
 const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 
 function effectText(c){
@@ -438,7 +439,7 @@ function stepResolve(g){
 }
 function continueAfterBonus(g){
   const r=g.rep;
-  if(g.followQueue.length&&g.P.every(p=>p.hp>0)){g.phase='FOLLOW_UP';g.followQueue.forEach(i=>r.lines.push(g.P[i].char==='gou'?`${g.P[i].label}（${CHAR.gou.name}）特性「鐵壁」追擊：可再出一張攻擊卡，傷害減半`:`${g.P[i].label}（${CHAR.rin.name}）特性「連擊」發動：點數 ${r.points[i].sum}，可再出一張攻擊卡追擊，傷害減半`));return;}
+  if(g.followQueue.length&&g.P.every(p=>p.hp>0)){g.phase='FOLLOW_UP';g.followQueue.forEach(i=>r.lines.push(g.P[i].char==='gou'?`${g.P[i].label}（${CHAR.gou.name}）特性「鐵壁」追擊：可再出一張攻擊卡，傷害 60%`:`${g.P[i].label}（${CHAR.rin.name}）特性「連擊」發動：點數 ${r.points[i].sum}，可再出一張攻擊卡追擊，傷害 60%`));return;}
   g.followQueue=[];finishRound(g);
 }
 function traitHayate(g,W,L,r,lines){if(W.char!=='hayate')return;r.pendingBonus={who:W.idx,target:L.idx};}
