@@ -166,7 +166,8 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fhp b{position:absolute;right:10px;top:0;font-weight:800;font-size:14px;line-height:18px;transform:skewX(18deg);text-shadow:0 1px 0 #000}.fhp.r b{right:auto;left:10px;transform:skewX(-18deg)}
 .ftags{position:absolute;top:50px;left:80px;display:flex;gap:5px;align-items:center}.ftags.r{left:auto;right:80px}
 .ftrait,.fsk,.frole{font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;border:1.5px solid #fff8}
-.ftrait{background:#c2183a}.ftrait.m{background:#2a5bd6}.fsk{background:#3a2f4a}
+.ftags button{font-family:inherit;color:#fff;cursor:pointer;min-height:0;min-width:0;height:auto;width:auto;line-height:1.4;box-shadow:none;margin:0}.ftrait{background:#c2183a}
+.ftip{position:absolute;top:74px;left:80px;width:260px;z-index:6;background:#14111cf2;border:2px solid #b9a6ff;border-radius:10px;padding:7px 10px;font-size:12px;line-height:1.5;color:#eee;animation:pin .2s}.ftip.r{left:auto;right:80px}.ftip b{display:block;color:#ffd400;margin-bottom:2px}.ftrait.m{background:#2a5bd6}.fsk{background:#3a2f4a}
 .frole{font-size:13px;padding:2px 12px}.frole.new{animation:pin .35s}.frole.atk{background:#ffd400;color:#141414;border-color:#141414}.frole.def{background:#e9e4f3;color:#141414;border-color:#141414}
 .fpop{position:absolute;top:20px;left:300px;font-weight:900;font-size:26px;line-height:1;color:#ff4d5e;text-shadow:0 2px 0 #000,0 0 8px #000;animation:fpop 1.4s ease-out forwards}.fpop.r{left:auto;right:300px}
 @keyframes fpop{0%{transform:translateY(8px) scale(.6);opacity:0}20%{transform:translateY(0) scale(1.2);opacity:1}100%{transform:translateY(-10px);opacity:1}}
@@ -516,8 +517,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.4.0';
+const VERSION='5.4.1';
 const CHANGELOG=[
+ {v:'5.4.1',date:'2026-12-13',prd:'專案 PRD',items:['戰鬥畫面拿掉中央的豪腕提示文字','點血條下方的特性（豪腕、怪物特性）或輔助技能標籤，會跳出說明；再點一次或點空白處關閉']},
  {v:'5.4.0',date:'2026-12-13',prd:'專案 PRD',items:['劇情戰鬥換成手機橫式戰鬥畫面，分兩階段','第一階段：手牌區換成 ✌️✋✊ 三張猜拳卡，選一張按「出拳」，播放出拳與擲骰動畫','決定攻守後，血條下方顯示「攻擊」「防守」','第二階段：選技能卡按「行動」，雙方出牌在中央揭曉並顯示本回合損血','戰鬥歷程收進右下按鈕，含猜拳歷程與每回合紀錄；卡圖與背景先用暫代圖']},
  {v:'5.3.1',date:'2026-12-13',prd:'專案 PRD',items:['用語調整：猜拳贏的一方稱為「進攻方」、輸的一方稱為「防守方」（取代「取得出牌權」）']},
  {v:'5.3.0',date:'2026-12-13',prd:'專案 PRD',items:['換上正式角色與怪物美術：主角 6 種立繪、赤羽 4 種立繪與戰鬥頭像、三種怪物','劇情依劇本「立繪」欄切換表情，缺少的表情用「普通」','影觸依回合顯示分裂（✌️）／聚合（✊）形態；黑暗魔王 HP 2/3 以下換第二階段圖','黑雲魔物加上淡紫光暈，在黑暗背景中看得清楚']},
@@ -1016,6 +1018,8 @@ function fxAction(){const g=G;if(!g||F.anim)return;const r=g.rep;
 function fxNext(){const g=G;if(!g||g.phase!=='ROUND_END')return;if(nextRound(g))fxRound();}
 function fightAct(a,d){
   if(!G)return false;
+  if(a==='fxTip'){F.tip=F.tip===d.k?null:d.k;renderFight();return true;}
+  F.tip=null;
   if(a==='fxRps'&&G.phase==='CHOOSE'&&!F.anim){F.sel=d.s;renderFight();return true;}
   if(a==='fxThrow'){fxThrow();return true;}
   if(a==='fxCard'){const h=+d.h,k=seq.indexOf(h);F.info=G.P[0].hand[h];if(k>=0)seq.splice(k,1);else seq.push(h);renderFight();return true;}
@@ -1036,9 +1040,14 @@ function fxRole(i){const r=G.rep;if(!r||r.winner==null||F.anim==='throw'||G.phas
 function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story;
   const bar=(P,i)=>`<div class="fhp${i?' r':''}"><i style="width:${Math.max(0,P.hp/P.maxHp*100)}%"></i><b>${P.hp} / ${P.maxHp}</b></div>`;
   const pop=i=>{const r=G.rep,d=r&&r.damage&&(G.phase==='ROUND_END'||G.phase==='GAME_OVER')?r.damage[i]:0;return d?`<span class="fpop${i?' r':''}">-${d}</span>`:'';};
-  return `<div class="ftop l">${fxHex(RW_HEAD,'赤羽')}<div class="fnm">赤羽</div>${bar(p,0)}${pop(0)}<div class="ftags"><span class="ftrait">豪腕</span>${R&&R.owned.map(k=>`<span class="fsk" title="${esc(SKILL[k].desc)}">${esc(SKILL[k].name)}</span>`).join('')||''}${fxRole(0)}</div></div>
+  return `<div class="ftop l">${fxHex(RW_HEAD,'赤羽')}<div class="fnm">赤羽</div>${bar(p,0)}${pop(0)}<div class="ftags"><button class="ftrait" data-act="fxTip" data-k="me">豪腕</button>${R&&R.owned.map(k=>`<button class="fsk" data-act="fxTip" data-k="${k}">${esc(SKILL[k].name)}</button>`).join('')||''}${fxRole(0)}</div>${fxTipHTML(0)}</div>
     <div class="fround"><span>第</span><b>${G.round}</b><span>回合</span></div>
-    <div class="ftop r"><div class="fhex r">${monsterArt(m.char,false)}</div><div class="fnm r">${esc(mc.name)}</div>${bar(m,1)}${pop(1)}<div class="ftags r">${fxRole(1)}<span class="ftrait m">${esc(mc.trait)}</span></div></div>`;}
+    <div class="ftop r"><div class="fhex r">${monsterArt(m.char,false)}</div><div class="fnm r">${esc(mc.name)}</div>${bar(m,1)}${pop(1)}<div class="ftags r">${fxRole(1)}<button class="ftrait m" data-act="fxTip" data-k="mon">${esc(mc.trait)}</button></div>${fxTipHTML(1)}</div>`;}
+document.addEventListener('click',e=>{if(F.tip&&!e.target.closest('[data-act]')&&e.target.closest('#fightStage')){F.tip=null;renderFight();}});
+function fxTipHTML(side){const k=F.tip;if(!k||(side===1)!==(k==='mon'))return '';
+  const mc=CHAR[G.P[1].char];
+  const [t,d]=k==='me'?['特性「豪腕」',CHAR.akabane.desc]:k==='mon'?[`特性「${mc.trait}」`,monTraitText(mc)]:[`輔助技能「${SKILL[k].name}」`,SKILL[k].desc+'（本關持續生效）'];
+  return `<div class="ftip${side?' r':''}" role="tooltip"><b>${esc(t)}</b>${esc(d)}</div>`;}
 function fxStand(){const r=G.rep,end=G.phase==='ROUND_END'||G.phase==='GAME_OVER';
   const pose=end&&r.damage?(r.damage[0]>0?'嚴肅':r.damage[1]>0?'笑':'普通'):'普通';
   const hit=i=>end&&r.damage&&r.damage[i]>0?' hit':'';
@@ -1052,7 +1061,7 @@ function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=tutorHTML();let h='';
     h=`<div class="fthrow">${card(0)}${die(0)}<span class="fvs">VS</span>${die(1)}${card(1)}</div>`+
       (res?`<p class="fmsg big">${r.winner==null?'平手！雙方都不能出牌':r.winner===0?(r.reason==='stance'?'克制！赤羽進攻':'比點勝！赤羽進攻'):(r.reason==='stance'?'被克制！赤羽防守':'比點輸！赤羽防守')}</p>`:'');}
   else if(ph==='PLAY'&&r.winner===0){const ev=evalPlay(g,0,seq);
-    h=`<p class="fmsg">進攻：依序點選手牌，按「行動」</p><p class="fsub">${seq.length?`傷害 <b>${ev.dmg}</b>${ev.active?`・升冪 ${runText(ev)} 成立`:''}`:'1→2→3 升冪排列，豪腕再 +5 傷害'}</p>${!ev.ok&&seq.length?`<p class="fwarn">${esc(ev.reason)}</p>`:''}`;}
+    h=`<p class="fmsg">進攻：依序點選手牌，按「行動」</p><p class="fsub">${seq.length?`傷害 <b>${ev.dmg}</b>${ev.active?`・升冪 ${runText(ev)} 成立`:''}`:''}</p>${!ev.ok&&seq.length?`<p class="fwarn">${esc(ev.reason)}</p>`:''}`;}
   else if(ph==='BLOCK'&&r.winner===1){const ev=evalBlock(g,0,seq);
     h=`<p class="fmsg">防守：對手已蓋牌，選擇減傷牌</p><p class="fsub">${seq.length&&ev.ok?`減傷 <b>${ev.block}</b>`:'可出 1 張，或依升冪 1→2→3 出多張，減傷累加'}</p>${!ev.ok&&seq.length?`<p class="fwarn">${esc(ev.reason)}</p>`:''}`;}
   else if(ph==='RESOLVE'&&r.winner===1)h=`<p class="fmsg">防守：沒有點數 ≤ ${r.roll[0].budget} 的牌，無法減傷</p><p class="fsub">按「行動」承受這一擊</p>`;
@@ -1165,7 +1174,7 @@ function startStoryBattle(){
 function tutorHTML(){
   if(!G||!G.tutorial)return '';const ph=G.phase,r=G.rep;let t='';
   if(ph==='CHOOSE'&&chooser===0)t=G.round===1?'牠好像很愛出 <b>✊</b>……出 <b>✋</b> 就能克制牠，成為<b>進攻方</b>！':'看穿對手的出拳習慣，就能一直壓制牠。手上的牌也可以當作選拳參考。';
-  else if(ph==='PLAY'&&r&&r.winner===0)t='點數骰決定這回合能出幾點的牌。依序點選手牌，排成 <b>1→2</b> 或 <b>1→2→3</b> 的升冪，我的「豪腕」會再加 <b>5</b> 點傷害！';
+  else if(ph==='PLAY'&&r&&r.winner===0)t='點數骰決定這回合能出幾點的牌。依序點選手牌，排成 <b>1→2</b> 或 <b>1→2→3</b> 的升冪會觸發技能！';
   else if(ph==='BLOCK'&&r&&r.winner===1)t='被克制了，這回合我們是<b>防守方</b>。別慌，可以依升冪順序出牌來<b>減傷</b>，減傷會累加。';
   else if(ph==='ROUND_END')t='看看雙方各受到多少傷害。準備好就進入下一回合。';
   else if(ph==='PLAY'||ph==='BLOCK')t='對手正在行動，看看牠會怎麼出牌。';
