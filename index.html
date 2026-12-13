@@ -226,6 +226,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fpile{position:absolute;left:12px;bottom:8px;display:grid;gap:3px;z-index:3}.fpile span,.fpile button{font:inherit;font-size:11px;font-weight:700;color:#fff;background:#1b1622cc;border:1.5px solid #ffffff44;border-radius:6px;padding:2px 8px}
 .fpile button{cursor:pointer;background:#3a2f4a}
 .fside{position:absolute;left:12px;top:92px;display:grid;gap:8px;z-index:3}
+.ficn.peek{font-size:12px;font-weight:800;white-space:nowrap;width:auto;min-width:38px;padding:0 6px}.ficn[aria-pressed=true]{background:#ffd400;color:#141414}
 .ficn{width:38px;height:38px;border-radius:9px;background:#1b1622cc;border:2px solid #ffffff55;color:#fff;font-size:18px;cursor:pointer}
 .fact{position:absolute;right:12px;bottom:10px;display:grid;gap:6px;justify-items:end;z-index:3}
 .fbtn{font:inherit;font-weight:800;font-size:13px;color:#fff;background:#2a2036;border:2px solid #b9a6ff;border-radius:10px;padding:7px 14px;cursor:pointer}
@@ -523,8 +524,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.4.4';
+const VERSION='5.4.5';
 const CHANGELOG=[
+ {v:'5.4.5',date:'2026-12-13',prd:'專案 PRD',items:['猜拳卡拿掉說明列（保留發光浮起與 ✓）','「看手牌」移到左側 ⚙ 下方，猜拳階段的點數框不再被牌庫、棄牌擋住']},
  {v:'5.4.4',date:'2026-12-13',prd:'專案 PRD',items:['猜拳卡也加上滑鼠移上發光浮起與說明（克制誰、被誰克制）','選中的猜拳卡右上角顯示 ✓']},
  {v:'5.4.3',date:'2026-12-13',prd:'專案 PRD',items:['選技能卡時，滑鼠移到卡牌上會發光浮起並顯示技能說明','點選後卡牌右上角顯示選擇順序，已選的卡維持浮起並加上黃色外框']},
  {v:'5.4.2',date:'2026-12-13',prd:'專案 PRD',items:['戰鬥中赤羽的提示框顯示 10 秒後自動關閉，也可以點一下關閉；出現新的提示時會再顯示']},
@@ -1090,13 +1092,11 @@ function fxRpsInfo(s){const lose=RPS_ORDER.find(t=>TYPES[t].beats===s);return `<
 function fxInfo(id){const c=CARD[id];return `<b>${esc(c.name)}</b>　升冪：${esc(ascText(c))}　｜　出牌「${esc(c.ps)}」${esc(c.pt)}　｜　減傷「${esc(c.bs)}」${esc(c.bt)}`;}
 /* 滑鼠移到卡牌上：卡牌發光浮起，上方顯示技能說明；移開後回到最後點選那張的說明 */
 document.addEventListener('mouseover',e=>{const box=document.querySelector('#fightStage .finfo');if(!box||!G||!e.target.closest)return;
-  const rp=e.target.closest('#fightStage .frps[data-s]');
-  if(G.phase==='CHOOSE'){const s=rp?rp.dataset.s:F.sel;box.innerHTML=s?fxRpsInfo(s):'';box.classList.toggle('empty',!s);return;}
   const sl=e.target.closest('#fightStage .fslot[data-h]');
   const id=sl?G.P[0].hand[+sl.dataset.h]:F.info;box.innerHTML=id?fxInfo(id):'';box.classList.toggle('empty',!id);});
 function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
   if(F.anim)return '';
-  if(ph==='CHOOSE'&&!F.peek){return `<div class="finfo rpsi${F.sel?'':' empty'}" aria-live="polite">${F.sel?fxRpsInfo(F.sel):''}</div><div class="fhand rps">${RPS_ORDER.map(s=>`<button class="frps${F.sel===s?' on':''}" data-act="fxRps" data-s="${s}" aria-pressed="${F.sel===s}" aria-label="${TYPES[s].name}">${F.sel===s?'<span class="ford">✓</span>':''}<span class="face">${ICON[s]}</span><small>克 ${ICON[TYPES[s].beats]}</small></button>`).join('')}</div>`;}
+  if(ph==='CHOOSE'&&!F.peek){return `<div class="fhand rps">${RPS_ORDER.map(s=>`<button class="frps${F.sel===s?' on':''}" data-act="fxRps" data-s="${s}" aria-pressed="${F.sel===s}" aria-label="${TYPES[s].name}">${F.sel===s?'<span class="ford">✓</span>':''}<span class="face">${ICON[s]}</span><small>克 ${ICON[TYPES[s].beats]}</small></button>`).join('')}</div>`;}
   const mode=ph==='PLAY'&&r.winner===0?'play':ph==='BLOCK'&&r.winner===1?'block':null;
   const bud=mode?r.roll[0].budget:null;
   const cards=p.hand.map((id,h)=>{const k=seq.indexOf(h),dis=mode==='block'&&CARD[id].pts>bud;
@@ -1113,8 +1113,8 @@ function fxButtons(){const g=G,r=g.rep,ph=g.phase;let b='';
   const bud=r&&r.roll&&ph!=='CHOOSE'&&F.anim!=='throw'?r.roll[0].budget:null;
   const used=bud!=null?(ph==='PLAY'?evalPlay(g,0,seq).spent:ph==='BLOCK'?evalBlock(g,0,seq).spent:0):null;
   return `<div class="fbud" title="點數：已用 / 預算"><small>點數</small><b>${bud==null?'?':`${used}/${bud}`}</b></div>
-    <div class="fpile"><span>牌庫 ${g.P[0].drawPile.length}</span><span>棄牌 ${g.P[0].discard.length}</span>${ph==='CHOOSE'?`<button data-act="fxPeek">${F.peek?'收起手牌':'看手牌'}</button>`:''}</div>
-    <div class="fside"><button class="ficn" data-act="fxPanel" data-p="menu" aria-label="選單">⚙</button></div>
+    <div class="fpile"><span>牌庫 ${g.P[0].drawPile.length}</span><span>棄牌 ${g.P[0].discard.length}</span></div>
+    <div class="fside"><button class="ficn" data-act="fxPanel" data-p="menu" aria-label="選單">⚙</button>${ph==='CHOOSE'&&!F.anim?`<button class="ficn peek" data-act="fxPeek" aria-pressed="${F.peek}">${F.peek?'收起':'手牌'}</button>`:''}</div>
     <div class="fact">${b}${seq.length&&(ph==='PLAY'||ph==='BLOCK')?`<button class="fbtn sm" data-act="fxClear">清除</button>`:''}<button class="fbtn hist" data-act="fxPanel" data-p="hist">戰鬥歷程</button></div>`;}
 function fxPanel(){if(!F.panel)return '';
   if(F.panel==='menu')return `<div class="fpanel"><div class="fpbox small"><h3>選單</h3><button class="fbtn" data-act="quit">放棄戰鬥，回到主畫面</button><button class="fbtn sm" data-act="fxPanel" data-p="menu">繼續戰鬥</button></div></div>`;
