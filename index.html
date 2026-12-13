@@ -145,6 +145,95 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .tutor img{width:46px;height:46px;object-fit:cover;object-position:top;border-radius:50%;background:#6b3fa0;flex:none}
 .tutor p{margin:0;font-size:14px;line-height:1.5}.tutor b{color:#ffd400}
 </style>
+<style>
+/* ===== 橫式戰鬥畫面 ===== */
+#fightStage{background:#0b0910;font-family:inherit}
+.fbg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,#2a2036 0%,#120d1a 50%,#050307 100%) center/cover no-repeat}
+.fbg:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 60%,#000a)}
+.fstand{position:absolute;left:22px;bottom:30px;height:270px;filter:drop-shadow(0 6px 10px #000a)}
+.fmon{position:absolute;right:14px;top:82px;width:330px;height:220px;display:grid;place-items:center}
+.fmon .ftr{width:100%!important;height:100%!important}
+.hit{animation:fshake .45s}@keyframes fshake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.ftop{position:absolute;top:8px;width:380px;height:74px;color:#fff;z-index:2}.ftop.l{left:8px}.ftop.r{right:8px}
+.fhex{position:absolute;top:0;width:66px;height:66px;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:linear-gradient(#b9a6ff,#5a3fa0);padding:3px;box-sizing:border-box}
+.ftop.l .fhex{left:0}.ftop.r .fhex{right:0}
+.fhex img,.fhex .ftr{width:100%!important;height:100%!important;object-fit:cover;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:#1d1626;display:block}
+.fnm{position:absolute;top:2px;left:76px;font-weight:900;font-size:17px;letter-spacing:.06em;text-shadow:0 2px 0 #000}.fnm.r{left:auto;right:76px}
+.fhp{position:absolute;top:26px;left:72px;width:290px;height:20px;background:#1b1622;border:2px solid #e9e4f3;transform:skewX(-18deg);overflow:hidden}
+.fhp.r{left:auto;right:72px;transform:skewX(18deg)}
+.fhp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#c2183a,#ff5a6e);transition:width .5s}
+.fhp.r i{left:auto;right:0;background:linear-gradient(270deg,#1f4fd6,#7a7cff)}
+.fhp b{position:absolute;right:10px;top:0;font-weight:800;font-size:14px;line-height:18px;transform:skewX(18deg);text-shadow:0 1px 0 #000}.fhp.r b{right:auto;left:10px;transform:skewX(-18deg)}
+.ftags{position:absolute;top:50px;left:80px;display:flex;gap:5px;align-items:center}.ftags.r{left:auto;right:80px}
+.ftrait,.fsk,.frole{font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;border:1.5px solid #fff8}
+.ftrait{background:#c2183a}.ftrait.m{background:#2a5bd6}.fsk{background:#3a2f4a}
+.frole{font-size:13px;padding:2px 12px}.frole.new{animation:pin .35s}.frole.atk{background:#ffd400;color:#141414;border-color:#141414}.frole.def{background:#e9e4f3;color:#141414;border-color:#141414}
+.fpop{position:absolute;top:20px;left:300px;font-weight:900;font-size:26px;line-height:1;color:#ff4d5e;text-shadow:0 2px 0 #000,0 0 8px #000;animation:fpop 1.4s ease-out forwards}.fpop.r{left:auto;right:300px}
+@keyframes fpop{0%{transform:translateY(8px) scale(.6);opacity:0}20%{transform:translateY(0) scale(1.2);opacity:1}100%{transform:translateY(-10px);opacity:1}}
+.fround{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:2;background:#14111c;border:2px solid #e9e4f3;color:#fff;padding:3px 18px;clip-path:polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%);display:flex;gap:4px;align-items:center;font-weight:800;font-size:13px}
+.fround b{font-size:24px;color:#ffd400;line-height:1}
+.ftut{position:absolute;top:84px;left:50%;transform:translateX(-50%);width:380px;z-index:3}
+.ftut .tutor{margin:0;padding:4px 9px}.ftut .tutor img{width:30px;height:30px}.ftut .tutor p{font-size:12px}
+.fcenter{position:absolute;top:138px;left:50%;transform:translateX(-50%);width:400px;text-align:center;color:#fff;z-index:2}
+.fmsg{margin:4px 0;font-weight:800;font-size:15px;text-shadow:0 2px 4px #000}.fmsg.big{font-size:22px;color:#ffd400}
+.fsub{margin:2px 0;font-size:12px;color:#ddd;text-shadow:0 1px 3px #000}.fsub b{color:#ffd400;font-size:15px}
+.fwarn{margin:2px 0;font-size:12px;color:#ff8c8c;font-weight:700}
+.fcenter .advsk{display:none}.fcenter .advnote{font-size:11px;margin:2px 0;color:#e6dcff;background:#2a2036cc;border-radius:6px;padding:2px 8px}
+.fthrow{display:flex;align-items:center;justify-content:center;gap:10px}
+.frps{position:relative;width:96px;height:128px;border-radius:12px;border:3px solid #e9e4f3;background:linear-gradient(160deg,#3a2f4a,#1b1622);color:#fff;display:grid;place-items:center;cursor:pointer;font:inherit;box-shadow:0 6px 14px #000a;transition:transform .15s}
+.frps .face{font-size:52px;line-height:1}.frps small{position:absolute;bottom:6px;font-size:11px;color:#cbbfe6}
+.frps.on{transform:translateY(-14px);border-color:#ffd400;box-shadow:0 0 0 3px #ffd40066,0 10px 18px #000a}
+.frps.big{width:74px;height:98px;cursor:default;animation:fthrow .5s ease-out}.frps.big .face{font-size:40px}
+.frps.big .back{display:none}.frps.big.flip .face{animation:fflip .9s}
+@keyframes fthrow{from{transform:translateY(120px) scale(.7);opacity:0}}
+@keyframes fflip{0%,50%{opacity:0}100%{opacity:1}}
+.frps.big.flip{animation:fthrow2 .5s ease-out}.frps.big.done,.frps.big.done .face{animation:none!important}@keyframes fthrow2{from{transform:translateY(-80px) scale(.7);opacity:0}}
+.frps.win{border-color:#ffd400;box-shadow:0 0 0 4px #ffd40088,0 0 24px #ffd400aa}.frps.lose{filter:brightness(.55)}
+.fdie{width:40px;height:40px;border-radius:9px;background:#fff;color:#141414;font-weight:900;font-size:24px;line-height:40px;text-align:center;box-shadow:0 3px 0 #0006}
+.fdie.roll{animation:froll .35s linear infinite}.fdie.roll:after{content:"🎲";font-size:22px}
+@keyframes froll{to{transform:rotate(360deg)}}
+.fvs{font-weight:900;color:#ffd400;font-size:16px}
+.fhand{position:absolute;left:130px;right:120px;bottom:6px;display:flex;justify-content:center;align-items:flex-end;z-index:3}
+.fhand.rps{gap:18px;bottom:14px}
+.fslot{position:relative;margin:0 -4px;padding:0;border:0;background:none;cursor:pointer;transition:transform .15s;font:inherit}
+.fslot.on{transform:translateY(-16px)}.fslot:disabled{opacity:.35;cursor:not-allowed}.fslot.idle{cursor:default}
+.ford{position:absolute;top:-8px;right:-2px;z-index:2;width:22px;height:22px;border-radius:50%;background:#ffd400;color:#141414;font-weight:900;font-size:13px;line-height:22px;border:2px solid #141414;text-align:center}
+.fcard{position:relative;width:84px;height:116px;border-radius:9px;border:3px solid var(--fc);background:#14111c;color:#fff;overflow:hidden;box-shadow:0 4px 10px #000b;text-align:left;box-sizing:border-box}
+.fcard.p1{--fc:#2fbf5b}.fcard.p2{--fc:#9b59ff}.fcard.p3{--fc:#ff3b5c}
+.fpts{position:absolute;top:2px;left:2px;z-index:2;width:22px;height:22px;background:var(--fc);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);font-weight:900;font-size:14px;line-height:22px;text-align:center;color:#fff}
+.fname{position:absolute;top:4px;left:26px;right:2px;z-index:2;font-weight:800;font-size:12px;white-space:nowrap;text-shadow:0 1px 2px #000}
+.fart{position:absolute;inset:26px 4px 22px;border-radius:5px;background:radial-gradient(circle,var(--fc) 0%,#1b1622 85%);display:grid;place-items:center;overflow:hidden}
+.fart img{width:100%;height:100%;object-fit:cover}.ficon{font-size:30px;filter:drop-shadow(0 2px 2px #000)}
+.fstat{position:absolute;bottom:3px;left:4px;right:4px;display:flex;justify-content:space-between;font-size:11px;font-weight:800}
+.fcard.mini{width:52px;height:72px;border-width:2px}.fcard.mini .fname{font-size:9px;left:18px;top:2px}.fcard.mini .fpts{width:16px;height:16px;font-size:10px;line-height:16px}
+.fcard.mini .fart{inset:18px 3px 15px}.fcard.mini .ficon{font-size:18px}.fcard.mini .fstat{font-size:8px;bottom:1px}
+.finfo{position:absolute;left:130px;right:120px;bottom:140px;z-index:3;background:#000c;color:#eee;border-radius:8px;padding:4px 10px;font-size:11px;line-height:1.5;text-align:center}.finfo b{color:#ffd400}
+.freveal{display:flex;gap:10px;align-items:center;justify-content:center;background:#000a;border-radius:10px;padding:6px 10px;animation:pin .35s}
+.fgrp{display:grid;gap:4px;justify-items:center}.frow{display:flex;gap:3px}.flab{font-size:11px;font-weight:800;white-space:nowrap}.flab b{color:#ffd400;font-size:15px}
+#fightStage.ended .fhand{transform:translateY(64px);opacity:.55;transition:transform .3s}
+#fightStage.ended .fcenter{top:118px}
+.fcenter.anim{top:120px}.fcenter.anim .fmsg.big{margin-top:12px}
+.fnone{font-size:12px;color:#aaa}
+.fbud{position:absolute;left:12px;bottom:66px;width:96px;height:44px;background:#1b1622;border:2px solid #b9a6ff;border-radius:8px;color:#fff;display:flex;align-items:center;justify-content:center;gap:6px;transform:skewX(-10deg);z-index:3}
+.fbud small{font-size:10px;color:#cbbfe6}.fbud b{font-size:22px}
+.fpile{position:absolute;left:12px;bottom:8px;display:grid;gap:3px;z-index:3}.fpile span,.fpile button{font:inherit;font-size:11px;font-weight:700;color:#fff;background:#1b1622cc;border:1.5px solid #ffffff44;border-radius:6px;padding:2px 8px}
+.fpile button{cursor:pointer;background:#3a2f4a}
+.fside{position:absolute;left:12px;top:92px;display:grid;gap:8px;z-index:3}
+.ficn{width:38px;height:38px;border-radius:9px;background:#1b1622cc;border:2px solid #ffffff55;color:#fff;font-size:18px;cursor:pointer}
+.fact{position:absolute;right:12px;bottom:10px;display:grid;gap:6px;justify-items:end;z-index:3}
+.fbtn{font:inherit;font-weight:800;font-size:13px;color:#fff;background:#2a2036;border:2px solid #b9a6ff;border-radius:10px;padding:7px 14px;cursor:pointer}
+.fbtn.go{background:#ffd400;color:#141414;border-color:#141414;font-size:17px;padding:10px 22px;min-width:100px}
+.fbtn:disabled{opacity:.4;cursor:not-allowed}.fbtn.sm{font-size:11px;padding:4px 10px}
+.fbtn.hist{background:linear-gradient(90deg,#3b2a7a,#5a3fd6)}
+.fpanel{position:absolute;inset:0;z-index:8;background:#000b;display:grid;place-items:center}
+.fpbox{width:720px;max-height:350px;overflow:auto;background:#f6f4fa;color:#141414;border-radius:12px;padding:10px 14px;box-sizing:border-box}
+.fpbox.small{width:300px;display:grid;gap:10px;text-align:center}.fpbox h3{margin:0}.fpbox .fsub{color:#555;text-shadow:none}
+.fphead{display:flex;justify-content:space-between;align-items:center}
+.fstrip{display:flex;gap:4px;overflow-x:auto;padding:4px 0 8px}.fstrip>div{display:grid;justify-items:center;gap:2px;min-width:32px}
+.fstrip b{font-size:10px;color:#777}.fstrip i{font-style:normal;width:28px;height:24px;border-radius:6px;background:#e6e2ee;display:grid;place-items:center;font-size:15px}.fstrip i.w{background:#ffd400}.fstrip small{font-size:9px;color:#777}
+.flog{font-size:12px}
+</style>
+<section id="s-fight" class="screen stagewrap hide"><div class="stage" id="fightStage"></div><p class="rotate">建議將手機橫放遊玩</p></section>
 <section id="s-hub" class="screen stagewrap hide"><div class="stage" id="hubStage"></div><p class="rotate">建議將手機橫放遊玩</p></section>
 <section id="s-story" class="screen stagewrap hide"><div class="stage" id="storyStage"></div><p class="rotate">建議將手機橫放遊玩</p></section>
 <section id="s-home" class="screen">
@@ -427,8 +516,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.3.1';
+const VERSION='5.4.0';
 const CHANGELOG=[
+ {v:'5.4.0',date:'2026-12-13',prd:'專案 PRD',items:['劇情戰鬥換成手機橫式戰鬥畫面，分兩階段','第一階段：手牌區換成 ✌️✋✊ 三張猜拳卡，選一張按「出拳」，播放出拳與擲骰動畫','決定攻守後，血條下方顯示「攻擊」「防守」','第二階段：選技能卡按「行動」，雙方出牌在中央揭曉並顯示本回合損血','戰鬥歷程收進右下按鈕，含猜拳歷程與每回合紀錄；卡圖與背景先用暫代圖']},
  {v:'5.3.1',date:'2026-12-13',prd:'專案 PRD',items:['用語調整：猜拳贏的一方稱為「進攻方」、輸的一方稱為「防守方」（取代「取得出牌權」）']},
  {v:'5.3.0',date:'2026-12-13',prd:'專案 PRD',items:['換上正式角色與怪物美術：主角 6 種立繪、赤羽 4 種立繪與戰鬥頭像、三種怪物','劇情依劇本「立繪」欄切換表情，缺少的表情用「普通」','影觸依回合顯示分裂（✌️）／聚合（✊）形態；黑暗魔王 HP 2/3 以下換第二階段圖','黑雲魔物加上淡紫光暈，在黑暗背景中看得清楚']},
  {v:'5.2.2',date:'2026-12-13',prd:'專案 PRD',items:['戰鬥畫面新增猜拳歷程：每回合雙方出的拳依序排列，黃底標出取得出牌權的一方，並註明克制／比點／平手']},
@@ -891,6 +981,124 @@ function advOverlayHTML(){
 }
 
 
+
+/* ====== 橫式戰鬥畫面（劇情戰鬥用）：第一階段猜拳 → 第二階段技能卡 ====== */
+/* 美術素材清單：檔案放進去後把名稱加到這裡，就會取代暫代圖 */
+const CARD_ART={}; /* 例：k01:'art/Card/Card_01_刺拳.webp' */
+const BATTLE_BG=null; /* 例：'art/Background/Battle_Void.webp' */
+const CARD_ICON={k01:'👊',k02:'👣',k03:'🌀',k04:'🦵',k05:'👊',k06:'🦵',k07:'🤼',k08:'🛡️',k09:'💥',k10:'🌪️',k11:'🤼',k12:'🗻'};
+const RPS_ORDER=['atk','grb','def'];
+let F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null};
+const fxWait=(ms,f)=>{clearTimeout(F.timer);F.timer=setTimeout(f,FAST?0:ms);};
+function fightStart(){F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null};seq=[];fxPrep();show('fight');}
+function fxPrep(){const g=G;if(g&&g.phase==='CHOOSE'){F.aiPick=aiChoose(g,1);choice=[null,F.aiPick];chooser=0;F.sel=null;F.anim=null;seq=[];}}
+function fxRound(){if(!G)return;fxPrep();renderFight();}
+/* 推進 AI 的部分，直到需要玩家操作 */
+function fxAdvance(){const g=G;if(!g)return;const r=g.rep;
+  if(g.phase==='PLAY'&&g.P[r.winner].ai){stepPlay(g,aiPlayChoice(g,r.winner));}
+  if(g.phase==='BLOCK'&&g.P[1-r.winner].ai){stepBlock(g,aiBlockChoice(g,1-r.winner));}
+  if(g.phase==='RESOLVE'&&!(r.winner===1&&!r.fxReady)){stepResolve(g);}
+  seq=[];F.info=null;
+  if(g.phase==='GAME_OVER'){saveMatch(g);renderFight();fxWait(CONFIG.GAME_OVER_MS,()=>{if(G===g){g.showOver=true;renderOverlay();}});return;}
+  renderFight();}
+function fxThrow(){const g=G;if(!g||g.phase!=='CHOOSE'||!F.sel)return;
+  if(!stepChoose(g,[{stance:F.sel,sw:null},F.aiPick]))return;
+  F.anim='throw';renderFight();
+  fxWait(1300,()=>{if(G!==g)return;stepMatchup(g);F.anim='result';renderFight();
+    fxWait(1100,()=>{if(G!==g)return;F.anim=null;fxAdvance();});});}
+function fxAction(){const g=G;if(!g||F.anim)return;const r=g.rep;
+  r.fxReady=true;
+  if(g.phase==='PLAY'&&r.winner===0){if(!stepPlay(g,seq))return;}
+  else if(g.phase==='BLOCK'&&r.winner===1){if(!stepBlock(g,seq.length?seq:null))return;}
+  else if(g.phase==='RESOLVE'&&r.winner===1){}
+  else return;
+  fxAdvance();}
+function fxNext(){const g=G;if(!g||g.phase!=='ROUND_END')return;if(nextRound(g))fxRound();}
+function fightAct(a,d){
+  if(!G)return false;
+  if(a==='fxRps'&&G.phase==='CHOOSE'&&!F.anim){F.sel=d.s;renderFight();return true;}
+  if(a==='fxThrow'){fxThrow();return true;}
+  if(a==='fxCard'){const h=+d.h,k=seq.indexOf(h);F.info=G.P[0].hand[h];if(k>=0)seq.splice(k,1);else seq.push(h);renderFight();return true;}
+  if(a==='fxClear'){seq=[];renderFight();return true;}
+  if(a==='fxAct'){fxAction();return true;}
+  if(a==='fxNext'){fxNext();return true;}
+  if(a==='fxPeek'){F.peek=!F.peek;renderFight();return true;}
+  if(a==='fxPanel'){F.panel=F.panel===d.p?null:d.p;renderFight();return true;}
+  return false;}
+/* ---------- 畫面 ---------- */
+function fxCardHTML(id,opt={}){const c=CARD[id],art=CARD_ART[id];
+  return `<div class="fcard p${c.pts}${opt.mini?' mini':''}"><span class="fpts">${c.pts}</span><span class="fname">${esc(c.name)}</span>
+    <div class="fart">${art?`<img src="${art}" alt="">`:`<span class="ficon">${CARD_ICON[id]||'✦'}</span>`}</div>
+    <div class="fstat"><span title="傷害">⚔${c.dmg}</span><span title="減傷">🛡${c.block}</span></div></div>`;}
+function fxHex(src,alt,cls=''){return `<div class="fhex ${cls}"><img src="${src}" alt="${esc(alt)}"></div>`;}
+function fxRole(i){const r=G.rep;if(!r||r.winner==null||F.anim==='throw'||G.phase==='CHOOSE')return '';
+  const fresh=F.roleRound!==G.round;return r.winner===i?`<span class="frole atk${fresh?' new':''}">攻擊</span>`:`<span class="frole def${fresh?' new':''}">防守</span>`;}
+function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story;
+  const bar=(P,i)=>`<div class="fhp${i?' r':''}"><i style="width:${Math.max(0,P.hp/P.maxHp*100)}%"></i><b>${P.hp} / ${P.maxHp}</b></div>`;
+  const pop=i=>{const r=G.rep,d=r&&r.damage&&(G.phase==='ROUND_END'||G.phase==='GAME_OVER')?r.damage[i]:0;return d?`<span class="fpop${i?' r':''}">-${d}</span>`:'';};
+  return `<div class="ftop l">${fxHex(RW_HEAD,'赤羽')}<div class="fnm">赤羽</div>${bar(p,0)}${pop(0)}<div class="ftags"><span class="ftrait">豪腕</span>${R&&R.owned.map(k=>`<span class="fsk" title="${esc(SKILL[k].desc)}">${esc(SKILL[k].name)}</span>`).join('')||''}${fxRole(0)}</div></div>
+    <div class="fround"><span>第</span><b>${G.round}</b><span>回合</span></div>
+    <div class="ftop r"><div class="fhex r">${monsterArt(m.char,false)}</div><div class="fnm r">${esc(mc.name)}</div>${bar(m,1)}${pop(1)}<div class="ftags r">${fxRole(1)}<span class="ftrait m">${esc(mc.trait)}</span></div></div>`;}
+function fxStand(){const r=G.rep,end=G.phase==='ROUND_END'||G.phase==='GAME_OVER';
+  const pose=end&&r.damage?(r.damage[0]>0?'嚴肅':r.damage[1]>0?'笑':'普通'):'普通';
+  const hit=i=>end&&r.damage&&r.damage[i]>0?' hit':'';
+  return `<img class="fstand${hit(0)}" src="art/Character/RedWind/RedWind_${pose}.webp" alt="赤羽"><div class="fmon${hit(1)}">${monsterArt(G.P[1].char,false)}</div>`;}
+function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=tutorHTML();let h='';
+  const note=ph==='CHOOSE'&&G.adv?advSkillHTML():'';
+  if(ph==='CHOOSE')h=`${note}<p class="fmsg">選一張猜拳卡，再按「出拳」</p>`;
+  else if(F.anim==='throw'||F.anim==='result'){const res=F.anim==='result';
+    const card=(i)=>`<div class="frps big${res?' done':''} ${res&&r.winner===i?'win':''} ${res&&r.winner===1-i?'lose':''} ${i?'flip':''}"><span class="back">?</span><span class="face">${ICON[r.roll[i].stance]}</span></div>`;
+    const die=i=>`<div class="fdie ${res?'':'roll'}">${res?r.roll[i].point:''}</div>`;
+    h=`<div class="fthrow">${card(0)}${die(0)}<span class="fvs">VS</span>${die(1)}${card(1)}</div>`+
+      (res?`<p class="fmsg big">${r.winner==null?'平手！雙方都不能出牌':r.winner===0?(r.reason==='stance'?'克制！赤羽進攻':'比點勝！赤羽進攻'):(r.reason==='stance'?'被克制！赤羽防守':'比點輸！赤羽防守')}</p>`:'');}
+  else if(ph==='PLAY'&&r.winner===0){const ev=evalPlay(g,0,seq);
+    h=`<p class="fmsg">進攻：依序點選手牌，按「行動」</p><p class="fsub">${seq.length?`傷害 <b>${ev.dmg}</b>${ev.active?`・升冪 ${runText(ev)} 成立`:''}`:'1→2→3 升冪排列，豪腕再 +5 傷害'}</p>${!ev.ok&&seq.length?`<p class="fwarn">${esc(ev.reason)}</p>`:''}`;}
+  else if(ph==='BLOCK'&&r.winner===1){const ev=evalBlock(g,0,seq);
+    h=`<p class="fmsg">防守：對手已蓋牌，選擇減傷牌</p><p class="fsub">${seq.length&&ev.ok?`減傷 <b>${ev.block}</b>`:'可出 1 張，或依升冪 1→2→3 出多張，減傷累加'}</p>${!ev.ok&&seq.length?`<p class="fwarn">${esc(ev.reason)}</p>`:''}`;}
+  else if(ph==='RESOLVE'&&r.winner===1)h=`<p class="fmsg">防守：沒有點數 ≤ ${r.roll[0].budget} 的牌，無法減傷</p><p class="fsub">按「行動」承受這一擊</p>`;
+  else if(ph==='ROUND_END'||ph==='GAME_OVER'){
+    if(r.winner==null)h=`<p class="fmsg big">平手</p><p class="fsub">雙方都沒有出牌</p>`;
+    else{const atk=r.play?r.play.ids:[],blk=r.block?r.block.ids:[],W=r.winner;
+      const grp=(ids,label,val)=>`<div class="fgrp"><div class="flab">${label}　<b>${val}</b></div><div class="frow">${ids.length?ids.map(id=>fxCardHTML(id,{mini:true})).join(''):'<span class="fnone">沒有出牌</span>'}</div></div>`;
+      h=`<div class="freveal">${grp(atk,(W===0?'赤羽':esc(G.P[1].label))+' 攻擊',`⚔ ${r.play?r.play.dmg:0}`)}<span class="fvs">VS</span>${grp(blk,(W===0?esc(G.P[1].label):'赤羽')+' 減傷',`🛡 ${r.block?r.block.value:0}`)}</div>
+        <p class="fsub">本回合損血：赤羽 <b>${r.damage?r.damage[0]:0}</b>・${esc(G.P[1].label)} <b>${r.damage?r.damage[1]:0}</b></p>`;}}
+  return `${tut&&!F.anim?`<div class="ftut">${tut}</div>`:''}<div class="fcenter${F.anim?' anim':''}">${h}</div>`;}
+function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
+  if(F.anim)return '';
+  if(ph==='CHOOSE'&&!F.peek){return `<div class="fhand rps">${RPS_ORDER.map(s=>`<button class="frps${F.sel===s?' on':''}" data-act="fxRps" data-s="${s}" aria-pressed="${F.sel===s}" aria-label="${TYPES[s].name}"><span class="face">${ICON[s]}</span><small>克 ${ICON[TYPES[s].beats]}</small></button>`).join('')}</div>`;}
+  const mode=ph==='PLAY'&&r.winner===0?'play':ph==='BLOCK'&&r.winner===1?'block':null;
+  const bud=mode?r.roll[0].budget:null;
+  const cards=p.hand.map((id,h)=>{const k=seq.indexOf(h),dis=mode==='block'&&CARD[id].pts>bud;
+    return mode?`<button class="fslot${k>=0?' on':''}" data-act="fxCard" data-h="${h}" aria-pressed="${k>=0}" ${dis?'disabled':''}>${k>=0?`<span class="ford">${k+1}</span>`:''}${fxCardHTML(id)}</button>`:`<div class="fslot idle">${fxCardHTML(id)}</div>`;}).join('');
+  const info=F.info&&mode?(c=>`<div class="finfo"><b>${esc(c.name)}</b>　升冪：${esc(ascText(c))}　｜　出牌「${esc(c.ps)}」${esc(c.pt)}　｜　減傷「${esc(c.bs)}」${esc(c.bt)}</div>`)(CARD[F.info]):'';
+  return `${info}<div class="fhand">${cards||'<span class="fnone">沒有手牌</span>'}</div>`;}
+function fxButtons(){const g=G,r=g.rep,ph=g.phase;let b='';
+  if(F.anim)b='';
+  else if(ph==='CHOOSE')b=`<button class="fbtn go" data-act="fxThrow" ${F.sel?'':'disabled'}>出拳</button>`;
+  else if(ph==='PLAY'&&r.winner===0){const ev=evalPlay(g,0,seq);b=`<button class="fbtn go" data-act="fxAct" ${ev.ok?'':'disabled'}>行動</button>`;}
+  else if(ph==='BLOCK'&&r.winner===1){const ev=evalBlock(g,0,seq);b=`<button class="fbtn go" data-act="fxAct" ${!seq.length||ev.ok?'':'disabled'}>行動</button>`;}
+  else if(ph==='RESOLVE'&&r.winner===1)b=`<button class="fbtn go" data-act="fxAct">行動</button>`;
+  else if(ph==='ROUND_END')b=`<button class="fbtn go" data-act="fxNext">下一回合</button>`;
+  const bud=r&&r.roll&&ph!=='CHOOSE'&&F.anim!=='throw'?r.roll[0].budget:null;
+  const used=bud!=null?(ph==='PLAY'?evalPlay(g,0,seq).spent:ph==='BLOCK'?evalBlock(g,0,seq).spent:0):null;
+  return `<div class="fbud" title="點數：已用 / 預算"><small>點數</small><b>${bud==null?'?':`${used}/${bud}`}</b></div>
+    <div class="fpile"><span>牌庫 ${g.P[0].drawPile.length}</span><span>棄牌 ${g.P[0].discard.length}</span>${ph==='CHOOSE'?`<button data-act="fxPeek">${F.peek?'收起手牌':'看手牌'}</button>`:''}</div>
+    <div class="fside"><button class="ficn" data-act="fxPanel" data-p="menu" aria-label="選單">⚙</button></div>
+    <div class="fact">${b}${seq.length&&(ph==='PLAY'||ph==='BLOCK')?`<button class="fbtn sm" data-act="fxClear">清除</button>`:''}<button class="fbtn hist" data-act="fxPanel" data-p="hist">戰鬥歷程</button></div>`;}
+function fxPanel(){if(!F.panel)return '';
+  if(F.panel==='menu')return `<div class="fpanel"><div class="fpbox small"><h3>選單</h3><button class="fbtn" data-act="quit">放棄戰鬥，回到主畫面</button><button class="fbtn sm" data-act="fxPanel" data-p="menu">繼續戰鬥</button></div></div>`;
+  const rs=G.log.filter(e=>typeof e==='object'&&e.roll).slice().reverse(),labels=G.P.map(p=>p.label);
+  const why={stance:'克制',point:'比點',tie:'平手'};
+  const strip=rs.length?`<div class="fstrip">${rs.map(e=>`<div><b>R${e.round}</b>${[0,1].map(i=>`<i class="${e.winner===i?'w':''}">${ICON[e.roll[i].stance]}</i>`).join('')}<small>${why[e.reason]||''}</small></div>`).join('')}</div>`:'';
+  return `<div class="fpanel"><div class="fpbox"><div class="fphead"><h3>戰鬥歷程</h3><button class="fbtn sm" data-act="fxPanel" data-p="hist">關閉</button></div>
+    <p class="fsub">猜拳歷程（上：赤羽／下：${esc(G.P[1].label)}，黃底為進攻方）</p>${strip||'<p class="fsub">還沒有紀錄。</p>'}
+    <div class="flog">${G.log.filter(e=>typeof e==='object').map(e=>roundHTML(e,labels,false)).join('')}</div></div></div>`;}
+function renderFight(){if(!G||!$('#fightStage'))return;
+  const st=$('#fightStage');st.classList.toggle('ended',G.phase==='ROUND_END'||G.phase==='GAME_OVER');
+  $('#fightStage').innerHTML=`<div class="fbg"${BATTLE_BG?` style="background-image:url('${BATTLE_BG}')"`:''}></div>${fxStand()}${fxTop()}${fxCenter()}${fxHand()}${fxButtons()}${fxPanel()}`;
+  if(G.rep&&G.rep.winner!=null&&!F.anim&&G.phase!=='CHOOSE')F.roleRound=G.round;
+  renderOverlay();}
+
 /* ====== 劇情模式（序章） ====== */
 const STORY_KEY='dicefight.story';
 let story=null,stUI={typing:null,shown:0,auto:false,log:false,card:false,end:false,lastI:-1};
@@ -952,7 +1160,7 @@ function startStoryBattle(){
   story.fight=mid;story.hpBefore=story.hp;story.reward=null;saveStory();
   G=newGame([{char:'akabane',deck:DEFAULT_DECK,hp:story.hp,max:STORY_HP,label:'赤羽',passive:story.owned.slice()},{char:mid,deck:m.deck,hp:m.hp,ai:true,label:m.name}]);
   G.ai=true;G.adv=true;G.story=true;G.tutorial=mid==='m_cloud';G.advNote=[];G.advNoteRound=0;seq=[];sel=null;choice=[null,null];chooser=null;handoff=false;draft={stance:null,sw:null};
-  show('battle');proceed(G);
+  fightStart();
 }
 function tutorHTML(){
   if(!G||!G.tutorial)return '';const ph=G.phase,r=G.rep;let t='';
@@ -1003,7 +1211,7 @@ document.addEventListener('keydown',e=>{if($('#s-story:not(.hide)')&&(e.key===' 
 
 /* ---------- screens ---------- */
 function show(name){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('hide',s.id!=='s-'+name));window.scrollTo(0,0);
-  if(name==='chars')renderChars();if(name==='deck')renderDeck();if(name==='hist')renderHist();if(name==='adv')renderAdv();if(name==='hub')renderHub();if(name==='story')renderStory();fitStage();}
+  if(name==='chars')renderChars();if(name==='deck')renderDeck();if(name==='hist')renderHist();if(name==='adv')renderAdv();if(name==='hub')renderHub();if(name==='story')renderStory();if(name==='fight')renderFight();fitStage();}
 $('#homeF1').innerHTML=fighter('#ffffff',false);$('#homeF2').innerHTML=fighter('#141414',true);
 {const ty=t=>`<span class="ty t-${t}" role="img" aria-label="${TYPES[t].name}"><span class="rps" aria-hidden="true">${ICON[t]}</span></span>`;
  $('#cycle').innerHTML=`<span class="lb">姿態相剋</span>${ty('atk')}<span class="ar">克 →</span>${ty('grb')}<span class="ar">克 →</span>${ty('def')}<span class="ar">克 →</span>${ty('atk')}`;}
@@ -1191,6 +1399,7 @@ document.addEventListener('click',e=>{
   else if(a==='quit'&&G&&G.story){G=null;auto=false;renderOverlay();show('hub');}
   else if(a==='quit'){G=null;auto=false;renderOverlay();show('home');}
   else if(a.startsWith('st')&&storyAct(a,d,b)){}
+  else if(a.startsWith('fx')&&fightAct(a,d)){}
   else if(!G)return;
   else if(a==='seq'&&G.phase==='PLAY'){const h=+d.h,k=seq.indexOf(h);if(k>=0)seq.splice(k,1);else seq.push(h);renderHand();}
   else if(a==='clearSeq'){seq=[];renderHand();}
