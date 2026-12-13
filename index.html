@@ -174,7 +174,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fround{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:2;background:#14111c;border:2px solid #e9e4f3;color:#fff;padding:3px 18px;clip-path:polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%);display:flex;gap:4px;align-items:center;font-weight:800;font-size:13px}
 .fround b{font-size:24px;color:#ffd400;line-height:1}
 .ftut{position:absolute;top:84px;left:50%;transform:translateX(-50%);width:380px;z-index:3}
-.ftut .tutor{margin:0;padding:4px 9px}.ftut .tutor img{width:30px;height:30px}.ftut .tutor p{font-size:12px}
+.ftut{cursor:pointer}.ftut .tutor{margin:0;padding:4px 9px;animation:pin .3s}.ftut .tutor img{width:30px;height:30px}.ftut .tutor p{font-size:12px}
 .fcenter{position:absolute;top:138px;left:50%;transform:translateX(-50%);width:400px;text-align:center;color:#fff;z-index:2}
 .fmsg{margin:4px 0;font-weight:800;font-size:15px;text-shadow:0 2px 4px #000}.fmsg.big{font-size:22px;color:#ffd400}
 .fsub{margin:2px 0;font-size:12px;color:#ddd;text-shadow:0 1px 3px #000}.fsub b{color:#ffd400;font-size:15px}
@@ -517,8 +517,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.4.1';
+const VERSION='5.4.2';
 const CHANGELOG=[
+ {v:'5.4.2',date:'2026-12-13',prd:'專案 PRD',items:['戰鬥中赤羽的提示框顯示 10 秒後自動關閉，也可以點一下關閉；出現新的提示時會再顯示']},
  {v:'5.4.1',date:'2026-12-13',prd:'專案 PRD',items:['戰鬥畫面拿掉中央的豪腕提示文字','點血條下方的特性（豪腕、怪物特性）或輔助技能標籤，會跳出說明；再點一次或點空白處關閉']},
  {v:'5.4.0',date:'2026-12-13',prd:'專案 PRD',items:['劇情戰鬥換成手機橫式戰鬥畫面，分兩階段','第一階段：手牌區換成 ✌️✋✊ 三張猜拳卡，選一張按「出拳」，播放出拳與擲骰動畫','決定攻守後，血條下方顯示「攻擊」「防守」','第二階段：選技能卡按「行動」，雙方出牌在中央揭曉並顯示本回合損血','戰鬥歷程收進右下按鈕，含猜拳歷程與每回合紀錄；卡圖與背景先用暫代圖']},
  {v:'5.3.1',date:'2026-12-13',prd:'專案 PRD',items:['用語調整：猜拳贏的一方稱為「進攻方」、輸的一方稱為「防守方」（取代「取得出牌權」）']},
@@ -1018,6 +1019,7 @@ function fxAction(){const g=G;if(!g||F.anim)return;const r=g.rep;
 function fxNext(){const g=G;if(!g||g.phase!=='ROUND_END')return;if(nextRound(g))fxRound();}
 function fightAct(a,d){
   if(!G)return false;
+  if(a==='fxTutX'){F.tutOff=true;clearTimeout(F.tutTimer);renderFight();return true;}
   if(a==='fxTip'){F.tip=F.tip===d.k?null:d.k;renderFight();return true;}
   F.tip=null;
   if(a==='fxRps'&&G.phase==='CHOOSE'&&!F.anim){F.sel=d.s;renderFight();return true;}
@@ -1052,7 +1054,11 @@ function fxStand(){const r=G.rep,end=G.phase==='ROUND_END'||G.phase==='GAME_OVER
   const pose=end&&r.damage?(r.damage[0]>0?'嚴肅':r.damage[1]>0?'笑':'普通'):'普通';
   const hit=i=>end&&r.damage&&r.damage[i]>0?' hit':'';
   return `<img class="fstand${hit(0)}" src="art/Character/RedWind/RedWind_${pose}.webp" alt="赤羽"><div class="fmon${hit(1)}">${monsterArt(G.P[1].char,false)}</div>`;}
-function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=tutorHTML();let h='';
+/* 赤羽提示：每則顯示 10 秒後自動關閉，或點一下關閉；換成新提示時重新顯示 */
+function fxTut(){const t=tutorHTML();if(!t||F.anim)return '';
+  if(F.tutText!==t){F.tutText=t;F.tutOff=false;clearTimeout(F.tutTimer);F.tutTimer=setTimeout(()=>{if(F.tutText===t){F.tutOff=true;if(G)renderFight();}},10000);}
+  return F.tutOff?'':`<div class="ftut" data-act="fxTutX" role="button" tabindex="0" aria-label="關閉提示">${t}</div>`;}
+function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=fxTut();let h='';
   const note=ph==='CHOOSE'&&G.adv?advSkillHTML():'';
   if(ph==='CHOOSE')h=`${note}<p class="fmsg">選一張猜拳卡，再按「出拳」</p>`;
   else if(F.anim==='throw'||F.anim==='result'){const res=F.anim==='result';
@@ -1071,7 +1077,7 @@ function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=tutorHTML();let h='';
       const grp=(ids,label,val)=>`<div class="fgrp"><div class="flab">${label}　<b>${val}</b></div><div class="frow">${ids.length?ids.map(id=>fxCardHTML(id,{mini:true})).join(''):'<span class="fnone">沒有出牌</span>'}</div></div>`;
       h=`<div class="freveal">${grp(atk,(W===0?'赤羽':esc(G.P[1].label))+' 攻擊',`⚔ ${r.play?r.play.dmg:0}`)}<span class="fvs">VS</span>${grp(blk,(W===0?esc(G.P[1].label):'赤羽')+' 減傷',`🛡 ${r.block?r.block.value:0}`)}</div>
         <p class="fsub">本回合損血：赤羽 <b>${r.damage?r.damage[0]:0}</b>・${esc(G.P[1].label)} <b>${r.damage?r.damage[1]:0}</b></p>`;}}
-  return `${tut&&!F.anim?`<div class="ftut">${tut}</div>`:''}<div class="fcenter${F.anim?' anim':''}">${h}</div>`;}
+  return `${tut}<div class="fcenter${F.anim?' anim':''}">${h}</div>`;}
 function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
   if(F.anim)return '';
   if(ph==='CHOOSE'&&!F.peek){return `<div class="fhand rps">${RPS_ORDER.map(s=>`<button class="frps${F.sel===s?' on':''}" data-act="fxRps" data-s="${s}" aria-pressed="${F.sel===s}" aria-label="${TYPES[s].name}"><span class="face">${ICON[s]}</span><small>克 ${ICON[TYPES[s].beats]}</small></button>`).join('')}</div>`;}
