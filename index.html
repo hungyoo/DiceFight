@@ -524,8 +524,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.4.5';
+const VERSION='5.4.6';
 const CHANGELOG=[
+ {v:'5.4.6',date:'2026-12-13',prd:'專案 PRD',items:['技能卡說明依身分顯示：進攻方只顯示傷害、升冪與出牌技能；防守方只顯示減傷與減傷技能']},
  {v:'5.4.5',date:'2026-12-13',prd:'專案 PRD',items:['猜拳卡拿掉說明列（保留發光浮起與 ✓）','「看手牌」移到左側 ⚙ 下方，猜拳階段的點數框不再被牌庫、棄牌擋住']},
  {v:'5.4.4',date:'2026-12-13',prd:'專案 PRD',items:['猜拳卡也加上滑鼠移上發光浮起與說明（克制誰、被誰克制）','選中的猜拳卡右上角顯示 ✓']},
  {v:'5.4.3',date:'2026-12-13',prd:'專案 PRD',items:['選技能卡時，滑鼠移到卡牌上會發光浮起並顯示技能說明','點選後卡牌右上角顯示選擇順序，已選的卡維持浮起並加上黃色外框']},
@@ -1089,7 +1090,10 @@ function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=fxTut();let h='';
         <p class="fsub">本回合損血：赤羽 <b>${r.damage?r.damage[0]:0}</b>・${esc(G.P[1].label)} <b>${r.damage?r.damage[1]:0}</b></p>`;}}
   return `${tut}<div class="fcenter${F.anim?' anim':''}">${h}</div>`;}
 function fxRpsInfo(s){const lose=RPS_ORDER.find(t=>TYPES[t].beats===s);return `<b>${ICON[s]} ${TYPES[s].name}</b>　克制 ${ICON[TYPES[s].beats]}（贏了成為進攻方）　｜　被 ${ICON[lose]} 克制（輸了成為防守方）　｜　出一樣的拳就比點數骰`;}
-function fxInfo(id){const c=CARD[id];return `<b>${esc(c.name)}</b>　升冪：${esc(ascText(c))}　｜　出牌「${esc(c.ps)}」${esc(c.pt)}　｜　減傷「${esc(c.bs)}」${esc(c.bt)}`;}
+/* 技能說明依身分顯示：進攻方看升冪與出牌技能，防守方只看減傷技能 */
+function fxInfo(id){const c=CARD[id],def=G&&G.rep&&G.rep.winner===1;
+  return def?`<b>${esc(c.name)}</b>　減傷 ${c.block}　｜　減傷「${esc(c.bs)}」${esc(c.bt)}`
+    :`<b>${esc(c.name)}</b>　傷害 ${c.dmg}　｜　升冪：${esc(ascText(c))}　｜　出牌「${esc(c.ps)}」${esc(c.pt)}`;}
 /* 滑鼠移到卡牌上：卡牌發光浮起，上方顯示技能說明；移開後回到最後點選那張的說明 */
 document.addEventListener('mouseover',e=>{const box=document.querySelector('#fightStage .finfo');if(!box||!G||!e.target.closest)return;
   const sl=e.target.closest('#fightStage .fslot[data-h]');
