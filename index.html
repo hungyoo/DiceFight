@@ -183,7 +183,9 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fthrow{display:flex;align-items:center;justify-content:center;gap:10px}
 .frps{position:relative;width:96px;height:128px;border-radius:12px;border:3px solid #e9e4f3;background:linear-gradient(160deg,#3a2f4a,#1b1622);color:#fff;display:grid;place-items:center;cursor:pointer;font:inherit;box-shadow:0 6px 14px #000a;transition:transform .15s}
 .frps .face{font-size:52px;line-height:1}.frps small{position:absolute;bottom:6px;font-size:11px;color:#cbbfe6}
-.frps.on{transform:translateY(-14px);border-color:#ffd400;box-shadow:0 0 0 3px #ffd40066,0 10px 18px #000a}
+.frps.on{transform:translateY(-10px);border-color:#ffd400;box-shadow:0 0 0 3px #ffd40088,0 0 14px 2px #ffd40066,0 10px 18px #000a}
+.fhand.rps .frps:hover{transform:translateY(-18px);box-shadow:0 0 0 2px #fff,0 0 18px 5px #b9a6ff,0 10px 18px #000a}
+.frps .ford{top:-9px;right:-9px}
 .frps.big{width:74px;height:98px;cursor:default;animation:fthrow .5s ease-out}.frps.big .face{font-size:40px}
 .frps.big .back{display:none}.frps.big.flip .face{animation:fflip .9s}
 @keyframes fthrow{from{transform:translateY(120px) scale(.7);opacity:0}}
@@ -201,7 +203,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fslot:not(.idle):not(:disabled):hover{transform:translateY(-18px);z-index:4}
 .fslot:not(.idle):not(:disabled):hover .fcard{box-shadow:0 0 0 2px #fff,0 0 16px 4px var(--fc),0 8px 14px #000b}
 .fslot.on .fcard{box-shadow:0 0 0 2px #ffd400,0 0 12px 2px #ffd40088}
-.finfo.empty{display:none}.fslot:disabled{opacity:.35;cursor:not-allowed}.fslot.idle{cursor:default}
+.finfo.empty{display:none}.finfo.rpsi{bottom:166px}.fslot:disabled{opacity:.35;cursor:not-allowed}.fslot.idle{cursor:default}
 .ford{position:absolute;top:-7px;right:6px;z-index:2;width:22px;height:22px;border-radius:50%;background:#ffd400;color:#141414;font-weight:900;font-size:13px;line-height:22px;border:2px solid #141414;text-align:center}
 .fcard{position:relative;width:84px;height:116px;border-radius:9px;border:3px solid var(--fc);background:#14111c;color:#fff;overflow:hidden;box-shadow:0 4px 10px #000b;text-align:left;box-sizing:border-box}
 .fcard.p1{--fc:#2fbf5b}.fcard.p2{--fc:#9b59ff}.fcard.p3{--fc:#ff3b5c}
@@ -521,8 +523,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.4.3';
+const VERSION='5.4.4';
 const CHANGELOG=[
+ {v:'5.4.4',date:'2026-12-13',prd:'專案 PRD',items:['猜拳卡也加上滑鼠移上發光浮起與說明（克制誰、被誰克制）','選中的猜拳卡右上角顯示 ✓']},
  {v:'5.4.3',date:'2026-12-13',prd:'專案 PRD',items:['選技能卡時，滑鼠移到卡牌上會發光浮起並顯示技能說明','點選後卡牌右上角顯示選擇順序，已選的卡維持浮起並加上黃色外框']},
  {v:'5.4.2',date:'2026-12-13',prd:'專案 PRD',items:['戰鬥中赤羽的提示框顯示 10 秒後自動關閉，也可以點一下關閉；出現新的提示時會再顯示']},
  {v:'5.4.1',date:'2026-12-13',prd:'專案 PRD',items:['戰鬥畫面拿掉中央的豪腕提示文字','點血條下方的特性（豪腕、怪物特性）或輔助技能標籤，會跳出說明；再點一次或點空白處關閉']},
@@ -1083,13 +1086,17 @@ function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=fxTut();let h='';
       h=`<div class="freveal">${grp(atk,(W===0?'赤羽':esc(G.P[1].label))+' 攻擊',`⚔ ${r.play?r.play.dmg:0}`)}<span class="fvs">VS</span>${grp(blk,(W===0?esc(G.P[1].label):'赤羽')+' 減傷',`🛡 ${r.block?r.block.value:0}`)}</div>
         <p class="fsub">本回合損血：赤羽 <b>${r.damage?r.damage[0]:0}</b>・${esc(G.P[1].label)} <b>${r.damage?r.damage[1]:0}</b></p>`;}}
   return `${tut}<div class="fcenter${F.anim?' anim':''}">${h}</div>`;}
+function fxRpsInfo(s){const lose=RPS_ORDER.find(t=>TYPES[t].beats===s);return `<b>${ICON[s]} ${TYPES[s].name}</b>　克制 ${ICON[TYPES[s].beats]}（贏了成為進攻方）　｜　被 ${ICON[lose]} 克制（輸了成為防守方）　｜　出一樣的拳就比點數骰`;}
 function fxInfo(id){const c=CARD[id];return `<b>${esc(c.name)}</b>　升冪：${esc(ascText(c))}　｜　出牌「${esc(c.ps)}」${esc(c.pt)}　｜　減傷「${esc(c.bs)}」${esc(c.bt)}`;}
 /* 滑鼠移到卡牌上：卡牌發光浮起，上方顯示技能說明；移開後回到最後點選那張的說明 */
-document.addEventListener('mouseover',e=>{const sl=e.target.closest&&e.target.closest('#fightStage .fslot[data-h]');const box=document.querySelector('#fightStage .finfo');if(!box||!G)return;
+document.addEventListener('mouseover',e=>{const box=document.querySelector('#fightStage .finfo');if(!box||!G||!e.target.closest)return;
+  const rp=e.target.closest('#fightStage .frps[data-s]');
+  if(G.phase==='CHOOSE'){const s=rp?rp.dataset.s:F.sel;box.innerHTML=s?fxRpsInfo(s):'';box.classList.toggle('empty',!s);return;}
+  const sl=e.target.closest('#fightStage .fslot[data-h]');
   const id=sl?G.P[0].hand[+sl.dataset.h]:F.info;box.innerHTML=id?fxInfo(id):'';box.classList.toggle('empty',!id);});
 function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
   if(F.anim)return '';
-  if(ph==='CHOOSE'&&!F.peek){return `<div class="fhand rps">${RPS_ORDER.map(s=>`<button class="frps${F.sel===s?' on':''}" data-act="fxRps" data-s="${s}" aria-pressed="${F.sel===s}" aria-label="${TYPES[s].name}"><span class="face">${ICON[s]}</span><small>克 ${ICON[TYPES[s].beats]}</small></button>`).join('')}</div>`;}
+  if(ph==='CHOOSE'&&!F.peek){return `<div class="finfo rpsi${F.sel?'':' empty'}" aria-live="polite">${F.sel?fxRpsInfo(F.sel):''}</div><div class="fhand rps">${RPS_ORDER.map(s=>`<button class="frps${F.sel===s?' on':''}" data-act="fxRps" data-s="${s}" aria-pressed="${F.sel===s}" aria-label="${TYPES[s].name}">${F.sel===s?'<span class="ford">✓</span>':''}<span class="face">${ICON[s]}</span><small>克 ${ICON[TYPES[s].beats]}</small></button>`).join('')}</div>`;}
   const mode=ph==='PLAY'&&r.winner===0?'play':ph==='BLOCK'&&r.winner===1?'block':null;
   const bud=mode?r.roll[0].budget:null;
   const cards=p.hand.map((id,h)=>{const k=seq.indexOf(h),dis=mode==='block'&&CARD[id].pts>bud;
