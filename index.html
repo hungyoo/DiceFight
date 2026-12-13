@@ -745,6 +745,8 @@ function aiBlockChoice(g,i){
 <script>
 {
 const $=s=>document.querySelector(s);
+/* 測試用快速模式：網址加上 ?fast=1 會跳過動畫與等待（一般遊玩不受影響） */
+const FAST=/[?&]fast=1/.test(location.search);if(FAST){CONFIG.GAME_OVER_MS=30;}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STORE='dicefight.v5';
 let saved={},old={};try{saved=JSON.parse(localStorage.getItem(STORE)||'{}')||{};old=JSON.parse(localStorage.getItem('dicefight.v4')||'{}')||{};}catch(e){}
@@ -901,7 +903,7 @@ function renderStory(){
 }
 function typeLine(){
   clearInterval(stUI.typing);const L=lineOf(story.i);stUI.shown=0;stUI.card=false;
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce=FAST||matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduce){stUI.typing=null;renderStory();autoNext();return;}
   stUI.typing=setInterval(()=>{stUI.shown+=2;if(stUI.shown>=L.text.length){clearInterval(stUI.typing);stUI.typing=null;renderStory();autoNext();return;}
     const t=$('#storyStage .ttext');if(t)t.textContent=L.text.slice(0,stUI.shown);},40);
@@ -1101,7 +1103,7 @@ function renderOverlay(){
 function renderBattle(){if(!G)return;renderHud();$('#arena').innerHTML=`<div class="side">${sideHTML(0)}</div><div class="center">${centerHTML()}</div><div class="side">${sideHTML(1)}</div>`;renderHand();renderLog();renderOverlay();$('#devQ').textContent=DICE.queue.length?`待用：${DICE.queue.join(',')}`:'目前為隨機';}
 
 function animate(done){
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce){renderBattle();done&&done();return;}
+  const reduce=FAST||matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce){renderBattle();done&&done();return;}
   rolling='roll';renderBattle();
   const st=['atk','grb','def'];
   const t=setInterval(()=>{document.querySelectorAll('.die.roll').forEach(d=>{d.outerHTML=dieHTML(1+Math.floor(Math.random()*6),true,true);});
@@ -1111,7 +1113,7 @@ function animate(done){
 /* 依階段自動推進；需要真人操作時停下來 */
 function proceed(g){
   if(G!==g){auto=false;return;}
-  const wait=(ms,f)=>setTimeout(()=>{if(G!==g){auto=false;return;}f();},ms);
+  const wait=(ms,f)=>setTimeout(()=>{if(G!==g){auto=false;return;}f();},FAST?0:ms);
   const r=g.rep;
   if(g.phase==='CHOOSE'){
     if(chooser==null&&!handoff&&choice.every(c=>c==null)){choice=g.P.map((p,i)=>p.ai?aiChoose(g,i):null);draft={stance:null,sw:null};chooser=choice.findIndex(c=>c==null);if(chooser<0)chooser=null;handoff=chooser===1&&!g.ai;}
