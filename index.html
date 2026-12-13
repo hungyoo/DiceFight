@@ -409,8 +409,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.2.0';
+const VERSION='5.2.1';
 const CHANGELOG=[
+ {v:'5.2.1',date:'2026-12-13',prd:'專案 PRD',items:['輔助技能改為被動：取得後在本關結束前一直生效，不再有每場次數','重擲：每回合點數骰擲兩次取高；洞悉：每回合公開敵人 1 張手牌；鼓舞：每回合結束回 2 HP；預判：每回合得知敵人不會出的一種拳；集中：克制取得出牌權時預算 +1']},
  {v:'5.2.0',date:'2026-12-13',prd:'專案 PRD',items:['新增劇情模式：序章「裂隙之境」，劇本直接取自劇本試算表（53 句）','手機橫式主畫面：章節卡、繼續／從頭開始、其他模式選單','對話系統：說話者亮、聆聽者暗，打字機效果，自動、快轉、紀錄','序章三場戰鬥：黑雲魔物（教學）、影觸、黑暗魔王（層疊之軀 減傷 +3）','第一場戰鬥加入赤羽的教學提示；勝利後 HP +20 並三選一輔助技能，失敗可從該場重來','進度自動存檔，可從主畫面繼續']},
  {v:'5.1.1',date:'2026-12-11',prd:'RPG 企劃書',items:['修正：HP 歸零後，減傷技能的回復效果（吐納）會讓角色復活的問題','戰鬥紀錄的「受到傷害」改為顯示實際造成的傷害（例如 24），不再被剩餘 HP 限制；並註明剩餘 HP 或 HP 歸零']},
  {v:'5.1.0',date:'2026-12-11',prd:'RPG 企劃書',items:['新增「冒險模式」原型：選一位異我，沿著路線地圖打三場戰鬥（第一、二層二選一，最後是魔王）','五種怪物，各有出拳習慣：碎石魔像、裂隙獵犬、鏡面幽靈、無面守衛（菁英）、崩壞的自己（魔王）','每場勝利後三選一取得本體輔助技能（重擲、洞悉、鼓舞、預判、集中），並回復 20 HP；HP 延續到下一場','輔助技能在選拳時使用，每場有次數限制']},
@@ -445,7 +446,7 @@ function baseMatchup(a,b){return a===b?0:TYPES[a].beats===b?1:-1;}
 function newGame(setup){
   const g={phase:'ROUND_START',round:0,log:[],rep:null,winner:null,
     P:setup.map((s,i)=>{const team=s.team||[s.char],hp=s.hp||CONFIG.TEAM_HP[team.length]||CONFIG.HP,mx=s.max||hp;
-      const P={idx:i,label:s.label||(s.ai?'電腦':'玩家 '+(i+1)),fx:{},ai:!!s.ai,active:0,drew:0,penalty:false,next:{point:0,blockMinus:0},cur:{point:0,blockMinus:0},
+      const P={idx:i,label:s.label||(s.ai?'電腦':'玩家 '+(i+1)),fx:{},passive:s.passive||[],ai:!!s.ai,active:0,drew:0,penalty:false,next:{point:0,blockMinus:0},cur:{point:0,blockMinus:0},
         team:team.map(c=>({char:c,hp,max:mx,drawPile:shuffle(expand((s.decks&&s.decks[c])||s.deck)),hand:[],discard:[]}))};
       /* 對戰中的屬性一律指向「目前上場的角色」 */
       for(const k of ['char','hp','hand','drawPile','discard'])Object.defineProperty(P,k,{get(){return this.team[this.active][k];},set(v){this.team[this.active][k]=v;},enumerable:false});
@@ -492,11 +493,11 @@ function stepChoose(g,choices){
     else{P.penalty=true;lines.push(`${P.label} 換人：${from} → ${CHAR[P.char].name}（本回合不能出牌）`);}
     if(P.drew!==g.round){draw(g,P,CONFIG.DRAW_PER_ROUND);P.drew=g.round;}});
   g.rep={roll:g.P.map((p,i)=>{p.cur=p.next;p.next={point:0,blockMinus:0};let die=DICE.d6();
-    if(p.fx.reroll){const d2=DICE.d6();lines.push(`${p.label} 輔助技能「重擲」：點數骰 ${die} 與 ${d2}，取 ${Math.max(die,d2)}`);die=Math.max(die,d2);}
+    if(p.fx.reroll||p.passive.includes('reroll')){const d2=DICE.d6();lines.push(`${p.label} 輔助技能「重擲」：點數骰 ${die} 與 ${d2}，取 ${Math.max(die,d2)}`);die=Math.max(die,d2);}
     const point=Math.max(1,die+p.cur.point);
     if(p.cur.point)lines.push(`${p.label} 上回合技能影響：點數骰 ${die} ${p.cur.point>0?'+':'−'} ${Math.abs(p.cur.point)} = ${point}`);
     if(p.cur.blockMinus)lines.push(`${p.label} 上回合技能影響：本回合減傷合計 −${p.cur.blockMinus}`);
-    let budget=budgetOf(p,point);if(p.fx.focus){budget+=2;lines.push(`${p.label} 輔助技能「集中」：本回合出牌預算 +2`);}
+    let budget=budgetOf(p,point);
     p.fx={};
     return{stance:choices[i].stance,die,point,mod:p.cur.point,budget,sw:choices[i].sw};}),lines};
   g.phase='ROLLED';return true;
@@ -518,7 +519,8 @@ function stepMatchup(g){
   else if(r.tie[0]!==r.tie[1]){r.winner=r.tie[0]>r.tie[1]?0:1;r.reason='point';}
   else{r.winner=null;r.reason='tie';}
   if(r.reason==='stance'){r.lines.push(`${g.P[r.winner].label} 的「${TYPES[r.roll[r.winner].stance].label}」克制「${TYPES[r.roll[1-r.winner].stance].label}」，取得出牌權`);
-    if(g.P[r.winner].tr==='rin'){r.roll[r.winner].budget+=CONFIG.RIN_BUDGET_BONUS;r.rinBonus=true;}}
+    if(g.P[r.winner].tr==='rin'){r.roll[r.winner].budget+=CONFIG.RIN_BUDGET_BONUS;r.rinBonus=true;}
+    if(g.P[r.winner].passive.includes('focus')){r.roll[r.winner].budget+=FOCUS_BONUS;r.focusBonus=true;r.lines.push(`${g.P[r.winner].label} 輔助技能「集中」：出牌預算 +${FOCUS_BONUS}`);}}
   else if(r.reason==='point'){r.lines.push(`雙方都是「${TYPES[a.stance].label}」，比點數骰 ${r.tie[0]} : ${r.tie[1]}，${g.P[r.winner].label} 取得出牌權`);
     g.P.forEach((p,i)=>{if(p.tr==='arashi')r.lines.push(`${trWho(p,'arashi')}特性「洞察」：比點數時 +${CONFIG.ARASHI_TIE_BONUS}`);});}
   else{r.lines.push(`雙方都是「${TYPES[a.stance].label}」，點數也相同（${r.tie[0]} : ${r.tie[1]}），平手，雙方都不能出牌`);finishRound(g);return true;}
@@ -648,6 +650,7 @@ function finishRound(g){
   const r=g.rep;r.damage=r.damage||[0,0];
   const atk=[0,0],blk=[0,0];if(r.winner!=null&&r.play){atk[r.winner]=r.play.dmg;blk[1-r.winner]=r.block?r.block.value:0;}
   const out=[];g.P.forEach(p=>{if(p.hp<=0){if(alive(p).length)r.lines.push(`${p.label} 的「${CHAR[p.char].name}」倒下了！下回合開始時派出下一位`);else out.push(p);}});
+  if(!out.length)g.P.forEach(p=>{if(p.passive.includes('cheer')&&p.hp>0&&p.hp<p.maxHp){const b=p.hp;p.hp=Math.min(p.maxHp,p.hp+CHEER_HEAL);r.lines.push(`${p.label} 輔助技能「鼓舞」：回復 ${p.hp-b} HP（HP ${p.hp}）`);}});
   g.log.unshift({round:g.round,roll:r.roll,winner:r.winner,reason:r.reason,lines:r.lines,hp:g.P.map(p=>p.hp),team:g.P.map(p=>p.team.map(m=>({char:m.char,hp:m.hp}))),active:g.P.map(p=>p.active),atk,blk,dmg:r.damage.slice()});
   if(out.length){g.winner=out.length===2?null:1-out[0].idx;g.phase='GAME_OVER';}else g.phase='ROUND_END';
 }
@@ -668,12 +671,14 @@ MONSTERS.forEach(m=>{CHAR[m.id]=m;});
 /* 冒險路線：起點 → 第一層二選一 → 第二層二選一 → 魔王 */
 const ADV_MAP=[[{id:'a1',m:'m_golem'},{id:'a2',m:'m_hound'}],[{id:'b1',m:'m_ghost'},{id:'b2',m:'m_guard'}],[{id:'c1',m:'m_boss'}]];
 const ADV={HP:50,HEAL_AFTER_WIN:20};
+/* 輔助技能：取得後在本關（冒險／章節）結束前一直生效的被動效果 */
 const SKILLS=[
- {id:'reroll',name:'重擲',desc:'本回合點數骰擲兩次，取較高者',uses:1},
- {id:'peek',name:'洞悉',desc:'偷看敵人 1 張手牌',uses:2},
- {id:'cheer',name:'鼓舞',desc:'異我回復 8 HP',uses:1},
- {id:'predict',name:'預判',desc:'選拳前得知敵人本回合「不會出」的一種拳',uses:1},
- {id:'focus',name:'集中',desc:'本回合出牌預算 +2',uses:1}];
+ {id:'reroll',name:'重擲',desc:'每回合點數骰都擲兩次，取較高者'},
+ {id:'peek',name:'洞悉',desc:'每回合開始時，隨機公開敵人 1 張手牌'},
+ {id:'cheer',name:'鼓舞',desc:'每回合結束時回復 2 HP'},
+ {id:'predict',name:'預判',desc:'每回合選拳前，得知敵人本回合「不會出」的一種拳'},
+ {id:'focus',name:'集中',desc:'靠克制取得出牌權時，出牌預算 +1'}];
+const CHEER_HEAL=2,FOCUS_BONUS=1;
 const SKILL=Object.fromEntries(SKILLS.map(k=>[k.id,k]));
 const beats=t=>({atk:'def',grb:'atk',def:'grb'})[t]; /* 能克制 t 的拳 */
 function habitStance(g,i,hb){
@@ -833,26 +838,17 @@ function renderAdv(){
 function startAdvBattle(){
   const node=ADV_MAP.flat().find(n=>n.id===adv.sel),m=CHAR[node.m];if(!node)return;
   CHAR.m_boss.as=adv.char;
-  adv.uses=Object.fromEntries(adv.owned.map(id=>[id,SKILL[id].uses]));adv.node=node.id;
-  G=newGame([{char:adv.char,deck:decks[adv.char],hp:adv.hp,max:ADV.HP,label:'你'},{char:m.id,deck:m.deck,hp:m.hp,ai:true,label:m.name}]);
+  adv.node=node.id;
+  G=newGame([{char:adv.char,deck:decks[adv.char],hp:adv.hp,max:ADV.HP,label:'你',passive:adv.owned.slice()},{char:m.id,deck:m.deck,hp:m.hp,ai:true,label:m.name}]);
   G.ai=true;G.adv=true;G.advNote=[];G.advNoteRound=0;seq=[];sel=null;choice=[null,null];chooser=null;handoff=false;draft={stance:null,sw:null};
   show('battle');proceed(G);
 }
-function useSkill(id){
-  const R=G&&G.story?story:adv;
-  if(!G||!G.adv||G.phase!=='CHOOSE'||chooser!==0||!(R.uses[id]>0))return;
-  const me=G.P[0],foe=G.P[1];if(G.advNoteRound!==G.round){G.advNote=[];G.advNoteRound=G.round;}
-  if(id==='reroll'||id==='focus'){if(me.fx[id])return;me.fx[id]=true;G.advNote.push(`「${SKILL[id].name}」已啟動：${SKILL[id].desc}`);}
-  if(id==='peek'){if(!foe.hand.length)return;const c=foe.hand[Math.floor(Math.random()*foe.hand.length)];G.advNote.push(`「洞悉」：${foe.label} 手上有「${CARD[c].name}」（${CARD[c].pts} 點，傷害 ${CARD[c].dmg}，減傷 ${CARD[c].block}）`);}
-  if(id==='cheer'){const b=me.hp;me.hp=Math.min(me.maxHp,me.hp+8);G.advNote.push(`「鼓舞」：回復 ${me.hp-b} HP`);G.log.push(`你 使用輔助技能「鼓舞」，回復 ${me.hp-b} HP。`);}
-  if(id==='predict'){const f=choice[1]&&choice[1].stance;const no=['atk','grb','def'].filter(t=>t!==f);const t=no[Math.floor(Math.random()*no.length)];G.advNote.push(`「預判」：${foe.label} 本回合不會出 ${ICON[t]}`);}
-  R.uses[id]--;renderBattle();
-}
 function advSkillHTML(){
-  const R=G&&G.story?story:adv;
-  if(!G||!G.adv||!R.owned.length)return '';
-  const notes=G.advNoteRound===G.round?G.advNote:[];
-  return `<div class="advsk"><b>輔助技能</b>${R.owned.map(id=>`<button data-act="useSkill" data-k="${id}" ${R.uses[id]>0&&!(G.P[0].fx[id])?'':'disabled'} title="${esc(SKILL[id].desc)}">${esc(SKILL[id].name)}<small>剩 ${R.uses[id]} 次</small></button>`).join('')}</div>${notes.map(n=>`<p class="advnote">${esc(n)}</p>`).join('')}`;
+  const R=G&&G.story?story:adv;if(!G||!G.adv||!R||!R.owned.length)return '';
+  if(G.passRound!==G.round){G.passRound=G.round;G.passNote=[];const foe=G.P[1],own=R.owned;
+    if(own.includes('peek')&&foe.hand.length){const c=foe.hand[Math.floor(Math.random()*foe.hand.length)];G.passNote.push(`「洞悉」：${foe.label} 手上有「${CARD[c].name}」（${CARD[c].pts} 點，傷害 ${CARD[c].dmg}，減傷 ${CARD[c].block}）`);}
+    if(own.includes('predict')&&choice[1]){const no=['atk','grb','def'].filter(t=>t!==choice[1].stance);G.passNote.push(`「預判」：${foe.label} 本回合不會出 ${ICON[no[Math.floor(Math.random()*no.length)]]}`);}}
+  return `<div class="advsk"><b>輔助技能（持續生效）</b>${R.owned.map(id=>`<span class="skchip" title="${esc(SKILL[id].desc)}">${esc(SKILL[id].name)}</span>`).join('')}</div>${G.passNote.map(n=>`<p class="advnote">${esc(n)}</p>`).join('')}`;
 }
 function advOverlayHTML(){
   const w=G.winner===0,node=ADV_MAP.flat().find(n=>n.id===adv.node),m=CHAR[node.m],boss=node.m==='m_boss';
@@ -860,7 +856,7 @@ function advOverlayHTML(){
   if(!w)return `<div class="ovbox">${monsterArt(m.id,true)}<h2>冒險失敗</h2><p>${esc(CHAR[adv.char].name)} 倒在了${esc(m.name)}面前（第 ${adv.layer+1} 場）。</p>${reveal}<div class="row" style="justify-content:center"><button class="pri" data-act="advRetry">再挑戰一次</button><button data-act="advHome">回到首頁</button></div></div>`;
   if(boss)return `<div class="ovbox">${fighter('#ffffff',false)}<h2>冒險通關！</h2><p>${esc(CHAR[adv.char].name)} 擊敗了崩壞的自己，剩餘 ${G.P[0].hp} HP，共取得 ${adv.owned.length} 個輔助技能。</p>${reveal}<div class="row" style="justify-content:center"><button class="pri" data-act="advRetry">再冒險一次</button><button data-act="advHome">回到首頁</button></div></div>`;
   if(!adv.reward){const pool=SKILLS.filter(k=>!adv.owned.includes(k.id)).map(k=>k.id).sort(()=>Math.random()-.5);adv.reward=pool.slice(0,3);}
-  return `<div class="ovbox"><h2>勝利！</h2><p>擊敗${esc(m.name)}，HP 回復 ${ADV.HEAL_AFTER_WIN}（${G.P[0].hp} → ${Math.min(ADV.HP,G.P[0].hp+ADV.HEAL_AFTER_WIN)}）。</p>${reveal}<h3>選擇一個輔助技能</h3><div class="rewards">${adv.reward.map(id=>`<button data-act="advPick" data-k="${id}"><b>${esc(SKILL[id].name)}</b><span>${esc(SKILL[id].desc)}</span><small>每場可用 ${SKILL[id].uses} 次</small></button>`).join('')}</div></div>`;
+  return `<div class="ovbox"><h2>勝利！</h2><p>擊敗${esc(m.name)}，HP 回復 ${ADV.HEAL_AFTER_WIN}（${G.P[0].hp} → ${Math.min(ADV.HP,G.P[0].hp+ADV.HEAL_AFTER_WIN)}）。</p>${reveal}<h3>選擇一個輔助技能</h3><div class="rewards">${adv.reward.map(id=>`<button data-act="advPick" data-k="${id}"><b>${esc(SKILL[id].name)}</b><span>${esc(SKILL[id].desc)}</span><small>被動・本關持續生效</small></button>`).join('')}</div></div>`;
 }
 
 
@@ -922,8 +918,8 @@ function storyTap(){
 function storySkip(){let i=story.i;while(i<SL().length-1&&!battleOf(lineOf(i))&&!lineOf(i).jump.startsWith('前往：'))i++;story.i=i;saveStory();stUI.auto=false;typeLine();}
 function startStoryBattle(){
   const L=lineOf(story.i),mid=battleOf(L),m=CHAR[mid];
-  story.fight=mid;story.hpBefore=story.hp;story.uses=Object.fromEntries(story.owned.map(id=>[id,SKILL[id].uses]));story.reward=null;saveStory();
-  G=newGame([{char:'akabane',deck:DEFAULT_DECK,hp:story.hp,max:STORY_HP,label:'赤羽'},{char:mid,deck:m.deck,hp:m.hp,ai:true,label:m.name}]);
+  story.fight=mid;story.hpBefore=story.hp;story.reward=null;saveStory();
+  G=newGame([{char:'akabane',deck:DEFAULT_DECK,hp:story.hp,max:STORY_HP,label:'赤羽',passive:story.owned.slice()},{char:mid,deck:m.deck,hp:m.hp,ai:true,label:m.name}]);
   G.ai=true;G.adv=true;G.story=true;G.tutorial=mid==='m_cloud';G.advNote=[];G.advNoteRound=0;seq=[];sel=null;choice=[null,null];chooser=null;handoff=false;draft={stance:null,sw:null};
   show('battle');proceed(G);
 }
@@ -943,7 +939,7 @@ function storyOverlayHTML(){
   const heal=Math.min(STORY_HP,G.P[0].hp+STORY_HEAL);
   if(boss)return `<div class="ovbox"><img class="ovpor" src="art/akabane.webp" alt="" style="height:150px"><h2>擊敗黑暗魔王！</h2><p>赤羽剩餘 ${G.P[0].hp} HP。</p>${reveal}<div class="row" style="justify-content:center"><button class="pri" data-act="stWin">繼續劇情</button></div></div>`;
   if(!story.reward){story.reward=SKILLS.filter(k=>!story.owned.includes(k.id)).map(k=>k.id).sort(()=>Math.random()-.5).slice(0,3);saveStory();}
-  return `<div class="ovbox"><h2>勝利！</h2><p>擊敗${esc(m.name)}，HP 回復 ${STORY_HEAL}（${G.P[0].hp} → ${heal}）。</p>${reveal}<h3>選擇一個輔助技能</h3><div class="rewards">${story.reward.map(id=>`<button data-act="stPick" data-k="${id}"><b>${esc(SKILL[id].name)}</b><span>${esc(SKILL[id].desc)}</span><small>每場可用 ${SKILL[id].uses} 次</small></button>`).join('')}</div></div>`;
+  return `<div class="ovbox"><h2>勝利！</h2><p>擊敗${esc(m.name)}，HP 回復 ${STORY_HEAL}（${G.P[0].hp} → ${heal}）。</p>${reveal}<h3>選擇一個輔助技能</h3><div class="rewards">${story.reward.map(id=>`<button data-act="stPick" data-k="${id}"><b>${esc(SKILL[id].name)}</b><span>${esc(SKILL[id].desc)}</span><small>被動・本關持續生效</small></button>`).join('')}</div></div>`;
 }
 function renderHub(){
   const sv=loadStory(),going=sv&&!sv.done&&sv.i>0,pct=sv?Math.round((sv.done?SL().length:sv.i)/SL().length*100):0;
@@ -1151,7 +1147,6 @@ document.addEventListener('click',e=>{
   else if(a==='advSel'){adv.sel=d.node;renderAdv();}
   else if(a==='advFight'){if(adv&&adv.sel)startAdvBattle();}
   else if(a==='advAbandon'){adv=null;renderAdv();}
-  else if(a==='useSkill'){useSkill(d.k);}
   else if(a==='advPick'&&G&&G.adv){adv.owned.push(d.k);adv.hp=Math.min(ADV.HP,G.P[0].hp+ADV.HEAL_AFTER_WIN);adv.path.push(adv.node);adv.layer++;adv.sel=null;adv.reward=null;G=null;renderOverlay();show('adv');}
   else if(a==='advRetry'){const ch=adv.char;adv=newRun(ch);G=null;renderOverlay();show('adv');}
   else if(a==='advHome'){adv=null;G=null;renderOverlay();show('home');}
