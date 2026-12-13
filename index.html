@@ -229,6 +229,10 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fpile{position:absolute;left:12px;bottom:8px;display:grid;gap:3px;z-index:3}.fpile span,.fpile button{font:inherit;font-size:11px;font-weight:700;color:#fff;background:#1b1622cc;border:1.5px solid #ffffff44;border-radius:6px;padding:2px 8px}
 .fpile button{cursor:pointer;background:#3a2f4a}
 .fside{position:absolute;left:12px;top:92px;display:grid;gap:8px;z-index:3}
+.fobs{position:absolute;left:84px;bottom:8px;z-index:3;width:48px;height:48px;border-radius:10px;background:#2a2036;border:2px solid #b9a6ff;color:#fff;cursor:pointer;display:grid;place-items:center;padding:0;font:inherit;min-height:0}
+.fobs span{font-size:20px;line-height:1}.fobs small{font-size:10px;font-weight:800;margin-top:-6px}
+.fobs:hover{box-shadow:0 0 12px #b9a6ff}.fobs[aria-pressed=true]{background:#ffd400;color:#141414;border-color:#141414}
+.ftip.obs{top:auto;bottom:62px;left:12px;width:300px}.ftip .now{color:#ffd400}
 .ficn.peek{font-size:12px;font-weight:800;white-space:nowrap;width:auto;min-width:38px;padding:0 6px}.ficn[aria-pressed=true]{background:#ffd400;color:#141414}
 .ficn{width:38px;height:38px;border-radius:9px;background:#1b1622cc;border:2px solid #ffffff55;color:#fff;font-size:18px;cursor:pointer}
 .fact{position:absolute;right:12px;bottom:10px;display:grid;gap:6px;justify-items:end;z-index:3}
@@ -527,8 +531,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.5.1';
+const VERSION='5.6.0';
 const CHANGELOG=[
+ {v:'5.6.0',date:'2026-12-14',prd:'專案 PRD',items:['戰鬥畫面新增主角技能「觀察」：牌庫、棄牌右邊的 👁 按鈕，按下去可以看到怪物的出拳策略']},
  {v:'5.5.1',date:'2026-12-14',prd:'專案 PRD',items:['主畫面拿掉「自由對戰」「冒險模式」「經典選單」按鈕，只留「卡牌資料」「遊戲規則」','卡牌資料、遊戲規則、更新紀錄的返回按鈕改回主畫面']},
  {v:'5.5.0',date:'2026-12-13',prd:'專案 PRD',items:['升冪規則放寬：2→3 也算升冪（1→2、2→3、1→2→3 都成立）','防守方用多張牌減傷時，2→3 的順序也可以']},
  {v:'5.4.7',date:'2026-12-13',prd:'專案 PRD',items:['輔助技能「重擲」：擲骰動畫先顯示兩顆骰子的結果，再標出較高的那顆並淘汰較低的']},
@@ -1065,7 +1070,13 @@ function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story;
     <div class="fround"><span>第</span><b>${G.round}</b><span>回合</span></div>
     <div class="ftop r"><div class="fhex r">${monsterArt(m.char,false)}</div><div class="fnm r">${esc(mc.name)}</div>${bar(m,1)}${pop(1)}<div class="ftags r">${fxRole(1)}<button class="ftrait m" data-act="fxTip" data-k="mon">${esc(mc.trait)}</button></div>${fxTipHTML(1)}</div>`;}
 document.addEventListener('click',e=>{if(F.tip&&!e.target.closest('[data-act]')&&e.target.closest('#fightStage')){F.tip=null;renderFight();}});
-function fxTipHTML(side){const k=F.tip;if(!k||(side===1)!==(k==='mon'))return '';
+/* 主角技能「觀察」：看穿怪物的出拳策略 */
+function fxObsHTML(){if(F.tip!=='obs')return '';const m=G.P[1],mc=CHAR[m.char];
+  const now={m_cloud:'',m_shade:`這回合牠是${G.round%2===1?'分裂形態，可能出 ✌️':'聚合形態，可能出 ✊'}。`,
+    m_lord:m.hp>m.maxHp*2/3?'目前 HP 還在 2/3 以上，出拳隨機。':'HP 已降到 2/3 以下，小心牠針對你上一回合的拳。'}[m.char]||'';
+  return `<div class="ftip obs" role="tooltip"><b>主角技能「觀察」</b>${esc(mc.name)}的出拳策略：${esc(OBS_TEXT[m.char]||mc.desc)}${now?`<br><span class="now">${esc(now)}</span>`:''}</div>`;}
+const OBS_TEXT={m_cloud:'大多出 ✊（約 80%），偶爾亂出。',m_shade:'每回合交替：分裂時出 ✌️、聚合時出 ✊（約 80% 照規律）。',m_lord:'HP 在 2/3 以上時隨機出拳；降到 2/3 以下後，改出能克制你上一回合的拳。'};
+function fxTipHTML(side){const k=F.tip;if(!k||k==='obs'||(side===1)!==(k==='mon'))return '';
   const mc=CHAR[G.P[1].char];
   const [t,d]=k==='me'?['特性「豪腕」',CHAR.akabane.desc]:k==='mon'?[`特性「${mc.trait}」`,monTraitText(mc)]:[`輔助技能「${SKILL[k].name}」`,SKILL[k].desc+'（本關持續生效）'];
   return `<div class="ftip${side?' r':''}" role="tooltip"><b>${esc(t)}</b>${esc(d)}</div>`;}
@@ -1129,6 +1140,7 @@ function fxButtons(){const g=G,r=g.rep,ph=g.phase;let b='';
   const used=bud!=null?(ph==='PLAY'?evalPlay(g,0,seq).spent:ph==='BLOCK'?evalBlock(g,0,seq).spent:0):null;
   return `<div class="fbud" title="點數：已用 / 預算"><small>點數</small><b>${bud==null?'?':`${used}/${bud}`}</b></div>
     <div class="fpile"><span>牌庫 ${g.P[0].drawPile.length}</span><span>棄牌 ${g.P[0].discard.length}</span></div>
+    <button class="fobs" data-act="fxTip" data-k="obs" aria-pressed="${F.tip==='obs'}" aria-label="主角技能：觀察"><span>👁</span><small>觀察</small></button>${fxObsHTML()}
     <div class="fside"><button class="ficn" data-act="fxPanel" data-p="menu" aria-label="選單">⚙</button>${ph==='CHOOSE'&&!F.anim?`<button class="ficn peek" data-act="fxPeek" aria-pressed="${F.peek}">${F.peek?'收起':'手牌'}</button>`:''}</div>
     <div class="fact">${b}${seq.length&&(ph==='PLAY'||ph==='BLOCK')?`<button class="fbtn sm" data-act="fxClear">清除</button>`:''}<button class="fbtn hist" data-act="fxPanel" data-p="hist">戰鬥歷程</button></div>`;}
 function fxPanel(){if(!F.panel)return '';
