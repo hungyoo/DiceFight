@@ -196,6 +196,9 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fdie.roll{animation:froll .35s linear infinite}.fdie.roll:after{content:"🎲";font-size:22px}
 @keyframes froll{to{transform:rotate(360deg)}}
 .fvs{font-weight:900;color:#ffd400;font-size:16px}
+.frr{display:grid;justify-items:center;gap:3px}.frr small{font-size:10px;font-weight:800;color:#ffd400;letter-spacing:.1em}
+.fdie.mini{width:34px;height:34px;font-size:19px;line-height:34px;transition:all .35s}
+.fdie.pick{box-shadow:0 0 0 3px #ffd400,0 0 14px #ffd400;transform:scale(1.15)}.fdie.drop{opacity:.3;text-decoration:line-through;transform:scale(.85)}
 .fhand{position:absolute;left:130px;right:120px;bottom:6px;display:flex;justify-content:center;align-items:flex-end;z-index:3}
 .fhand.rps{gap:18px;bottom:14px}
 .fslot{position:relative;margin:0 -4px;padding:0;border:0;background:none;cursor:pointer;transition:transform .15s;font:inherit}
@@ -524,8 +527,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.4.6';
+const VERSION='5.4.7';
 const CHANGELOG=[
+ {v:'5.4.7',date:'2026-12-13',prd:'專案 PRD',items:['輔助技能「重擲」：擲骰動畫先顯示兩顆骰子的結果，再標出較高的那顆並淘汰較低的']},
  {v:'5.4.6',date:'2026-12-13',prd:'專案 PRD',items:['技能卡說明依身分顯示：進攻方只顯示傷害、升冪與出牌技能；防守方只顯示減傷與減傷技能']},
  {v:'5.4.5',date:'2026-12-13',prd:'專案 PRD',items:['猜拳卡拿掉說明列（保留發光浮起與 ✓）','「看手牌」移到左側 ⚙ 下方，猜拳階段的點數框不再被牌庫、棄牌擋住']},
  {v:'5.4.4',date:'2026-12-13',prd:'專案 PRD',items:['猜拳卡也加上滑鼠移上發光浮起與說明（克制誰、被誰克制）','選中的猜拳卡右上角顯示 ✓']},
@@ -618,13 +622,13 @@ function stepChoose(g,choices){
     else{P.penalty=true;lines.push(`${P.label} 換人：${from} → ${CHAR[P.char].name}（本回合不能出牌）`);}
     if(P.drew!==g.round){draw(g,P,CONFIG.DRAW_PER_ROUND);P.drew=g.round;}});
   g.rep={roll:g.P.map((p,i)=>{p.cur=p.next;p.next={point:0,blockMinus:0};let die=DICE.d6();
-    if(p.fx.reroll||p.passive.includes('reroll')){const d2=DICE.d6();lines.push(`${p.label} 輔助技能「重擲」：點數骰 ${die} 與 ${d2}，取 ${Math.max(die,d2)}`);die=Math.max(die,d2);}
+    if(p.fx.reroll||p.passive.includes('reroll')){const d2=DICE.d6();p.rr=[die,d2];lines.push(`${p.label} 輔助技能「重擲」：點數骰 ${die} 與 ${d2}，取 ${Math.max(die,d2)}`);die=Math.max(die,d2);}else p.rr=null;
     const point=Math.max(1,die+p.cur.point);
     if(p.cur.point)lines.push(`${p.label} 上回合技能影響：點數骰 ${die} ${p.cur.point>0?'+':'−'} ${Math.abs(p.cur.point)} = ${point}`);
     if(p.cur.blockMinus)lines.push(`${p.label} 上回合技能影響：本回合減傷合計 −${p.cur.blockMinus}`);
     let budget=budgetOf(p,point);
     p.fx={};
-    return{stance:choices[i].stance,die,point,mod:p.cur.point,budget,sw:choices[i].sw};}),lines};
+    const rr=p.rr;p.rr=null;return{stance:choices[i].stance,die,point,mod:p.cur.point,budget,sw:choices[i].sw,rr};}),lines};
   g.phase='ROLLED';return true;
 }
 /* 測試用：用骰子決定雙方的拳（佇列順序：P1 拳、P1 點數、P2 拳、P2 點數） */
@@ -1018,8 +1022,11 @@ function fxAdvance(){const g=G;if(!g)return;const r=g.rep;
 function fxThrow(){const g=G;if(!g||g.phase!=='CHOOSE'||!F.sel)return;
   if(!stepChoose(g,[{stance:F.sel,sw:null},F.aiPick]))return;
   F.anim='throw';renderFight();
-  fxWait(1300,()=>{if(G!==g)return;stepMatchup(g);F.anim='result';renderFight();
-    fxWait(1100,()=>{if(G!==g)return;F.anim=null;fxAdvance();});});}
+  const fin=()=>{if(G!==g)return;stepMatchup(g);F.anim='result';renderFight();
+    fxWait(1100,()=>{if(G!==g)return;F.anim=null;fxAdvance();});};
+  const rr=g.rep.roll.some(x=>x.rr);
+  fxWait(1300,()=>{if(G!==g)return;if(!rr){fin();return;}
+    F.anim='rr1';renderFight();fxWait(1000,()=>{if(G!==g)return;F.anim='rr2';renderFight();fxWait(900,fin);});});}
 function fxAction(){const g=G;if(!g||F.anim)return;const r=g.rep;
   r.fxReady=true;
   if(g.phase==='PLAY'&&r.winner===0){if(!stepPlay(g,seq))return;}
@@ -1072,9 +1079,12 @@ function fxTut(){const t=tutorHTML();if(!t||F.anim)return '';
 function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=fxTut();let h='';
   const note=ph==='CHOOSE'&&G.adv?advSkillHTML():'';
   if(ph==='CHOOSE')h=`${note}<p class="fmsg">選一張猜拳卡，再按「出拳」</p>`;
-  else if(F.anim==='throw'||F.anim==='result'){const res=F.anim==='result';
-    const card=(i)=>`<div class="frps big${res?' done':''} ${res&&r.winner===i?'win':''} ${res&&r.winner===1-i?'lose':''} ${i?'flip':''}"><span class="back">?</span><span class="face">${ICON[r.roll[i].stance]}</span></div>`;
-    const die=i=>`<div class="fdie ${res?'':'roll'}">${res?r.roll[i].point:''}</div>`;
+  else if(F.anim){const res=F.anim==='result',rrs=F.anim==='rr1'||F.anim==='rr2';
+    const card=(i)=>`<div class="frps big${res||rrs?' done':''} ${res&&r.winner===i?'win':''} ${res&&r.winner===1-i?'lose':''} ${i?'flip':''}"><span class="back">?</span><span class="face">${ICON[r.roll[i].stance]}</span></div>`;
+    const die=i=>{const x=r.roll[i];
+      if(rrs&&x.rr){const hi=x.rr[0]>=x.rr[1]?0:1;return `<div class="frr"><small>重擲</small>${x.rr.map((v,k)=>`<div class="fdie mini${F.anim==='rr2'?(k===hi?' pick':' drop'):''}">${v}</div>`).join('')}</div>`;}
+      if(rrs)return `<div class="fdie">${x.die}</div>`;
+      return `<div class="fdie ${res?'':'roll'}">${res?x.point:''}</div>`;};
     h=`<div class="fthrow">${card(0)}${die(0)}<span class="fvs">VS</span>${die(1)}${card(1)}</div>`+
       (res?`<p class="fmsg big">${r.winner==null?'平手！雙方都不能出牌':r.winner===0?(r.reason==='stance'?'克制！赤羽進攻':'比點勝！赤羽進攻'):(r.reason==='stance'?'被克制！赤羽防守':'比點輸！赤羽防守')}</p>`:'');}
   else if(ph==='PLAY'&&r.winner===0){const ev=evalPlay(g,0,seq);
