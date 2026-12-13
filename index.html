@@ -531,8 +531,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.6.0';
+const VERSION='5.6.1';
 const CHANGELOG=[
+ {v:'5.6.1',date:'2026-12-14',prd:'專案 PRD',items:['戰鬥畫面不再顯示黑雲魔物的特性標籤（出拳策略改用主角技能「觀察」查看）']},
  {v:'5.6.0',date:'2026-12-14',prd:'專案 PRD',items:['戰鬥畫面新增主角技能「觀察」：牌庫、棄牌右邊的 👁 按鈕，按下去可以看到怪物的出拳策略']},
  {v:'5.5.1',date:'2026-12-14',prd:'專案 PRD',items:['主畫面拿掉「自由對戰」「冒險模式」「經典選單」按鈕，只留「卡牌資料」「遊戲規則」','卡牌資料、遊戲規則、更新紀錄的返回按鈕改回主畫面']},
  {v:'5.5.0',date:'2026-12-13',prd:'專案 PRD',items:['升冪規則放寬：2→3 也算升冪（1→2、2→3、1→2→3 都成立）','防守方用多張牌減傷時，2→3 的順序也可以']},
@@ -1068,7 +1069,7 @@ function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story;
   const pop=i=>{const r=G.rep,d=r&&r.damage&&(G.phase==='ROUND_END'||G.phase==='GAME_OVER')?r.damage[i]:0;return d?`<span class="fpop${i?' r':''}">-${d}</span>`:'';};
   return `<div class="ftop l">${fxHex(RW_HEAD,'赤羽')}<div class="fnm">赤羽</div>${bar(p,0)}${pop(0)}<div class="ftags"><button class="ftrait" data-act="fxTip" data-k="me">豪腕</button>${R&&R.owned.map(k=>`<button class="fsk" data-act="fxTip" data-k="${k}">${esc(SKILL[k].name)}</button>`).join('')||''}${fxRole(0)}</div>${fxTipHTML(0)}</div>
     <div class="fround"><span>第</span><b>${G.round}</b><span>回合</span></div>
-    <div class="ftop r"><div class="fhex r">${monsterArt(m.char,false)}</div><div class="fnm r">${esc(mc.name)}</div>${bar(m,1)}${pop(1)}<div class="ftags r">${fxRole(1)}<button class="ftrait m" data-act="fxTip" data-k="mon">${esc(mc.trait)}</button></div>${fxTipHTML(1)}</div>`;}
+    <div class="ftop r"><div class="fhex r">${monsterArt(m.char,false)}</div><div class="fnm r">${esc(mc.name)}</div>${bar(m,1)}${pop(1)}<div class="ftags r">${fxRole(1)}${mc.id==='m_cloud'?'':`<button class="ftrait m" data-act="fxTip" data-k="mon">${esc(mc.trait)}</button>`}</div>${fxTipHTML(1)}</div>`;}
 document.addEventListener('click',e=>{if(F.tip&&!e.target.closest('[data-act]')&&e.target.closest('#fightStage')){F.tip=null;renderFight();}});
 /* 主角技能「觀察」：看穿怪物的出拳策略 */
 function fxObsHTML(){if(F.tip!=='obs')return '';const m=G.P[1],mc=CHAR[m.char];
