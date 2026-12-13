@@ -180,8 +180,8 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
   <div class="rules">
     <div><h3>勝利條件</h3><p>雙方各 50 HP，對手 HP 歸零即獲勝。每回合開始雙方各抽 2 張牌（手牌上限 7 張，滿了就不再抽）。</p>
       <h3>出拳與擲骰</h3><p>每回合雙方先<b>暗中選擇出拳</b>（✌️／✊／✋），一起揭曉後，再各擲一顆<b>點數骰</b>（1~6）。兩人同機對戰時，畫面會提示換人選拳。</p></div>
-    <div><h3>姿態對決</h3><p>就像猜拳：✌️ 克 ✋，✋ 克 ✊，✊ 克 ✌️。克制的一方取得出牌權。</p><p>姿態相同時比點數骰，高者取得出牌權；點數也相同則平手，雙方都不出牌。</p></div>
-    <div><h3>出牌</h3><p>取得出牌權的贏家，用自己的<b>點數骰當預算</b>出牌：可以打出多張技能卡，技能點數加總不能超過預算，出牌順序自己決定，也可以不出。每張卡造成它的傷害。</p>
+    <div><h3>姿態對決</h3><p>就像猜拳：✌️ 克 ✋，✋ 克 ✊，✊ 克 ✌️。贏的一方成為<b>進攻方</b>，輸的一方成為<b>防守方</b>。</p><p>姿態相同時比點數骰，高者為進攻方；點數也相同則平手，雙方都不出牌。</p></div>
+    <div><h3>出牌</h3><p>進攻方用自己的<b>點數骰當預算</b>出牌：可以打出多張技能卡，技能點數加總不能超過預算，出牌順序自己決定，也可以不出。每張卡造成它的傷害。</p>
       <h3>升冪技能</h3><p>在出牌順序中連續打出 <b>1→2</b> 或 <b>1→2→3</b>（不一定要第一張就出 1），這一串卡的升冪技能全部觸發；例如 1→1→2，只有後面的 1→2 觸發：加傷害、抽卡，或加點數（本回合預算增加，可以接著出更多卡）。沒有形成升冪的卡只造成基本傷害。</p></div>
     <div><h3>卡片技能</h3><p>每張卡有兩個技能：<b>出牌技能</b>在當攻擊牌打出時觸發，<b>減傷技能</b>在拿來減傷時觸發。有些技能會影響下回合（點數骰 ±1、減傷 −3），下回合擲骰時會顯示。卡片技能和升冪技能是分開的，可以同時觸發。</p></div>
     <div><h3>減傷</h3><p>輸家在看不到贏家出牌的情況下選擇減傷（雙方的牌在結算時一起揭露）：出 1 張，或依升冪順序出 1→2、1→2→3 多張，點數加總不能超過自己的點數骰。每張卡的「減傷」值會累加，抵銷傷害（最低 0）；減傷時不觸發升冪技能。也可以不減傷。</p></div>
@@ -413,22 +413,23 @@ const CARDS=[
  {id:'k07',name:'抱摔',pts:2,dmg:7,block:2,asc:'dmg',av:2,ps:'擒拿',pt:'自己的姿態是「✋」時，傷害 +3',bs:'纏抱',bt:'下回合對手的點數骰 −1（最低 1）'},
  {id:'k08',name:'架擋',pts:2,dmg:2,block:6,asc:'pts',av:1,ps:'穩架',pt:'回復 2 HP',bs:'格擋反擊',bt:'對手受到 2 點傷害'},
  {id:'k09',name:'重拳',pts:3,dmg:10,block:4,asc:'dmg',av:4,ps:'重擊',pt:'這次攻擊至少造成 4 點傷害',bs:'以攻代守',bt:'對手受到 4 點傷害'},
- {id:'k10',name:'迴旋踢',pts:3,dmg:9,block:5,asc:'draw',av:2,ps:'氣勢',pt:'靠姿態克制取得出牌權時，傷害 +2',bs:'旋身',bt:'抽 1 張'},
+ {id:'k10',name:'迴旋踢',pts:3,dmg:9,block:5,asc:'draw',av:2,ps:'氣勢',pt:'靠姿態克制成為進攻方時，傷害 +2',bs:'旋身',bt:'抽 1 張'},
  {id:'k11',name:'過肩摔',pts:3,dmg:11,block:3,asc:'dmg',av:3,ps:'投摔',pt:'有造成傷害時，對手隨機棄 1 張手牌',bs:'反摔',bt:'下回合對手的點數骰 −1（最低 1）'},
  {id:'k12',name:'鐵山靠',pts:3,dmg:7,block:8,asc:'dmg',av:2,ps:'崩勁',pt:'下回合對手的減傷合計 −3',bs:'鐵山反震',bt:'被擋下的傷害有一半（無條件捨去）反彈給對手'}];
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const DEFAULT_DECK={k01:3,k02:3,k03:3,k04:3,k05:3,k06:3,k07:3,k08:3,k09:2,k10:2,k11:1,k12:1};
 const CHARS=[
  {id:'hayate',name:'赤羽 隼',color:'#e02434',cls:'力量',trait:'豪腕',desc:'升冪成立時，這一串攻擊額外 +5 傷害'},
- {id:'rin',name:'蒼牙 凜',color:'#1f5fd6',cls:'敏捷',trait:'連擊',desc:'靠姿態克制取得出牌權時，出牌預算 +2'},
+ {id:'rin',name:'蒼牙 凜',color:'#1f5fd6',cls:'敏捷',trait:'連擊',desc:'靠姿態克制成為進攻方時，出牌預算 +2'},
  {id:'arashi',name:'翠嵐',color:'#14946b',cls:'技巧',trait:'洞察',desc:'姿態相同比點數時，點數骰 +2'},
  {id:'gou',name:'橙鐵 剛',color:'#e07a1f',cls:'力量',trait:'鐵壁',desc:'減傷時，減傷合計 +3（每回合一次）'}];
 const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.3.0';
+const VERSION='5.3.1';
 const CHANGELOG=[
+ {v:'5.3.1',date:'2026-12-13',prd:'專案 PRD',items:['用語調整：猜拳贏的一方稱為「進攻方」、輸的一方稱為「防守方」（取代「取得出牌權」）']},
  {v:'5.3.0',date:'2026-12-13',prd:'專案 PRD',items:['換上正式角色與怪物美術：主角 6 種立繪、赤羽 4 種立繪與戰鬥頭像、三種怪物','劇情依劇本「立繪」欄切換表情，缺少的表情用「普通」','影觸依回合顯示分裂（✌️）／聚合（✊）形態；黑暗魔王 HP 2/3 以下換第二階段圖','黑雲魔物加上淡紫光暈，在黑暗背景中看得清楚']},
  {v:'5.2.2',date:'2026-12-13',prd:'專案 PRD',items:['戰鬥畫面新增猜拳歷程：每回合雙方出的拳依序排列，黃底標出取得出牌權的一方，並註明克制／比點／平手']},
  {v:'5.2.1',date:'2026-12-13',prd:'專案 PRD',items:['輔助技能改為被動：取得後在本關結束前一直生效，不再有每場次數','重擲：每回合點數骰擲兩次取高；洞悉：每回合公開敵人 1 張手牌；鼓舞：每回合結束回 2 HP；預判：每回合得知敵人不會出的一種拳；集中：克制取得出牌權時預算 +1']},
@@ -538,10 +539,10 @@ function stepMatchup(g){
   if(base!==0){r.winner=base>0?0:1;r.reason='stance';}
   else if(r.tie[0]!==r.tie[1]){r.winner=r.tie[0]>r.tie[1]?0:1;r.reason='point';}
   else{r.winner=null;r.reason='tie';}
-  if(r.reason==='stance'){r.lines.push(`${g.P[r.winner].label} 的「${TYPES[r.roll[r.winner].stance].label}」克制「${TYPES[r.roll[1-r.winner].stance].label}」，取得出牌權`);
+  if(r.reason==='stance'){r.lines.push(`${g.P[r.winner].label} 的「${TYPES[r.roll[r.winner].stance].label}」克制「${TYPES[r.roll[1-r.winner].stance].label}」，成為進攻方`);
     if(g.P[r.winner].tr==='rin'){r.roll[r.winner].budget+=CONFIG.RIN_BUDGET_BONUS;r.rinBonus=true;}
     if(g.P[r.winner].passive.includes('focus')){r.roll[r.winner].budget+=FOCUS_BONUS;r.focusBonus=true;r.lines.push(`${g.P[r.winner].label} 輔助技能「集中」：出牌預算 +${FOCUS_BONUS}`);}}
-  else if(r.reason==='point'){r.lines.push(`雙方都是「${TYPES[a.stance].label}」，比點數骰 ${r.tie[0]} : ${r.tie[1]}，${g.P[r.winner].label} 取得出牌權`);
+  else if(r.reason==='point'){r.lines.push(`雙方都是「${TYPES[a.stance].label}」，比點數骰 ${r.tie[0]} : ${r.tie[1]}，${g.P[r.winner].label} 成為進攻方`);
     g.P.forEach((p,i)=>{if(p.tr==='arashi')r.lines.push(`${trWho(p,'arashi')}特性「洞察」：比點數時 +${CONFIG.ARASHI_TIE_BONUS}`);});}
   else{r.lines.push(`雙方都是「${TYPES[a.stance].label}」，點數也相同（${r.tie[0]} : ${r.tie[1]}），平手，雙方都不能出牌`);finishRound(g);return true;}
   if(g.P[r.winner].penalty){r.lines.push(`${g.P[r.winner].label} 本回合換人，無法出牌`);r.play={ids:[],dmg:0,draws:0,trig:[],runs:[],sk:[]};r.block=null;r.revealed=true;finishRound(g);return true;}
@@ -697,7 +698,7 @@ const SKILLS=[
  {id:'peek',name:'洞悉',desc:'每回合開始時，隨機公開敵人 1 張手牌'},
  {id:'cheer',name:'鼓舞',desc:'每回合結束時回復 2 HP'},
  {id:'predict',name:'預判',desc:'每回合選拳前，得知敵人本回合「不會出」的一種拳'},
- {id:'focus',name:'集中',desc:'靠克制取得出牌權時，出牌預算 +1'}];
+ {id:'focus',name:'集中',desc:'靠克制成為進攻方時，出牌預算 +1'}];
 const CHEER_HEAL=2,FOCUS_BONUS=1;
 const SKILL=Object.fromEntries(SKILLS.map(k=>[k.id,k]));
 const beats=t=>({atk:'def',grb:'atk',def:'grb'})[t]; /* 能克制 t 的拳 */
@@ -955,9 +956,9 @@ function startStoryBattle(){
 }
 function tutorHTML(){
   if(!G||!G.tutorial)return '';const ph=G.phase,r=G.rep;let t='';
-  if(ph==='CHOOSE'&&chooser===0)t=G.round===1?'牠好像很愛出 <b>✊</b>……出 <b>✋</b> 就能克制牠，拿下<b>出牌權</b>！':'看穿對手的出拳習慣，就能一直壓制牠。手上的牌也可以當作選拳參考。';
+  if(ph==='CHOOSE'&&chooser===0)t=G.round===1?'牠好像很愛出 <b>✊</b>……出 <b>✋</b> 就能克制牠，成為<b>進攻方</b>！':'看穿對手的出拳習慣，就能一直壓制牠。手上的牌也可以當作選拳參考。';
   else if(ph==='PLAY'&&r&&r.winner===0)t='點數骰決定這回合能出幾點的牌。依序點選手牌，排成 <b>1→2</b> 或 <b>1→2→3</b> 的升冪，我的「豪腕」會再加 <b>5</b> 點傷害！';
-  else if(ph==='BLOCK'&&r&&r.winner===1)t='被克制了！別慌，可以依升冪順序出牌來<b>減傷</b>，減傷會累加。';
+  else if(ph==='BLOCK'&&r&&r.winner===1)t='被克制了，這回合我們是<b>防守方</b>。別慌，可以依升冪順序出牌來<b>減傷</b>，減傷會累加。';
   else if(ph==='ROUND_END')t='看看雙方各受到多少傷害。準備好就進入下一回合。';
   else if(ph==='PLAY'||ph==='BLOCK')t='對手正在行動，看看牠會怎麼出牌。';
   return t?`<div class="tutor"><img src="${RW_HEAD}" alt=""><p><b>赤羽</b>　${t}</p></div>`:'';
@@ -1045,7 +1046,7 @@ function sideHTML(i){
   h+=`<div class="dicepair">${sdieHTML(q.stance,false)}${dieHTML(q.die||q.point,true,roll)}</div>`;
   if(!roll){
     h+=`<div class="mute" style="font-size:13px;text-align:center">點數 ${q.mod?`${q.die} ${q.mod>0?'+':'−'} ${Math.abs(q.mod)} = ${q.point}`:q.point}${r.rinBonus&&r.winner===i?`・預算 ${q.budget}（連擊 +${CONFIG.RIN_BUDGET_BONUS}）`:''}${r.reason==='point'&&G.P[i].tr==='arashi'?`・比點數 ${r.tie[i]}（洞察 +${CONFIG.ARASHI_TIE_BONUS}）`:''}</div>`;
-    if(r.reason){const w=r.winner===i,l=r.winner===1-i;h+=`<div class="verdict ${w?'up':l?'down':''}">${r.reason==='tie'?'平手':w?(r.reason==='stance'?'克制・出牌權':'點數勝・出牌權'):(r.reason==='stance'?'被克制':'點數輸')}</div>`;}
+    if(r.reason){const w=r.winner===i,l=r.winner===1-i;h+=`<div class="verdict ${w?'up':l?'down':''}">${r.reason==='tie'?'平手':w?(r.reason==='stance'?'克制・進攻方':'點數勝・進攻方'):(r.reason==='stance'?'被克制・防守方':'點數輸・防守方')}</div>`;}
     if(r.play&&r.winner===i&&!r.revealed&&G.phase==='BLOCK')h+=`<div class="fxbox next" style="text-align:center"><b>出牌</b><div class="mute">已蓋牌，結算時揭露</div></div>`;
     if(r.revealed&&r.play&&r.winner===i&&r.play.ids.length)h+=`<div class="fxbox next" style="text-align:center"><b>出牌</b>${playedHTML(r.play.ids,r.play.trig)}<div>傷害 ${r.play.dmg}${r.play.active?'・升冪成立':''}</div></div>`;
     {const nx=G.P[i].next;if(r.revealed&&(nx.point||nx.blockMinus))h+=`<div class="fxbox next" style="text-align:center"><b>下回合影響</b><div>${[nx.point?`點數骰 ${nx.point>0?'+':'−'}${Math.abs(nx.point)}`:'',nx.blockMinus?`減傷合計 −${nx.blockMinus}`:''].filter(Boolean).join('・')}</div></div>`;}
@@ -1070,11 +1071,11 @@ function centerCore(){
       ${advSkillHTML()}
       <button class="pri" data-act="confirmChoice" ${draft.stance&&(!ko||draft.sw!=null)?'':'disabled'}>確定出拳</button>`;}
   if(ph==='ROLLED')return `<div class="msg">第 ${G.round} 回合</div><p class="mute">揭曉出拳，擲點數骰…</p>`;
-  if(ph==='PLAY'){const W=G.P[r.winner];return `<div class="msg">${W.label} 取得出牌權！</div>${linesHTML(r)}<p>${W.ai?'電腦出牌中…':`點數預算 <b>${r.roll[r.winner].budget}</b>：從下方手牌依序點選要打出的卡。出牌順序中連續的 1→2 或 1→2→3 會觸發升冪技能（例如 1→1→2，後面的 1→2 觸發）。出的牌先蓋著，和對手的減傷牌一起揭露。`}</p>`;}
-  if(ph==='BLOCK'){const L=G.P[1-r.winner];return `<div class="msg">${L.label} 減傷</div>${linesHTML(r)}<p>${L.ai?'電腦選擇中…':`${G.P[r.winner].label} 已蓋牌（點數預算 ${r.roll[r.winner].budget}）。在看不到攻擊牌的情況下選擇減傷：出 1 張，或依升冪順序 1→2、1→2→3 出多張（點數合計 ≤ ${r.roll[L.idx].budget}，減傷累加），或不減傷。雙方的牌會在結算時一起揭露。`}</p>`;}
+  if(ph==='PLAY'){const W=G.P[r.winner];return `<div class="msg">${W.label} 是進攻方！</div>${linesHTML(r)}<p>${W.ai?'電腦出牌中…':`點數預算 <b>${r.roll[r.winner].budget}</b>：從下方手牌依序點選要打出的卡。出牌順序中連續的 1→2 或 1→2→3 會觸發升冪技能（例如 1→1→2，後面的 1→2 觸發）。出的牌先蓋著，和對手的減傷牌一起揭露。`}</p>`;}
+  if(ph==='BLOCK'){const L=G.P[1-r.winner];return `<div class="msg">${L.label} 是防守方：減傷</div>${linesHTML(r)}<p>${L.ai?'電腦選擇中…':`${G.P[r.winner].label} 已蓋牌（點數預算 ${r.roll[r.winner].budget}）。在看不到攻擊牌的情況下選擇減傷：出 1 張，或依升冪順序 1→2、1→2→3 出多張（點數合計 ≤ ${r.roll[L.idx].budget}，減傷累加），或不減傷。雙方的牌會在結算時一起揭露。`}</p>`;}
   if(ph==='RESOLVE')return `<div class="msg">結算中…</div>`;
   if(ph==='ROUND_END'||ph==='GAME_OVER'){const dm=r.damage||[0,0];
-    return `<div class="msg">${r.winner==null?'平手，雙方都沒有出牌':G.P[r.winner].label+' 取得本回合出牌權'}</div><div class="row" style="justify-content:center;gap:24px">${[0,1].map(i=>`<div><div class="mute" style="font-size:13px">${G.P[i].label} 受到</div><div class="dmg" style="color:var(--p${i+1})">${dm[i]}</div></div>`).join('')}</div>${linesHTML(r)}
+    return `<div class="msg">${r.winner==null?'平手，雙方都沒有出牌':G.P[r.winner].label+' 是本回合的進攻方'}</div><div class="row" style="justify-content:center;gap:24px">${[0,1].map(i=>`<div><div class="mute" style="font-size:13px">${G.P[i].label} 受到</div><div class="dmg" style="color:var(--p${i+1})">${dm[i]}</div></div>`).join('')}</div>${linesHTML(r)}
       <div class="nextbar"><i style="animation-duration:${ph==='ROUND_END'?CONFIG.NEXT_ROUND_MS:CONFIG.GAME_OVER_MS}ms"></i></div>${ph==='ROUND_END'?`<button class="pri" data-act="next">繼續下一回合</button><p class="mute" style="margin:0;font-size:14px">${CONFIG.NEXT_ROUND_MS/1000} 秒後自動進入下一回合</p>`:'<p class="mute" style="margin:0;font-size:14px">即將顯示勝負結果…</p>'}`;}
   return '';
 }
@@ -1094,7 +1095,7 @@ function renderHand(){
       <div class="handcards">${p.hand.map((id,h)=>{const k=seq.indexOf(h);return `<button class="card k${CARD[id].pts}" data-act="bseq" data-h="${h}" aria-pressed="${k>=0}" ${CARD[id].pts<=ev.budget?'':'disabled style="opacity:.35"'}>${k>=0?`<span class="ord">${k+1}</span>`:''}${cardHTML(id)}</button>`;}).join('')}</div>`;return;}
   if(ph==='CHOOSE'&&chooser!=null&&!handoff){const P=G.P[chooser],k=draft.sw!=null?draft.sw:P.active,m=P.team[k];
     $('#hand').innerHTML=`<div class="handinfo"><b>${P.label}・${esc(CHAR[m.char].name)} 的手牌（${m.hand.length}）</b><span class="mute">選拳時可以參考手牌，例如手上有抱摔就適合出 ✋。</span></div><div class="handcards">${m.hand.map(id=>`<div class="card k${CARD[id].pts}">${cardHTML(id)}</div>`).join('')}</div>`;return;}
-  $('#hand').innerHTML=`<div class="handinfo"><b>手牌</b><span class="mute">${G.ai?`你的手牌 ${G.P[0].hand.length} 張，取得出牌權或需要減傷時會顯示。`:'取得出牌權或需要減傷的玩家，手牌會在這裡顯示。'}</span></div>`;
+  $('#hand').innerHTML=`<div class="handinfo"><b>手牌</b><span class="mute">${G.ai?`你的手牌 ${G.P[0].hand.length} 張，成為進攻方或防守方時會顯示。`:'進攻方或防守方的玩家，手牌會在這裡顯示。'}</span></div>`;
 }
 function roundHTML(e,labels,open){
   const st=i=>`<span class="lgside p${i+1}"><b>${esc(labels[i])}</b> 攻擊 ${e.atk?e.atk[i]:0}／減傷 ${e.blk?e.blk[i]:0}／受到 <b class="hit">${e.dmg?e.dmg[i]:0}</b></span>`;
@@ -1132,7 +1133,7 @@ function renderRpsHist(){
   const rs=G.log.filter(e=>typeof e==='object'&&e.roll).slice().reverse();
   const why={stance:'克制',point:'比點',tie:'平手'};
   $('#rpsHist').innerHTML=`<div class="lb"><span></span><span style="color:var(--p1)">${esc(G.P[0].label)}</span><span style="color:var(--p2)">${esc(G.P[1].label)}</span><span></span></div>`+
-    (rs.length?rs.map((e,k)=>`<div class="rc${k===rs.length-1?' cur':''}" title="第 ${e.round} 回合：${why[e.reason]||''}"><b>R${e.round}</b>${[0,1].map(i=>`<i class="${e.winner===i?'w':''}" aria-label="${esc(G.P[i].label)} 出${TYPES[e.roll[i].stance].name}${e.winner===i?'，取得出牌權':''}">${ICON[e.roll[i].stance]}</i>`).join('')}<small>${why[e.reason]||''}</small></div>`).join(''):'<span class="none">猜拳歷程：每回合雙方出的拳會記在這裡，黃底是取得出牌權的一方。</span>');
+    (rs.length?rs.map((e,k)=>`<div class="rc${k===rs.length-1?' cur':''}" title="第 ${e.round} 回合：${why[e.reason]||''}"><b>R${e.round}</b>${[0,1].map(i=>`<i class="${e.winner===i?'w':''}" aria-label="${esc(G.P[i].label)} 出${TYPES[e.roll[i].stance].name}${e.winner===i?'，進攻方':e.winner===1-i?'，防守方':''}">${ICON[e.roll[i].stance]}</i>`).join('')}<small>${why[e.reason]||''}</small></div>`).join(''):'<span class="none">猜拳歷程：每回合雙方出的拳會記在這裡，黃底是進攻方，另一方是防守方。</span>');
   const h=$('#rpsHist');h.scrollLeft=h.scrollWidth;
 }
 function renderBattle(){if(!G)return;renderHud();renderRpsHist();$('#arena').innerHTML=`<div class="side">${sideHTML(0)}</div><div class="center">${centerHTML()}</div><div class="side">${sideHTML(1)}</div>`;renderHand();renderLog();renderOverlay();$('#devQ').textContent=DICE.queue.length?`待用：${DICE.queue.join(',')}`:'目前為隨機';}
