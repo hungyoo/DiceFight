@@ -861,7 +861,7 @@ function stepResolve(g){
   const r=g.rep,w=r.winner,W=g.P[w],L=g.P[1-w],raw=r.play.dmg,bl=r.block?r.block.value:0,pids=r.play.ids,bids=r.block?r.block.ids:[];
   let d=Math.max(0,raw-bl);
   r.revealed=true;r.lines.push('雙方同時揭露出牌',...(r.playLines||[]),...(r.blockLines||[]));
-  if(pids.includes('k09')&&d<Math.min(4,raw)){d=Math.min(4,raw);r.lines.push(`「重拳」重擊：至少造成 4 點傷害`);}
+  if(pids.includes('k09')&&d<Math.min(4,raw)){d=Math.min(4,raw);r.lines.push(`「重拳」出牌技能：至少造成 4 點傷害`);}
   const hpBefore=g.P.map(p=>p.hp),taken=[0,0]; /* taken：本回合各自受到的傷害（以造成的傷害計，不受剩餘 HP 限制） */
   L.hp=Math.max(0,L.hp-d);taken[L.idx]+=d;
   if(raw>0)r.lines.push(`傷害 ${raw}${bl?` − 減傷 ${bl}`:''} = ${d}，${L.label} 受到 ${d} 點傷害${L.hp<=0?`，HP 歸零`:`（剩餘 HP ${L.hp}）`}`);
@@ -870,21 +870,21 @@ function stepResolve(g){
   const hurt=(p,v,id,n)=>{p.hp=Math.max(0,p.hp-v);taken[p.idx]+=v;sk(`${p.label === W.label?L.label:W.label}「${CARD[id].name}」${n}：${p.label} 受到 ${v} 點傷害`);};
   /* 出牌技能（結算效果） */
   pids.forEach(id=>{
-    if(id==='k03'){W.next.point+=1;sk(`${W.label}「蓄氣」聚氣：下回合點數骰 +1`);}
-    if(id==='k04'&&dealt>0){L.next.point-=1;sk(`${W.label}「掃腿」絆腳：${L.label} 下回合點數骰 −1`);}
-    if(id==='k08')heal(W,2,id,'穩架');
-    if(id==='k11'&&dealt>0&&L.hand.length){const h=Math.floor(DICE.rand()*L.hand.length);const c=L.hand.splice(h,1)[0];L.discard.push(c);sk(`${W.label}「過肩摔」投摔：${L.label} 隨機棄掉「${CARD[c].name}」`);}
-    if(id==='k12'){L.next.blockMinus+=3;sk(`${W.label}「鐵山靠」崩勁：${L.label} 下回合減傷合計 −3`);}});
+    if(id==='k03'){W.next.point+=1;sk(`${W.label}「蓄氣」出牌技能：下回合點數骰 +1`);}
+    if(id==='k04'&&dealt>0){L.next.point-=1;sk(`${W.label}「掃腿」出牌技能：${L.label} 下回合點數骰 −1`);}
+    if(id==='k08')heal(W,2,id,'出牌技能');
+    if(id==='k11'&&dealt>0&&L.hand.length){const h=Math.floor(DICE.rand()*L.hand.length);const c=L.hand.splice(h,1)[0];L.discard.push(c);sk(`${W.label}「過肩摔」出牌技能：${L.label} 隨機棄掉「${CARD[c].name}」`);}
+    if(id==='k12'){L.next.blockMinus+=3;sk(`${W.label}「鐵山靠」出牌技能：${L.label} 下回合減傷合計 −3`);}});
   /* 減傷技能（結算效果） */
   bids.forEach(id=>{
-    if(id==='k03')heal(L,2,id,'吐納');
-    if(id==='k06'){L.pendingDraw=(L.pendingDraw||0)+1;sk(`${L.label}「側踢」拉開距離：下回合多抽 1 張`);}
-    if(id==='k07'){W.next.point-=1;sk(`${L.label}「抱摔」纏抱：${W.label} 下回合點數骰 −1`);}
-    if(id==='k08')hurt(W,2,id,'格擋反擊');
-    if(id==='k09')hurt(W,4,id,'以攻代守');
-    if(id==='k10'){L.pendingDraw=(L.pendingDraw||0)+1;sk(`${L.label}「迴旋踢」旋身：下回合多抽 1 張`);}
-    if(id==='k11'){W.next.point-=1;sk(`${L.label}「過肩摔」反摔：${W.label} 下回合點數骰 −1`);}
-    if(id==='k12'){const v=Math.floor(Math.min(bl,raw)/2);if(v>0)hurt(W,v,id,'鐵山反震');}});
+    if(id==='k03')heal(L,2,id,'減傷技能');
+    if(id==='k06'){L.pendingDraw=(L.pendingDraw||0)+1;sk(`${L.label}「側踢」減傷技能：下回合多抽 1 張`);}
+    if(id==='k07'){W.next.point-=1;sk(`${L.label}「抱摔」減傷技能：${W.label} 下回合點數骰 −1`);}
+    if(id==='k08')hurt(W,2,id,'減傷技能');
+    if(id==='k09')hurt(W,4,id,'減傷技能');
+    if(id==='k10'){L.pendingDraw=(L.pendingDraw||0)+1;sk(`${L.label}「迴旋踢」減傷技能：下回合多抽 1 張`);}
+    if(id==='k11'){W.next.point-=1;sk(`${L.label}「過肩摔」減傷技能：${W.label} 下回合行動點數 −1`);}
+    if(id==='k12'){const v=Math.floor(Math.min(bl,raw)/2);if(v>0)hurt(W,v,id,'減傷技能');}});
   r.damage=taken;
   if(r.play.draws){W.pendingDraw=(W.pendingDraw||0)+r.play.draws;r.drew=r.play.draws;r.lines.push(`${W.label} 升冪抽卡：下回合多抽 ${r.play.draws} 張`);}
   finishRound(g);return true;
