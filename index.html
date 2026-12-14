@@ -588,8 +588,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.14.0';
+const VERSION='5.14.1';
 const CHANGELOG=[
+ {v:'5.14.1',date:'2026-12-14',prd:'專案 PRD',items:['移除出牌／減傷技能的名稱，卡片說明只寫「出牌技能」「減傷技能」加效果']},
  {v:'5.14.0',date:'2026-12-14',prd:'專案 PRD',items:['技能卡新增顏色屬性：力量（紅）、敏捷（黃）、技巧（藍），之後的技能會用到','卡片右上角以屬性色的菱形寶石標示；技能說明列也顯示屬性']},
  {v:'5.13.4',date:'2026-12-14',prd:'專案 PRD',items:['修正：手牌很多、互相重疊時卡名會被蓋住；改為在每張卡露出的左側直排顯示卡名']},
  {v:'5.13.3',date:'2026-12-14',prd:'專案 PRD',items:['戰鬥結束時，最後一擊後先停 1 秒讓玩家看清結果，再開始淡出']},
@@ -791,7 +792,7 @@ function evalPlay(g,i,idxs){
   out.ids.forEach((id,k)=>{const c=CARD[id];out.dmg+=c.dmg;if(out.trig[k]){if(c.asc==='dmg')out.dmg+=c.av;if(c.asc==='draw')out.draws+=c.av;}});
   if(out.active&&P.tr==='hayate')out.dmg+=CONFIG.HAYATE_CHAIN_BONUS;
   /* 卡片出牌技能（傷害加成類） */
-  out.sk=bAtk?[`基礎攻擊 +${bAtk}`]:[];const st=r.roll[i].stance,add=(id,v)=>{out.dmg+=v;out.sk.push(`「${CARD[id].name}」${CARD[id].ps}：傷害 +${v}`);};
+  out.sk=bAtk?[`基礎攻擊 +${bAtk}`]:[];const st=r.roll[i].stance,add=(id,v)=>{out.dmg+=v;out.sk.push(`「${CARD[id].name}」出牌技能：傷害 +${v}`);};
   out.ids.forEach((id,k)=>{
     if(id==='k01'&&k===0)add(id,1);
     if(id==='k02'&&out.ids.length>=3)add(id,2);
@@ -832,7 +833,7 @@ function evalBlock(g,i,idxs){
   out.ids.forEach(id=>{out.spent+=CARD[id].pts;out.block+=CARD[id].block;});
   if(out.ids.length&&P.tr==='gou')out.block+=CONFIG.GOU_BLOCK_BONUS;
   /* 卡片減傷技能（減傷加成類） */
-  out.sk=bDef?[`基礎防禦 +${bDef}`]:[];const ost=g.rep.roll[1-i].stance,add=(id,v)=>{out.block+=v;out.sk.push(`「${CARD[id].name}」${CARD[id].bs}：減傷 +${v}`);};
+  out.sk=bDef?[`基礎防禦 +${bDef}`]:[];const ost=g.rep.roll[1-i].stance,add=(id,v)=>{out.block+=v;out.sk.push(`「${CARD[id].name}」減傷技能：減傷 +${v}`);};
   out.ids.forEach(id=>{
     if(id==='k01'&&out.ids.length===1)add(id,2);
     if(id==='k02')add(id,2);
@@ -1027,7 +1028,7 @@ const ASC_LABEL={dmg:'加傷害',draw:'抽卡',pts:'加點數',none:'無'};
 function cardHTML(id,extra=''){
   const c=CARD[id];
   return `<div class="ptsb">${c.pts}</div><div class="cname">${esc(c.name)}</div>
-  <div class="cstat"><b>傷害 ${c.dmg}</b><b>減傷 ${c.block}</b></div><div class="ctext"><span class="ascl">升冪</span>${esc(ascText(c))}</div><div class="ctext"><span class="skl sp">出牌</span><b>${esc(c.ps)}</b> ${esc(c.pt)}</div><div class="ctext"><span class="skl sb">減傷</span><b>${esc(c.bs)}</b> ${esc(c.bt)}</div>${extra}`;
+  <div class="cstat"><b>傷害 ${c.dmg}</b><b>減傷 ${c.block}</b></div><div class="ctext"><span class="ascl">升冪</span>${esc(ascText(c))}</div><div class="ctext"><span class="skl sp">出牌技能</span>${esc(c.pt)}</div><div class="ctext"><span class="skl sb">減傷技能</span>${esc(c.bt)}</div>${extra}`;
 }
 function dieHTML(v,big,roll){const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[v]||[];
   return `<div class="die${big?' big':''}${roll?' roll':''}" aria-label="${v} 點">${Array.from({length:9},(_,k)=>`<i class="${P.includes(k)?'on':''}"></i>`).join('')}</div>`;}
@@ -1257,8 +1258,8 @@ function fxRpsInfo(s){const lose=RPS_ORDER.find(t=>TYPES[t].beats===s);return `<
 /* 技能說明依身分顯示：進攻方看升冪與出牌技能，防守方只看減傷技能 */
 function fxInfo(id,m){const c=CARD[id],def=m?m==='def':G&&G.rep&&G.rep.winner===1;
   const at=`<span class="fattr" style="--gc:${ATTR[c.attr].color}">${ATTR[c.attr].name}</span>`;
-  return def?`<b>${esc(c.name)}</b>${at}　減傷 ${c.block}　｜　減傷「${esc(c.bs)}」${esc(c.bt)}`
-    :`<b>${esc(c.name)}</b>${at}　傷害 ${c.dmg}　｜　升冪：${esc(ascText(c))}　｜　出牌「${esc(c.ps)}」${esc(c.pt)}`;}
+  return def?`<b>${esc(c.name)}</b>${at}　減傷 ${c.block}　｜　減傷技能：${esc(c.bt)}`
+    :`<b>${esc(c.name)}</b>${at}　傷害 ${c.dmg}　｜　升冪：${esc(ascText(c))}　｜　出牌技能：${esc(c.pt)}`;}
 /* 滑鼠移到卡牌上：卡牌發光浮起，上方顯示技能說明；移開後回到最後點選那張的說明 */
 document.addEventListener('mouseover',e=>{const box=document.querySelector('#fightStage .finfo');if(!box||!G||!e.target.closest)return;
   if(box.classList.contains('revi')){const b=e.target.closest('#fightStage .frev');const rv=b?{id:b.dataset.id,m:b.dataset.m}:F.rev;box.innerHTML=rv?fxInfo(rv.id,rv.m):'';box.classList.toggle('empty',!rv);return;}
