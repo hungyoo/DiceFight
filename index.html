@@ -213,8 +213,8 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fslot{position:relative;margin:0;padding:0;border:0;background:none;cursor:pointer;transition:transform .15s;font:inherit}
 .fslot.on{transform:translateY(-10px)}
 .fhand.drawing .fslot:not(.fdraw){transition:none}
-.fdraw{animation:fdraw 1.1s cubic-bezier(.2,.8,.25,1) both;z-index:4}
-@keyframes fdraw{0%{transform:translate(var(--dx,-300px),40px) rotate(-12deg) scale(.6);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
+.fdraw{animation:fdraw .42s cubic-bezier(.2,.8,.3,1) both;z-index:4}
+@keyframes fdraw{0%{transform:translate(var(--dx,-300px),30px) rotate(-10deg) scale(.7);opacity:0}12%{opacity:1}100%{transform:none;opacity:1}}
 .fslot:not(.idle):not(:disabled):hover{transform:translateY(-18px);z-index:5}
 .fslot:not(.idle):not(:disabled):hover .fcard{box-shadow:0 0 0 2px #fff,0 0 16px 4px var(--fc),0 8px 14px #000b}
 .fslot.on .fcard{box-shadow:0 0 0 2px #ffd400,0 0 12px 2px #ffd40088}
@@ -563,8 +563,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.10.3';
+const VERSION='5.10.4';
 const CHANGELOG=[
+ {v:'5.10.4',date:'2026-12-14',prd:'專案 PRD',items:['發牌動畫改為一張一張依序發：每張約 0.26 秒間隔、0.42 秒飛到同點數的尾端']},
  {v:'5.10.3',date:'2026-12-14',prd:'專案 PRD',items:['勝利後的三選一輔助技能改成一排三張卡片，不再換行；滑鼠移上會浮起並加黃框']},
  {v:'5.10.2',date:'2026-12-14',prd:'專案 PRD',items:['劇情戰鬥勝利、選擇輔助技能的畫面背景改為深灰色']},
  {v:'5.10.1',date:'2026-12-14',prd:'專案 PRD',items:['結算區雙方的牌都依出牌順序由左往右排列，換行後也是由左往右']},
@@ -1083,8 +1084,10 @@ let F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null
 const fxWait=(ms,f)=>{clearTimeout(F.timer);F.timer=setTimeout(f,FAST?0:ms);};
 function fightStart(){F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null};seq=[];fxPrep();show('fight');}
 function fxPrep(){const g=G;if(g&&g.phase==='CHOOSE'){F.aiPick=aiChoose(g,1);choice=[null,F.aiPick];chooser=0;F.sel=null;F.anim=null;seq=[];}}
+const DEAL_GAP=260,DEAL_FLY=420;
 function fxDrawStart(){const p=G&&G.P[0];if(!p||!p.newIdx||!p.newIdx.length||FAST){F.draw=null;return false;}
-  F.draw={t:performance.now(),idx:p.newIdx.slice(),round:G.round};clearTimeout(F.drawTimer);
+  /* 一張一張發：每張間隔 DEAL_GAP，飛行 DEAL_FLY */
+  F.draw={t:performance.now(),idx:p.newIdx.slice(),round:G.round,total:(p.newIdx.length-1)*DEAL_GAP+DEAL_FLY+150};clearTimeout(F.drawTimer);
   return true;}
 function fxRound(){if(!G)return;fxPrep();F.say=null;fxFormCheck();renderFight();}
 /* 推進 AI 的部分，直到需要玩家操作 */
@@ -1100,7 +1103,7 @@ function fxThrow(){const g=G;if(!g||g.phase!=='CHOOSE'||!F.sel)return;
   F.anim='throw';renderFight();
   const fin=()=>{if(G!==g)return;stepMatchup(g);F.anim='result';renderFight();
     fxWait(1100,()=>{if(G!==g)return;F.anim=null;
-      if(fxDrawStart()){renderFight();setTimeout(()=>{if(G!==g)return;F.draw=null;fxAdvance();},1500);}else fxAdvance();});};
+      if(fxDrawStart()){renderFight();setTimeout(()=>{if(G!==g)return;F.draw=null;fxAdvance();},F.draw.total);}else fxAdvance();});};
   const rr=g.rep.roll.some(x=>x.rr);
   fxWait(1300,()=>{if(G!==g)return;if(!rr){fin();return;}
     F.anim='rr1';renderFight();fxWait(1000,()=>{if(G!==g)return;F.anim='rr2';renderFight();fxWait(900,fin);});});}
@@ -1214,7 +1217,7 @@ function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
   if(F.anim&&!F.draw)return '';
   if(F.draw){const el=Math.round(performance.now()-F.draw.t);
     const gap=fxGap(p.hand.length);
-    return `<div class="fhand drawing">${p.hand.map((id,h)=>`<div class="fslot idle${F.draw.idx.includes(h)?' fdraw':''}" style="animation-delay:-${el}ms;margin-left:${h?gap:0}px">${fxCardHTML(id)}</div>`).join('')}</div>`;}
+    return `<div class="fhand drawing">${p.hand.map((id,h)=>{const o=F.draw.idx.indexOf(h);return `<div class="fslot idle${o>=0?' fdraw':''}" style="${o>=0?`animation-delay:${o*DEAL_GAP-el}ms;`:''}margin-left:${h?gap:0}px">${fxCardHTML(id)}</div>`;}).join('')}</div>`;}
   if(ph==='CHOOSE'&&!F.peek){return `<div class="fhand rps">${RPS_ORDER.map(s=>`<button class="frps${F.sel===s?' on':''}" data-act="fxRps" data-s="${s}" aria-pressed="${F.sel===s}" aria-label="${TYPES[s].name}">${F.sel===s?'<span class="ford">✓</span>':''}<span class="face">${ICON[s]}</span><small>克 ${ICON[TYPES[s].beats]}</small></button>`).join('')}</div>`;}
   const mode=ph==='PLAY'&&r.winner===0?'play':ph==='BLOCK'&&r.winner===1?'block':null;
   const bud=mode?r.roll[0].budget:null;
