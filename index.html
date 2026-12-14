@@ -563,7 +563,7 @@ const TYPES={atk:{label:'✌️',name:'剪刀',beats:'grb'},grb:{label:'✋',nam
 const ASC={dmg:'傷害 +',draw:'抽 ',pts:'點數預算 +',none:''};
 /* ====== 卡牌資料（與「DICE FIGHT 技能卡」表格 v4.0 分頁一致） ====== */
 const CARDS=[
- {id:'k01',attr:'agi',name:'刺拳',pts:1,dmg:2,block:1,asc:'dmg',av:2,ps:'試探',pt:'本回合第一張打出時，傷害 +1',bs:'撥開',bt:'這是本回合唯一一張減傷卡時，減傷 +2'},
+ {id:'k01',attr:'agi',name:'刺拳',pts:1,dmg:2,block:1,asc:'pts',av:1,ps:'試探',pt:'本回合第一張打出時，傷害 +1',bs:'撥開',bt:'這是本回合唯一一張減傷卡時，減傷 +2'},
  {id:'k02',attr:'agi',name:'墊步',pts:1,dmg:1,block:2,asc:'draw',av:1,ps:'游走',pt:'本回合出牌 3 張以上時，傷害 +2',bs:'閃身',bt:'減傷 +2'},
  {id:'k03',attr:'tec',name:'蓄氣',pts:1,dmg:1,block:1,asc:'pts',av:1,ps:'聚氣',pt:'下回合自己的點數骰 +1',bs:'吐納',bt:'回復 2 HP'},
  {id:'k04',attr:'tec',name:'掃腿',pts:1,dmg:2,block:1,asc:'dmg',av:2,ps:'絆腳',pt:'有造成傷害時，對手下回合點數骰 −1（最低 1）',bs:'下盤防守',bt:'對手的姿態是「✋」時，減傷 +3'},
@@ -588,8 +588,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.14.2';
+const VERSION='5.14.3';
 const CHANGELOG=[
+ {v:'5.14.3',date:'2026-12-14',prd:'專案 PRD',items:['刺拳的升冪技能改為「本回合點數預算 +1」（原本是傷害 +2）']},
  {v:'5.14.2',date:'2026-12-14',prd:'專案 PRD',items:['技能說明文字以技能卡表格為準（刺拳、重拳、過肩摔）']},
  {v:'5.14.1',date:'2026-12-14',prd:'專案 PRD',items:['移除出牌／減傷技能的名稱，卡片說明只寫「出牌技能」「減傷技能」加效果']},
  {v:'5.14.0',date:'2026-12-14',prd:'專案 PRD',items:['技能卡新增顏色屬性：力量（紅）、敏捷（黃）、技巧（藍），之後的技能會用到','卡片右上角以屬性色的菱形寶石標示；技能說明列也顯示屬性']},
