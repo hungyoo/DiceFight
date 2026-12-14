@@ -135,7 +135,9 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .hub .chap .prog{font-size:12px;color:#bbb;margin-bottom:10px}
 .hub .chap .big{background:#ffd400;color:#141414;border-color:#ffd400;font-size:16px;padding:9px 22px;border-radius:10px}
 .hub .menu{position:absolute;right:22px;bottom:14px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;width:520px}
-.hub .ver{position:absolute;top:16px;right:18px;font-size:11px;color:#ffffff99}
+.fmute{cursor:pointer;font-size:16px;line-height:1}.fmute.hubm{position:absolute;top:10px;right:14px;width:34px;height:34px;border-radius:50%;background:#00000080;border:1.5px solid #ffffff55;padding:0}
+.stbar .fmute{padding:5px 10px}
+.hub .ver{position:absolute;top:18px;right:58px;font-size:11px;color:#ffffff99}
 /* 結果視窗在橫式矮螢幕上縮小並可捲動 */
 .ov{overflow:auto}
 @media (max-height:520px){.ov{place-items:start center;padding:10px}.ov .ovbox h2{font-size:30px;margin:2px 0}.ov .ovbox p{font-size:14px;margin:4px 0}.ov .ovbox .ftr{width:70px;height:90px}.ov .ovbox .ovpor{height:90px!important}.ov .ovbox h3{margin:6px 0;font-size:16px}.ov .rewards button{padding:8px;min-height:0}.ov .rewards b{font-size:15px}.ov .reveal{font-size:13px;padding:4px 10px}}
@@ -563,8 +565,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.10.6';
+const VERSION='5.11.0';
 const CHANGELOG=[
+ {v:'5.11.0',date:'2026-12-14',prd:'專案 PRD',items:['新增兩首 16 位元復古風背景音樂（即時合成）：劇情與主畫面是幽暗奇幻的 D 小調曲，戰鬥是恢宏的 E 小調曲','主畫面右上、劇情功能列、戰鬥左側 ⚙ 下方都有靜音按鈕 🔊／🔇，設定會記住','瀏覽器規定要點一下畫面後才會開始播放']},
  {v:'5.10.6',date:'2026-12-14',prd:'專案 PRD',items:['發牌：前一張到位後立刻發下一張，不再停頓']},
  {v:'5.10.5',date:'2026-12-14',prd:'專案 PRD',items:['發牌改為前一張到達定位後才發下一張（每張約 0.36 秒，不再重疊）']},
  {v:'5.10.4',date:'2026-12-14',prd:'專案 PRD',items:['發牌動畫改為一張一張依序發：每張約 0.26 秒間隔、0.42 秒飛到同點數的尾端']},
@@ -1244,7 +1247,7 @@ function fxButtons(){const g=G,r=g.rep,ph=g.phase;let b='';
   return `<div class="fbud" title="點數：已用 / 預算"><small>點數</small><b>${bud==null?'?':`${used}/${total}`}</b>${extra>0?`<span class="fbx">升冪 +${extra}</span>`:''}</div>
     <div class="fpile"><span>牌庫 ${g.P[0].drawPile.length}</span><span>棄牌 ${g.P[0].discard.length}</span></div>
     <button class="fobs" data-act="fxTip" data-k="obs" aria-pressed="${F.tip==='obs'}" aria-label="主角技能：觀察"><span>👁</span><small>觀察</small></button>${fxObsHTML()}
-    <div class="fside"><button class="ficn" data-act="fxPanel" data-p="menu" aria-label="選單">⚙</button>${ph==='CHOOSE'&&!F.anim?`<button class="ficn peek" data-act="fxPeek" aria-pressed="${F.peek}">${F.peek?'收起':'手牌'}</button>`:''}</div>
+    <div class="fside"><button class="ficn" data-act="fxPanel" data-p="menu" aria-label="選單">⚙</button>${muteBtn('ficn')}${ph==='CHOOSE'&&!F.anim?`<button class="ficn peek" data-act="fxPeek" aria-pressed="${F.peek}">${F.peek?'收起':'手牌'}</button>`:''}</div>
     <div class="fact">${b}${seq.length&&(ph==='PLAY'||ph==='BLOCK')?`<button class="fbtn sm" data-act="fxClear">清除</button>`:''}<button class="fbtn hist" data-act="fxPanel" data-p="hist">戰鬥歷程</button></div>`;}
 function fxPanel(){if(!F.panel)return '';
   if(F.panel==='menu')return `<div class="fpanel"><div class="fpbox small"><h3>選單</h3><button class="fbtn" data-act="quit">放棄戰鬥，回到主畫面</button><button class="fbtn sm" data-act="fxPanel" data-p="menu">繼續戰鬥</button></div></div>`;
@@ -1262,6 +1265,69 @@ function renderFight(){if(!G||!$('#fightStage'))return;
   if(F.draw){const sc=st.getBoundingClientRect().width/844,deck=st.querySelector('.fpile');const dx0=deck?deck.getBoundingClientRect().left:st.getBoundingClientRect().left;
     st.querySelectorAll('.fdraw').forEach(el=>{el.style.setProperty('--dx',((dx0-el.getBoundingClientRect().left)/sc)+'px');});}
   renderOverlay();}
+
+/* ====== 背景音樂：16 位元復古風電子音樂（Web Audio 即時合成，不需音檔） ======
+   story：幽暗、奇幻（D 小調，76 BPM）；battle：恢宏（E 小調，140 BPM） */
+const MUSIC=(()=>{
+  const KEY='dicefight.mute';let muted=false;try{muted=localStorage.getItem(KEY)==='1';}catch(e){}
+  let ctx=null,master=null,pulse12=null,pulse25=null,noiseBuf=null,cur=null,want=null,timer=null,nextT=0,step=0;
+  const hz=m=>440*Math.pow(2,(m-69)/12);
+  const CH={Dm:[62,65,69],Bb:[58,62,65],Gm:[55,58,62],A:[57,61,64],A7:[57,61,67],F:[53,57,60],Em:[64,67,71],C:[60,64,67],D:[62,66,69],B:[59,63,66],G:[55,59,62]};
+  const mel=s=>{const out=[];let st=0;for(const tok of s.trim().split(/\s+/)){const [n,l]=tok.split(':');if(n!=='r')out.push([st,+n,+l]);st+=+l;}return out;};
+  const TRACKS={
+    story:{bpm:76,bars:8,chords:['Dm','Bb','Gm','A','Dm','F','Gm','A7'],
+      lead:mel('69:8 65:4 64:4  62:8 65:4 70:4  69:6 67:2 65:4 67:4  64:16  69:4 74:4 72:4 69:4  72:8 69:4 65:4  67:4 70:4 69:4 67:4  69:12 r:4'),
+      vol:{lead:.045,arp:.03,bass:.11,pad:.025},arpOct:12,drums:false,bassMode:'whole'},
+    battle:{bpm:140,bars:8,chords:['Em','C','D','B','Em','C','D','B'],
+      lead:mel('76:4 71:2 76:2 79:4 78:4  76:8 74:4 72:4  74:4 78:4 81:4 79:2 78:2  78:12 75:4  76:2 76:2 83:4 81:2 79:2 78:4  79:6 76:2 72:8  74:2 76:2 78:4 81:4 79:2 78:2  76:8 75:4 71:4'),
+      vol:{lead:.055,arp:.028,bass:.13,pad:.02},arpOct:12,drums:true,bassMode:'drive'}};
+  function init(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();
+    master=ctx.createGain();master.gain.value=muted?0:.8;const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
+    const mk=duty=>{const n=32,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++)im[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*duty);return ctx.createPeriodicWave(re,im);};
+    pulse12=mk(.125);pulse25=mk(.25);
+    noiseBuf=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  function tone(wave,m,t,dur,vol,a=.005,r=.06){const o=ctx.createOscillator(),g=ctx.createGain();
+    if(typeof wave==='string')o.type=wave;else o.setPeriodicWave(wave);o.frequency.value=hz(m);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);g.gain.setValueAtTime(vol,t+Math.max(a,dur-r));g.gain.linearRampToValueAtTime(0,t+dur);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.02);}
+  function noise(t,dur,vol,type,freq){const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noiseBuf;f.type=type;f.frequency.value=freq;
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+dur+.02);}
+  function kick(t,vol){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(master);o.start(t);o.stop(t+.18);}
+  function schedStep(tr,s,t,sd){const bar=Math.floor(s/16)%tr.bars,i=s%16,ch=CH[tr.chords[bar]],v=tr.vol;
+    // 主旋律
+    for(const [st,m,l] of tr.lead)if(st===s%(tr.bars*16))tone(pulse12,m,t,l*sd*.95,v.lead,.01,.08);
+    // 琶音（16 分音符，上下來回）
+    const seq=[0,1,2,1+3,2,1,0,1];const n=seq[i%8],m=ch[n%3]+(n>2?12:0)+tr.arpOct;tone(pulse25,m,t,sd*.8,v.arp*(i%4===0?1.2:1),.003,.03);
+    // 低音
+    if(tr.bassMode==='whole'){if(i===0)tone('triangle',ch[0]-12,t,sd*16,v.bass,.02,.3);if(i===8)tone('triangle',ch[0]-5,t,sd*8,v.bass*.6,.02,.2);}
+    else if(i%2===0)tone('triangle',ch[0]-12+(i%4===2?12:0),t,sd*1.8,v.bass,.003,.04);
+    // 長音墊底
+    if(i===0)ch.forEach(x=>tone('square',x,t,sd*16,v.pad,.25,.4));
+    // 鼓
+    if(tr.drums){if(i===0||i===8||(i===14&&bar%2))kick(t,.5);if(i===4||i===12)noise(t,.14,.18,'bandpass',1800);if(i%2===0)noise(t,.04,.05,'highpass',7000);}
+    else if(i===0&&bar%2===0)noise(t,1.2,.03,'lowpass',600);}
+  function tick(){if(!ctx||!cur)return;const tr=TRACKS[cur],sd=60/tr.bpm/4;
+    while(nextT<ctx.currentTime+.15){schedStep(tr,step,nextT,sd);nextT+=sd;step=(step+1)%(tr.bars*16);}}
+  function start(name){if(!ctx)return;if(cur===name)return;cur=name;step=0;nextT=ctx.currentTime+.1;clearInterval(timer);if(name)timer=setInterval(tick,25);}
+  /* 測試用：離線算出一段音樂，檢查音量 */
+  async function render(name,secs){const save=[ctx,master,pulse12,pulse25,noiseBuf];
+    ctx=new OfflineAudioContext(1,44100*secs,44100);master=ctx.createGain();master.gain.value=.8;const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
+    const mk=duty=>{const n=32,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++)im[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*duty);return ctx.createPeriodicWave(re,im);};
+    pulse12=mk(.125);pulse25=mk(.25);noiseBuf=ctx.createBuffer(1,22050,44100);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    const tr=TRACKS[name],sd=60/tr.bpm/4;for(let st=0,t=0;t<secs;st++,t+=sd)schedStep(tr,st,t,sd);
+    const buf=await ctx.startRendering();[ctx,master,pulse12,pulse25,noiseBuf]=save;return buf.getChannelData(0);}
+  const api={
+    render,
+    play(name){want=name;if(ctx){if(ctx.state==='suspended')ctx.resume();start(name);}},
+    unlock(){if(!ctx){init();if(!ctx)return;}if(ctx.state==='suspended')ctx.resume();if(want&&cur!==want)start(want);},
+    get muted(){return muted;},
+    toggle(){muted=!muted;try{localStorage.setItem(KEY,muted?'1':'0');}catch(e){}if(master)master.gain.setTargetAtTime(muted?0:.8,ctx.currentTime,.05);return muted;}};
+  /* 瀏覽器規定要使用者操作後才能出聲：第一次點擊或按鍵時啟動 */
+  ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>api.unlock(),{capture:true}));
+  return api;})();
+window.__mus=MUSIC; /* 測試用 */
+const muteBtn=cls=>`<button class="fmute ${cls||''}" data-act="muteToggle" aria-pressed="${MUSIC.muted}" aria-label="${MUSIC.muted?'開啟音樂':'關閉音樂'}" title="${MUSIC.muted?'開啟音樂':'關閉音樂'}">${MUSIC.muted?'🔇':'🔊'}</button>`;
 
 /* ====== 劇情模式（序章） ====== */
 const STORY_KEY='dicefight.story';
@@ -1298,7 +1364,7 @@ function renderStory(){
   const log=stUI.log?`<div class="stlog"><div class="stbar"><button data-act="stLog">關閉紀錄</button></div>${SL().slice(0,story.i+1).map(r=>`<p><b>${esc(r[3]==='旁白'?'':r[3])}</b>${esc(r[6])}</p>`).join('')}</div>`:'';
   box.innerHTML=`${bgHTML(L.bg)}${mon}${por}
     <div class="sttitle">序章「裂隙之境」・${esc(L.scene)}</div>
-    <div class="stbar"><button data-act="stAuto" aria-pressed="${stUI.auto}">自動</button><button data-act="stSkip">快轉</button><button data-act="stLog">紀錄</button><button data-act="stHub">選單</button></div>
+    <div class="stbar">${muteBtn('stm')}<button data-act="stAuto" aria-pressed="${stUI.auto}">自動</button><button data-act="stSkip">快轉</button><button data-act="stLog">紀錄</button><button data-act="stHub">選單</button></div>
     <div class="tbox${nar?' nar':''}" data-act="stTap" role="button" tabindex="0" aria-label="下一句">${sp?`<span class="tname" style="--nc:${sp.color}">${esc(sp.name)}</span>`:''}<div class="ttext">${esc(shown)}</div>${stUI.typing===null?`<span class="tnext">${mid?'⚔ 點一下進入戰鬥':'▼'}</span>`:''}</div>${card}${log}`;
   stUI.lastI=story.i;
 }
@@ -1347,7 +1413,7 @@ function storyOverlayHTML(){
 function renderHub(){
   const sv=loadStory(),going=sv&&!sv.done&&sv.i>0,pct=sv?Math.round((sv.done?SL().length:sv.i)/SL().length*100):0;
   $('#hubStage').innerHTML=`<div class="hub">${bgHTML('日常街道（傍晚）')}
-    <div class="logo">DICE FIGHT<small>骰子格鬥・劇情原型</small></div><div class="ver">v${VERSION}</div>
+    <div class="logo">DICE FIGHT<small>骰子格鬥・劇情原型</small></div><div class="ver">v${VERSION}</div>${muteBtn('hubm')}
     <img class="hubhero" src="art/Character/Hero/Hero_${sv&&sv.cleared?'笑':'普通'}.webp" alt="主角"><div class="bub">${sv&&sv.cleared?'剛剛那一切……真的結束了嗎？':'最近總覺得……有什麼地方不太對勁。'}</div>
     <div class="chap"><div class="k">PROLOGUE</div><h2>序章　裂隙之境</h2><p>平凡的傍晚，熟悉的街道開始扭曲。墜入黑暗虛無的你，在那裡遇見了另一個自己——赤羽。</p>
       <div class="prog">${sv&&sv.cleared?'✓ 已通關':going?`進度 ${pct}%・赤羽 HP ${sv.hp}/${STORY_HP}`:'全 3 場戰鬥・約 10 分鐘'}</div>
@@ -1376,7 +1442,7 @@ document.addEventListener('keydown',e=>{if($('#s-story:not(.hide)')&&(e.key===' 
 
 /* ---------- screens ---------- */
 function show(name){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('hide',s.id!=='s-'+name));window.scrollTo(0,0);
-  if(name==='chars')renderChars();if(name==='deck')renderDeck();if(name==='hist')renderHist();if(name==='adv')renderAdv();if(name==='hub')renderHub();if(name==='story')renderStory();if(name==='fight')renderFight();fitStage();}
+  if(name==='chars')renderChars();if(name==='deck')renderDeck();if(name==='hist')renderHist();if(name==='adv')renderAdv();MUSIC.play(name==='fight'||name==='battle'?'battle':'story');if(name==='hub')renderHub();if(name==='story')renderStory();if(name==='fight')renderFight();fitStage();}
 $('#homeF1').innerHTML=fighter('#ffffff',false);$('#homeF2').innerHTML=fighter('#141414',true);
 {const ty=t=>`<span class="ty t-${t}" role="img" aria-label="${TYPES[t].name}"><span class="rps" aria-hidden="true">${ICON[t]}</span></span>`;
  $('#cycle').innerHTML=`<span class="lb">姿態相剋</span>${ty('atk')}<span class="ar">克 →</span>${ty('grb')}<span class="ar">克 →</span>${ty('def')}<span class="ar">克 →</span>${ty('atk')}`;}
@@ -1563,6 +1629,7 @@ document.addEventListener('click',e=>{
   else if(a==='advHome'){adv=null;G=null;renderOverlay();show('home');}
   else if(a==='quit'&&G&&G.story){G=null;auto=false;renderOverlay();show('hub');}
   else if(a==='quit'){G=null;auto=false;renderOverlay();show('home');}
+  else if(a==='muteToggle'){MUSIC.toggle();document.querySelectorAll('.fmute').forEach(x=>{x.textContent=MUSIC.muted?'🔇':'🔊';x.setAttribute('aria-pressed',MUSIC.muted);x.title=x.ariaLabel=MUSIC.muted?'開啟音樂':'關閉音樂';});}
   else if(a.startsWith('st')&&storyAct(a,d,b)){}
   else if(a.startsWith('fx')&&fightAct(a,d)){}
   else if(!G)return;
