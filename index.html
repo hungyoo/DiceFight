@@ -304,7 +304,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
       <h3>出拳與擲骰</h3><p>每回合雙方先<b>暗中選擇出拳</b>（✌️／✊／✋），一起揭曉後，再各擲一顆<b>點數骰</b>（1~6）。兩人同機對戰時，畫面會提示換人選拳。</p></div>
     <div><h3>姿態對決</h3><p>就像猜拳：✌️ 克 ✋，✋ 克 ✊，✊ 克 ✌️。贏的一方成為<b>進攻方</b>，輸的一方成為<b>防守方</b>。</p><p>姿態相同時比點數骰，高者為進攻方；點數也相同則平手，雙方都不出牌。</p></div>
     <div><h3>出牌</h3><p>進攻方用自己的<b>點數骰當預算</b>出牌：可以打出多張技能卡，技能點數加總不能超過預算，出牌順序自己決定，也可以不出。每張卡造成它的傷害。</p>
-      <h3>升冪技能</h3><p>在出牌順序中連續打出 <b>1→2</b>、<b>2→3</b> 或 <b>1→2→3</b>（不一定要第一張就出），這一串卡的升冪技能全部觸發；例如 1→1→2，只有後面的 1→2 觸發：加傷害、抽卡，或加點數（本回合預算增加，可以接著出更多卡）。沒有形成升冪的卡只造成基本傷害。</p></div>
+      <h3>升冪技能</h3><p>在出牌順序中連續打出 <b>1→2</b>、<b>2→3</b> 或 <b>1→2→3</b>（不一定要第一張就出）；升冪到 3 之後再出 1 也算延續（例如 2→3→1），但單獨 3→1 不算，這一串卡的升冪技能全部觸發；例如 1→1→2，只有後面的 1→2 觸發：加傷害、抽卡，或加點數（本回合預算增加，可以接著出更多卡）。沒有形成升冪的卡只造成基本傷害。</p></div>
     <div><h3>卡片技能</h3><p>每張卡有兩個技能：<b>出牌技能</b>在當攻擊牌打出時觸發，<b>減傷技能</b>在拿來減傷時觸發。有些技能會影響下回合（點數骰 ±1、減傷 −3），下回合擲骰時會顯示。卡片技能和升冪技能是分開的，可以同時觸發。</p></div>
     <div><h3>減傷</h3><p>輸家在看不到贏家出牌的情況下選擇減傷（雙方的牌在結算時一起揭露）：出 1 張，或依升冪順序出 1→2、2→3、1→2→3 多張，點數加總不能超過自己的點數骰。每張卡的「減傷」值會累加，抵銷傷害（最低 0）；減傷時不觸發升冪技能。也可以不減傷。</p></div>
     <div><h3>角色與特性</h3><p>角色分為<b>力量</b>、<b>敏捷</b>、<b>技巧</b>三類，每位角色有一個特性：</p><ul id="traitRules"></ul></div>
@@ -549,8 +549,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.7.7';
+const VERSION='5.8.0';
 const CHANGELOG=[
+ {v:'5.8.0',date:'2026-12-14',prd:'專案 PRD',items:['升冪規則：已經形成 1→2→3 或 2→3 的升冪時，接著打出 1 也算延續升冪（例如 2→3→1、1→2→3→1）；單獨 3→1 不算','防守方多張減傷也適用同樣規則']},
  {v:'5.7.7',date:'2026-12-14',prd:'專案 PRD',items:['黑暗魔王換成第二階段的圖，改在 HP 降到 2/3 以下的下一回合開始時才換，並以淡出／淡入過場']},
  {v:'5.7.6',date:'2026-12-14',prd:'專案 PRD',items:['黑暗魔王 HP 降到 2/3 以下、進入第二階段時，下一回合開始赤羽會提醒：「小心！牠的型態改變了，或許出拳的規則也變了。」']},
  {v:'5.7.5',date:'2026-12-14',prd:'專案 PRD',items:['結算區小卡改為直式並顯示卡片圖片；點數與卡名做成和卡框同色的標籤，置中跨在卡片上緣']},
@@ -694,16 +695,18 @@ function stepMatchup(g){
 /* 角色基礎攻擊／防禦：有出牌的回合加一次，沒出牌就是 0（數值見角色基礎數值表，空白為 0） */
 const BASE_STATS={akabane:{atk:5,def:5},m_cloud:{atk:2,def:1},m_shade:{atk:2,def:1},m_lord:{atk:3,def:3}};
 const baseAtk=P=>((BASE_STATS[P.char]||{}).atk)||0, baseDef=P=>((BASE_STATS[P.char]||{}).def)||0;
+const ascNext=(prev,pts,len)=>pts===prev+1||(prev===3&&pts===1&&len>=2);
 function evalPlay(g,i,idxs){
   const P=g.P[i],r=g.rep,base=r.roll[i].budget;
   const out={ok:true,reason:'',ids:[],chain:0,active:false,base,budget:base,spent:0,dmg:0,draws:0,trig:[]};
   if(new Set(idxs).size!==idxs.length||idxs.some(h=>h==null||h<0||h>=P.hand.length)){out.ok=false;out.reason='選牌不正確';return out;}
   out.ids=idxs.map(h=>P.hand[h]);
-  /* 升冪：出牌順序中任何位置、點數依序 +1 的連續段都算：1→2、2→3、1→2→3（例如 1→1→2 只有後面的 1→2 觸發） */
+  /* 升冪：出牌順序中任何位置、點數依序 +1 的連續段都算：1→2、2→3、1→2→3（例如 1→1→2 只有後面的 1→2 觸發）。
+     已經形成升冪並到 3 時（1→2→3 或 2→3），接著出 1 也算延續（例如 2→3→1）；單獨 3→1 不算 */
   const runs=[];let cur=null;
   for(let k=0;k<out.ids.length;k++){
     const c=CARD[out.ids[k]];out.spent+=c.pts;
-    if(cur&&k>0&&c.pts===CARD[out.ids[k-1]].pts+1&&cur[0]+cur[1]===k)cur[1]++;
+    if(cur&&k>0&&cur[0]+cur[1]===k&&ascNext(CARD[out.ids[k-1]].pts,c.pts,cur[1]))cur[1]++;
     else cur=[k,1];
     if(cur&&cur[1]>=CONFIG.MIN_CHAIN){const last=runs[runs.length-1];if(last&&last[0]===cur[0])last[1]=cur[1];else runs.push([cur[0],cur[1]]);}
     const trigNow=out.ids.map((id,j)=>runs.some(([a,n])=>j>=a&&j<a+n));
@@ -765,7 +768,7 @@ function evalBlock(g,i,idxs){
     if(id==='k04'&&ost==='grb')add(id,3);
     if(id==='k05'&&ost==='atk')add(id,2);});
   if(out.ids.length&&P.cur&&P.cur.blockMinus){const m=Math.min(out.block,P.cur.blockMinus);out.block-=m;out.sk.push(`崩勁影響：減傷 −${m}`);}
-  if(out.ids.length>1&&!out.ids.every((id,k)=>k===0||CARD[id].pts===CARD[out.ids[k-1]].pts+1)){out.ok=false;out.reason='多張減傷必須依升冪順序：1→2、2→3 或 1→2→3';}
+  if(out.ids.length>1&&!out.ids.every((id,k)=>k===0||ascNext(CARD[out.ids[k-1]].pts,CARD[id].pts,k))){out.ok=false;out.reason='多張減傷必須依升冪順序：1→2、2→3、1→2→3（到 3 之後可再接 1）';}
   else if(out.spent>budget){out.ok=false;out.reason=`點數不足：已用 ${out.spent}，預算 ${budget}`;}
   return out;
 }
