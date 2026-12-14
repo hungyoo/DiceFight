@@ -565,8 +565,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.12.0';
+const VERSION='5.12.1';
 const CHANGELOG=[
+ {v:'5.12.1',date:'2026-12-14',prd:'專案 PRD',items:['背景音樂音量降低 50%（音效音量不變）']},
  {v:'5.12.0',date:'2026-12-14',prd:'專案 PRD',items:['新增音效（即時合成）：擲骰的滾動聲與停下的喀聲、每張發牌的唰聲、攻擊命中的重擊聲、攻擊被完全擋下的金屬撞擊聲','音效與音樂共用靜音按鈕']},
  {v:'5.11.0',date:'2026-12-14',prd:'專案 PRD',items:['新增兩首 16 位元復古風背景音樂（即時合成）：劇情與主畫面是幽暗奇幻的 D 小調曲，戰鬥是恢宏的 E 小調曲','主畫面右上、劇情功能列、戰鬥左側 ⚙ 下方都有靜音按鈕 🔊／🔇，設定會記住','瀏覽器規定要點一下畫面後才會開始播放']},
  {v:'5.10.6',date:'2026-12-14',prd:'專案 PRD',items:['發牌：前一張到位後立刻發下一張，不再停頓']},
@@ -1273,7 +1274,8 @@ function renderFight(){if(!G||!$('#fightStage'))return;
    story：幽暗、奇幻（D 小調，76 BPM）；battle：恢宏（E 小調，140 BPM） */
 const MUSIC=(()=>{
   const KEY='dicefight.mute';let muted=false;try{muted=localStorage.getItem(KEY)==='1';}catch(e){}
-  let ctx=null,master=null,pulse12=null,pulse25=null,noiseBuf=null,cur=null,want=null,timer=null,nextT=0,step=0;
+  const MUSIC_VOL=.5; /* 背景音樂音量（音效不受影響） */
+  let bus=null,out=null,ctx=null,master=null,pulse12=null,pulse25=null,noiseBuf=null,cur=null,want=null,timer=null,nextT=0,step=0;
   const hz=m=>440*Math.pow(2,(m-69)/12);
   const CH={Dm:[62,65,69],Bb:[58,62,65],Gm:[55,58,62],A:[57,61,64],A7:[57,61,67],F:[53,57,60],Em:[64,67,71],C:[60,64,67],D:[62,66,69],B:[59,63,66],G:[55,59,62]};
   const mel=s=>{const out=[];let st=0;for(const tok of s.trim().split(/\s+/)){const [n,l]=tok.split(':');if(n!=='r')out.push([st,+n,+l]);st+=+l;}return out;};
@@ -1285,19 +1287,20 @@ const MUSIC=(()=>{
       lead:mel('76:4 71:2 76:2 79:4 78:4  76:8 74:4 72:4  74:4 78:4 81:4 79:2 78:2  78:12 75:4  76:2 76:2 83:4 81:2 79:2 78:4  79:6 76:2 72:8  74:2 76:2 78:4 81:4 79:2 78:2  76:8 75:4 71:4'),
       vol:{lead:.055,arp:.028,bass:.13,pad:.02},arpOct:12,drums:true,bassMode:'drive'}};
   function init(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();
-    master=ctx.createGain();master.gain.value=muted?0:.8;const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
+    master=ctx.createGain();master.gain.value=muted?0:.8;const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);bus=ctx.createGain();bus.gain.value=MUSIC_VOL;bus.connect(master);
     const mk=duty=>{const n=32,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++)im[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*duty);return ctx.createPeriodicWave(re,im);};
     pulse12=mk(.125);pulse25=mk(.25);
     noiseBuf=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
   function tone(wave,m,t,dur,vol,a=.005,r=.06){const o=ctx.createOscillator(),g=ctx.createGain();
     if(typeof wave==='string')o.type=wave;else o.setPeriodicWave(wave);o.frequency.value=hz(m);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);g.gain.setValueAtTime(vol,t+Math.max(a,dur-r));g.gain.linearRampToValueAtTime(0,t+dur);
-    o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.02);}
+    o.connect(g);g.connect(out||master);o.start(t);o.stop(t+dur+.02);}
   function noise(t,dur,vol,type,freq){const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noiseBuf;f.type=type;f.frequency.value=freq;
-    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+dur+.02);}
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(out||master);s.start(t);s.stop(t+dur+.02);}
   function kick(t,vol){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);
-    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(master);o.start(t);o.stop(t+.18);}
-  function schedStep(tr,s,t,sd){const bar=Math.floor(s/16)%tr.bars,i=s%16,ch=CH[tr.chords[bar]],v=tr.vol;
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(out||master);o.start(t);o.stop(t+.18);}
+  function schedStep(tr,s,t,sd){out=bus;try{schedNotes(tr,s,t,sd);}finally{out=null;}}
+  function schedNotes(tr,s,t,sd){const bar=Math.floor(s/16)%tr.bars,i=s%16,ch=CH[tr.chords[bar]],v=tr.vol;
     // 主旋律
     for(const [st,m,l] of tr.lead)if(st===s%(tr.bars*16))tone(pulse12,m,t,l*sd*.95,v.lead,.01,.08);
     // 琶音（16 分音符，上下來回）
@@ -1314,13 +1317,13 @@ const MUSIC=(()=>{
     while(nextT<ctx.currentTime+.15){schedStep(tr,step,nextT,sd);nextT+=sd;step=(step+1)%(tr.bars*16);}}
   function start(name){if(!ctx)return;if(cur===name)return;cur=name;step=0;nextT=ctx.currentTime+.1;clearInterval(timer);if(name)timer=setInterval(tick,25);}
   /* 測試用：離線算出一段音樂，檢查音量 */
-  async function render(name,secs){const save=[ctx,master,pulse12,pulse25,noiseBuf];
-    ctx=new OfflineAudioContext(1,44100*secs,44100);master=ctx.createGain();master.gain.value=.8;const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
+  async function render(name,secs){const save=[ctx,master,pulse12,pulse25,noiseBuf,bus];
+    ctx=new OfflineAudioContext(1,44100*secs,44100);master=ctx.createGain();master.gain.value=.8;const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);bus=ctx.createGain();bus.gain.value=MUSIC_VOL;bus.connect(master);
     const mk=duty=>{const n=32,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++)im[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*duty);return ctx.createPeriodicWave(re,im);};
     pulse12=mk(.125);pulse25=mk(.25);noiseBuf=ctx.createBuffer(1,22050,44100);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     if(name.startsWith('sfx:')){const m=muted;muted=false;sfx(name.slice(4),0);muted=m;}
     else{const tr=TRACKS[name],sd=60/tr.bpm/4;for(let st=0,t=0;t<secs;st++,t+=sd)schedStep(tr,st,t,sd);}
-    const buf=await ctx.startRendering();[ctx,master,pulse12,pulse25,noiseBuf]=save;return buf.getChannelData(0);}
+    const buf=await ctx.startRendering();[ctx,master,pulse12,pulse25,noiseBuf,bus]=save;return buf.getChannelData(0);}
   /* ---- 音效（共用同一個音量與靜音） ---- */
   function sfx(name,delay=0){if(!ctx||muted)return;const t=ctx.currentTime+delay+.01;
     if(name==='dice'){ // 骰子在桌上滾動：一串不規則的喀啦聲
