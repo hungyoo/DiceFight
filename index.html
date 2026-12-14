@@ -235,7 +235,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .freveal{display:grid;grid-template-columns:1fr 44px 1fr;gap:8px;align-items:center;background:linear-gradient(90deg,transparent,#000b 25%,#000b 75%,transparent);border-radius:10px;padding:6px 0;animation:pin .35s}
 #fightStage.ended .fcenter{width:760px}
 .fgrp.l{justify-items:end}.fgrp.r{justify-items:start}
-.fgrp .frow{display:grid;grid-template-columns:repeat(4,auto);gap:4px 6px}.fgrp.l .frow{direction:rtl}.fgrp.l .frow>*{direction:ltr}
+.fgrp .frow{display:grid;grid-template-columns:repeat(var(--cols,4),auto);gap:4px 6px}
 .fvs{text-align:center}
 .fmic{position:relative;display:block;width:50px;height:66px;margin-top:9px;border-radius:7px;border:2px solid var(--fc);background:#14111c;color:#fff;box-sizing:border-box}
 .fmic.p1{--fc:#2fbf5b}.fmic.p2{--fc:#9b59ff}.fmic.p3{--fc:#ff3b5c}
@@ -557,8 +557,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.10.0';
+const VERSION='5.10.1';
 const CHANGELOG=[
+ {v:'5.10.1',date:'2026-12-14',prd:'專案 PRD',items:['結算區雙方的牌都依出牌順序由左往右排列，換行後也是由左往右']},
  {v:'5.10.0',date:'2026-12-14',prd:'專案 PRD',items:['畫面比例改為 16:9 橫式（基準 844×475），主畫面、劇情、戰鬥都依視窗等比縮放','配合較高的畫面，角色立繪、怪物圖與主畫面主角放大']},
  {v:'5.9.6',date:'2026-12-14',prd:'專案 PRD',items:['角色基礎攻防移到名字旁：左邊角色放在名字右邊，右邊角色放在名字左邊']},
  {v:'5.9.5',date:'2026-12-14',prd:'專案 PRD',items:['「攻擊」「防守」標籤移到回合數下方，放在雙方姿態的左右兩側','手牌重疊時，已選的卡不再蓋住右邊的卡；選擇順序數字移到卡片左上方，重疊時也看得到']},
@@ -1185,7 +1186,7 @@ function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=fxTut();let h='';
     if(r.winner==null)h=`<p class="fmsg big">平手</p><p class="fsub">雙方都沒有出牌</p>`;
     else{const atk=r.play?r.play.ids:[],blk=r.block?r.block.ids:[],W=r.winner;
       const grp=(i)=>{const isAtk=W===i,ids=isAtk?atk:blk,md=isAtk?'atk':'def',val=isAtk?`⚔ ${r.play?r.play.dmg:0}`:`🛡 ${r.block?r.block.value:0}`;
-        return `<div class="fgrp ${i?'r':'l'}"><div class="flab">${i===0?'赤羽':esc(G.P[1].label)}　<b>${val}</b></div><div class="frow">${ids.length?ids.map(id=>`<button class="frev${F.rev&&F.rev.id===id&&F.rev.m===md?' on':''}" data-act="fxRev" data-id="${id}" data-m="${md}" aria-label="${esc(CARD[id].name)} 詳細資訊"><span class="fmic p${CARD[id].pts}"><span class="fmt"><b>${CARD[id].pts}</b>${esc(CARD[id].name)}</span><span class="fma">${CARD_ART[id]?`<img src="${CARD_ART[id]}" alt="">`:`<em>${CARD_ICON[id]||'✦'}</em>`}</span></span></button>`).join(''):'<span class="fnone">沒有出牌</span>'}</div><span class="frtag ${md}">${isAtk?'攻擊方':'防守方'}</span></div>`;};
+        return `<div class="fgrp ${i?'r':'l'}"><div class="flab">${i===0?'赤羽':esc(G.P[1].label)}　<b>${val}</b></div><div class="frow" style="--cols:${Math.max(1,Math.min(4,ids.length))}">${ids.length?ids.map(id=>`<button class="frev${F.rev&&F.rev.id===id&&F.rev.m===md?' on':''}" data-act="fxRev" data-id="${id}" data-m="${md}" aria-label="${esc(CARD[id].name)} 詳細資訊"><span class="fmic p${CARD[id].pts}"><span class="fmt"><b>${CARD[id].pts}</b>${esc(CARD[id].name)}</span><span class="fma">${CARD_ART[id]?`<img src="${CARD_ART[id]}" alt="">`:`<em>${CARD_ICON[id]||'✦'}</em>`}</span></span></button>`).join(''):'<span class="fnone">沒有出牌</span>'}</div><span class="frtag ${md}">${isAtk?'攻擊方':'防守方'}</span></div>`;};
       h=`<div class="freveal">${grp(0)}<span class="fvs">VS</span>${grp(1)}</div>
         <p class="fsub">本回合損血：赤羽 <b>${r.damage?r.damage[0]:0}</b>・${esc(G.P[1].label)} <b>${r.damage?r.damage[1]:0}</b></p><div class="finfo revi${F.rev?'':' empty'}" aria-live="polite">${F.rev?fxInfo(F.rev.id,F.rev.m):''}</div>`;}}
   return `${tut}<div class="fcenter${F.anim?' anim':''}">${h}</div>`;}
