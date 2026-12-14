@@ -303,7 +303,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 <section id="s-rules" class="screen band hide"><div class="wrap">
   <div class="topbar"><h2>遊戲規則</h2><button data-act="go" data-to="hub">返回主畫面</button></div>
   <div class="rules">
-    <div><h3>勝利條件</h3><p>雙方各 50 HP，對手 HP 歸零即獲勝。每回合開始雙方各抽 2 張牌（手牌上限 7 張，滿了就不再抽）。</p>
+    <div><h3>勝利條件</h3><p>雙方各 50 HP，對手 HP 歸零即獲勝。每回合猜拳結果出來後，雙方各抽 2 張牌（手牌上限 7 張，滿了就不再抽）。</p>
       <h3>出拳與擲骰</h3><p>每回合雙方先<b>暗中選擇出拳</b>（✌️／✊／✋），一起揭曉後，再各擲一顆<b>點數骰</b>（1~6）。兩人同機對戰時，畫面會提示換人選拳。</p></div>
     <div><h3>姿態對決</h3><p>就像猜拳：✌️ 克 ✋，✋ 克 ✊，✊ 克 ✌️。贏的一方成為<b>進攻方</b>，輸的一方成為<b>防守方</b>。</p><p>姿態相同時比點數骰，高者為進攻方；點數也相同則平手，雙方都不出牌。</p></div>
     <div><h3>出牌</h3><p>進攻方用自己的<b>點數骰當預算</b>出牌：可以打出多張技能卡，技能點數加總不能超過預算，出牌順序自己決定，也可以不出。每張卡造成它的傷害。</p>
@@ -552,8 +552,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.9.0';
+const VERSION='5.9.1';
 const CHANGELOG=[
+ {v:'5.9.1',date:'2026-12-14',prd:'專案 PRD',items:['回合流程改為：猜拳 → 抽牌（抽牌動畫）→ 出牌／減傷','猜拳階段的手牌是上回合留下的牌，抽到的新牌在攻守決定後才加入']},
  {v:'5.9.0',date:'2026-12-14',prd:'專案 PRD',items:['手牌固定依點數由小到大排列','回合開始播放抽牌動畫：新抽到的牌從左下牌庫滑到手牌中同點數的最右邊，之後才換成猜拳卡']},
  {v:'5.8.1',date:'2026-12-14',prd:'專案 PRD',items:['戰鬥畫面中央的操作說明（選猜拳卡、進攻、防守）只在第 1 回合顯示；之後只顯示傷害／減傷合計與錯誤提示']},
  {v:'5.8.0',date:'2026-12-14',prd:'專案 PRD',items:['升冪規則：已經形成 1→2→3 或 2→3 的升冪時，接著打出 1 也算延續升冪（例如 2→3→1、1→2→3→1）；單獨 3→1 不算','防守方多張減傷也適用同樣規則']},
@@ -644,7 +645,7 @@ function sortHand(p,before){const tagged=p.hand.map((id,k)=>({id,isNew:k>=before
   p.hand=tagged.map(x=>x.id);p.newIdx=tagged.map((x,k)=>x.isNew?k:-1).filter(k=>k>=0);}
 function startRound(g){
   g.round++;g.rep=null;
-  g.P.forEach(p=>{p.penalty=false;if(p.hp>0){const before=p.hand.length;draw(g,p,CONFIG.DRAW_PER_ROUND);p.drew=g.round;sortHand(p,before);}});
+  g.P.forEach(p=>{p.penalty=false;p.newIdx=[];});/* 抽牌改在猜拳結果出來之後（stepMatchup） */
   g.phase='CHOOSE';
 }
 const trWho=(P,id)=>CHAR[id].name.startsWith(P.label)||P.label===CHAR[id].name?P.label:`${P.label}（${CHAR[id].name}）`;
@@ -686,6 +687,7 @@ function stepRoll(g){
 /* 姿態對決：相剋 → 同姿態比點數（含洞察）→ 平手 */
 function stepMatchup(g){
   if(g.phase!=='ROLLED')return false;
+  g.P.forEach(p=>{if(p.hp>0&&p.drew!==g.round){const before=p.hand.length;draw(g,p,CONFIG.DRAW_PER_ROUND);p.drew=g.round;sortHand(p,before);}});
   const r=g.rep,[a,b]=r.roll,base=baseMatchup(a.stance,b.stance);
   r.tie=g.P.map((p,i)=>tieValue(p,r.roll[i].point));
   if(base!==0){r.winner=base>0?0:1;r.reason='stance';}
@@ -1058,12 +1060,12 @@ const CARD_ICON={k01:'👊',k02:'👣',k03:'🌀',k04:'🦵',k05:'👊',k06:'�
 const RPS_ORDER=['atk','grb','def'];
 let F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null};
 const fxWait=(ms,f)=>{clearTimeout(F.timer);F.timer=setTimeout(f,FAST?0:ms);};
-function fightStart(){F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null};seq=[];fxPrep();fxDrawStart();show('fight');}
+function fightStart(){F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null};seq=[];fxPrep();show('fight');}
 function fxPrep(){const g=G;if(g&&g.phase==='CHOOSE'){F.aiPick=aiChoose(g,1);choice=[null,F.aiPick];chooser=0;F.sel=null;F.anim=null;seq=[];}}
-function fxDrawStart(){const p=G&&G.P[0];if(!p||!p.newIdx||!p.newIdx.length||FAST){F.draw=null;return;}
+function fxDrawStart(){const p=G&&G.P[0];if(!p||!p.newIdx||!p.newIdx.length||FAST){F.draw=null;return false;}
   F.draw={t:performance.now(),idx:p.newIdx.slice(),round:G.round};clearTimeout(F.drawTimer);
-  F.drawTimer=setTimeout(()=>{if(F.draw&&G&&G.round===F.draw.round){F.draw=null;renderFight();}},1500);}
-function fxRound(){if(!G)return;fxPrep();F.say=null;fxFormCheck();fxDrawStart();renderFight();}
+  return true;}
+function fxRound(){if(!G)return;fxPrep();F.say=null;fxFormCheck();renderFight();}
 /* 推進 AI 的部分，直到需要玩家操作 */
 function fxAdvance(){const g=G;if(!g)return;const r=g.rep;
   if(g.phase==='PLAY'&&g.P[r.winner].ai){stepPlay(g,aiPlayChoice(g,r.winner));}
@@ -1076,7 +1078,8 @@ function fxThrow(){const g=G;if(!g||g.phase!=='CHOOSE'||!F.sel)return;
   if(!stepChoose(g,[{stance:F.sel,sw:null},F.aiPick]))return;
   F.anim='throw';renderFight();
   const fin=()=>{if(G!==g)return;stepMatchup(g);F.anim='result';renderFight();
-    fxWait(1100,()=>{if(G!==g)return;F.anim=null;fxAdvance();});};
+    fxWait(1100,()=>{if(G!==g)return;F.anim=null;
+      if(fxDrawStart()){renderFight();setTimeout(()=>{if(G!==g)return;F.draw=null;fxAdvance();},1500);}else fxAdvance();});};
   const rr=g.rep.roll.some(x=>x.rr);
   fxWait(1300,()=>{if(G!==g)return;if(!rr){fin();return;}
     F.anim='rr1';renderFight();fxWait(1000,()=>{if(G!==g)return;F.anim='rr2';renderFight();fxWait(900,fin);});});}
@@ -1094,8 +1097,9 @@ function fightAct(a,d){
   if(a==='fxRev'){F.rev=F.rev&&F.rev.id===d.id&&F.rev.m===d.m?null:{id:d.id,m:d.m};renderFight();return true;}
   if(a==='fxTip'){F.tip=F.tip===d.k?null:d.k;renderFight();return true;}
   F.tip=null;
-  if(a==='fxRps'&&G.phase==='CHOOSE'&&!F.anim&&!F.draw){F.sel=d.s;renderFight();return true;}
+  if(a==='fxRps'&&G.phase==='CHOOSE'&&!F.anim){F.sel=d.s;renderFight();return true;}
   if(a==='fxThrow'){fxThrow();return true;}
+  if(F.draw&&(a==='fxCard'||a==='fxAct'))return true;
   if(a==='fxCard'){const h=+d.h,k=seq.indexOf(h);F.info=G.P[0].hand[h];if(k>=0)seq.splice(k,1);else seq.push(h);renderFight();return true;}
   if(a==='fxClear'){seq=[];renderFight();return true;}
   if(a==='fxAct'){fxAction();return true;}
@@ -1180,8 +1184,8 @@ document.addEventListener('mouseover',e=>{const box=document.querySelector('#fig
   const sl=e.target.closest('#fightStage .fslot[data-h]');
   const id=sl?G.P[0].hand[+sl.dataset.h]:F.info;box.innerHTML=id?fxInfo(id):'';box.classList.toggle('empty',!id);});
 function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
-  if(F.anim)return '';
-  if(ph==='CHOOSE'&&F.draw){const el=Math.round(performance.now()-F.draw.t);
+  if(F.anim&&!F.draw)return '';
+  if(F.draw){const el=Math.round(performance.now()-F.draw.t);
     return `<div class="fhand drawing">${p.hand.map((id,h)=>`<div class="fslot idle${F.draw.idx.includes(h)?' fdraw':''}" style="animation-delay:-${el}ms">${fxCardHTML(id)}</div>`).join('')}</div>`;}
   if(ph==='CHOOSE'&&!F.peek){return `<div class="fhand rps">${RPS_ORDER.map(s=>`<button class="frps${F.sel===s?' on':''}" data-act="fxRps" data-s="${s}" aria-pressed="${F.sel===s}" aria-label="${TYPES[s].name}">${F.sel===s?'<span class="ford">✓</span>':''}<span class="face">${ICON[s]}</span><small>克 ${ICON[TYPES[s].beats]}</small></button>`).join('')}</div>`;}
   const mode=ph==='PLAY'&&r.winner===0?'play':ph==='BLOCK'&&r.winner===1?'block':null;
@@ -1193,7 +1197,8 @@ function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
   return `${info}<div class="fhand">${cards||'<span class="fnone">沒有手牌</span>'}</div>`;}
 function fxButtons(){const g=G,r=g.rep,ph=g.phase;let b='';
   if(F.anim)b='';
-  else if(ph==='CHOOSE')b=`<button class="fbtn go" data-act="fxThrow" ${F.sel&&!F.draw?'':'disabled'}>出拳</button>`;
+  else if(F.draw)b='';
+  else if(ph==='CHOOSE')b=`<button class="fbtn go" data-act="fxThrow" ${F.sel?'':'disabled'}>出拳</button>`;
   else if(ph==='PLAY'&&r.winner===0){const ev=evalPlay(g,0,seq);b=`<button class="fbtn go" data-act="fxAct" ${ev.ok?'':'disabled'}>行動</button>`;}
   else if(ph==='BLOCK'&&r.winner===1){const ev=evalBlock(g,0,seq);b=`<button class="fbtn go" data-act="fxAct" ${!seq.length||ev.ok?'':'disabled'}>行動</button>`;}
   else if(ph==='RESOLVE'&&r.winner===1)b=`<button class="fbtn go" data-act="fxAct">行動</button>`;
