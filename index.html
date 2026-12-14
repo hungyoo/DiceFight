@@ -176,6 +176,10 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fpop{position:absolute;top:20px;left:300px;font-weight:900;font-size:26px;line-height:1;color:#ff4d5e;text-shadow:0 2px 0 #000,0 0 8px #000;animation:fpop 1.4s ease-out forwards}.fpop.r{left:auto;right:300px}
 @keyframes fpop{0%{transform:translateY(8px) scale(.6);opacity:0}20%{transform:translateY(0) scale(1.2);opacity:1}100%{transform:translateY(-10px);opacity:1}}
 .fround{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:2;background:#14111c;border:2px solid #e9e4f3;color:#fff;padding:3px 18px;clip-path:polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%);display:flex;gap:4px;align-items:center;font-weight:800;font-size:13px}
+.fstance{position:absolute;top:53px;left:50%;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:6px;background:#14111ccc;border:1.5px solid #e9e4f366;border-radius:999px;padding:2px 10px;animation:pin .3s}
+.fstance i{font-style:normal;font-size:18px;width:28px;height:24px;display:grid;place-items:center;border-radius:6px;background:#2a2036}.fstance i.w{background:#ffd400;box-shadow:0 0 8px #ffd400aa}
+.fstance .frole{font-size:12px;padding:1px 10px}
+.fstance span{font-size:10px;font-weight:900;color:#ffd400}
 .fround b{font-size:24px;color:#ffd400;line-height:1}
 .ftut{position:absolute;top:84px;left:50%;transform:translateX(-50%);width:380px;z-index:3}
 .ftut{cursor:pointer}.tutor.say{border-color:#ff3b5c;box-shadow:0 0 14px #ff3b5c88}.ftut .tutor{margin:0;padding:4px 9px;animation:pin .3s}.ftut .tutor img{width:30px;height:30px}.ftut .tutor p{font-size:12px}
@@ -206,7 +210,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fhand{position:absolute;left:130px;right:120px;bottom:6px;display:flex;justify-content:center;align-items:flex-end;z-index:3}
 .fhand.rps{gap:18px;bottom:14px}
 .fslot{position:relative;margin:0;padding:0;border:0;background:none;cursor:pointer;transition:transform .15s;font:inherit}
-.fslot.on{transform:translateY(-10px);z-index:3}
+.fslot.on{transform:translateY(-10px)}
 .fhand.drawing .fslot:not(.fdraw){transition:none}
 .fdraw{animation:fdraw 1.1s cubic-bezier(.2,.8,.25,1) both;z-index:4}
 @keyframes fdraw{0%{transform:translate(var(--dx,-300px),40px) rotate(-12deg) scale(.6);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
@@ -216,7 +220,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .finfo.empty{display:none}.finfo.revi{position:static;margin:6px auto 0;max-width:620px}
 .frev{padding:0;border:0;background:none;cursor:pointer;font:inherit;transition:transform .15s;border-radius:8px}
 .frev:hover{transform:translateY(-6px)}.frev:hover .fmic,.frev.on .fmic{box-shadow:0 0 0 2px #fff,0 0 10px 3px var(--fc)}.finfo.rpsi{bottom:166px}.fslot:disabled{opacity:.35;cursor:not-allowed}.fslot.idle{cursor:default}
-.ford{position:absolute;top:-7px;right:6px;z-index:2;width:22px;height:22px;border-radius:50%;background:#ffd400;color:#141414;font-weight:900;font-size:13px;line-height:22px;border:2px solid #141414;text-align:center}
+.ford{position:absolute;top:-9px;left:24px;z-index:2;width:22px;height:22px;border-radius:50%;background:#ffd400;color:#141414;font-weight:900;font-size:13px;line-height:22px;border:2px solid #141414;text-align:center}
 .fcard{position:relative;width:84px;height:116px;border-radius:9px;border:3px solid var(--fc);background:#14111c;color:#fff;overflow:hidden;box-shadow:0 4px 10px #000b;text-align:left;box-sizing:border-box}
 .fcard.p1{--fc:#2fbf5b}.fcard.p2{--fc:#9b59ff}.fcard.p3{--fc:#ff3b5c}
 .fpts{position:absolute;top:2px;left:2px;z-index:2;width:22px;height:22px;background:var(--fc);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);font-weight:900;font-size:14px;line-height:22px;text-align:center;color:#fff}
@@ -552,8 +556,10 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.9.3';
+const VERSION='5.9.5';
 const CHANGELOG=[
+ {v:'5.9.5',date:'2026-12-14',prd:'專案 PRD',items:['「攻擊」「防守」標籤移到回合數下方，放在雙方姿態的左右兩側','手牌重疊時，已選的卡不再蓋住右邊的卡；選擇順序數字移到卡片左上方，重疊時也看得到']},
+ {v:'5.9.4',date:'2026-12-14',prd:'專案 PRD',items:['戰鬥畫面回合數下方顯示本回合雙方的姿態（左赤羽、右敵方，黃底為進攻方），猜拳揭曉後出現']},
  {v:'5.9.3',date:'2026-12-14',prd:'專案 PRD',items:['抽卡類技能（升冪抽卡、側踢「拉開距離」、迴旋踢「旋身」）改為「下回合多抽」：下回合猜拳後一起抽，例如升冪抽 2 張時下回合抽 2＋2＝4 張，並播放抽牌動畫']},
  {v:'5.9.2',date:'2026-12-14',prd:'專案 PRD',items:['手牌取消上限（原本 7 張）','手牌在原本的位置等距排列，張數變多時會互相重疊，不會超出手牌區']},
  {v:'5.9.1',date:'2026-12-14',prd:'專案 PRD',items:['回合流程改為：猜拳 → 抽牌（抽牌動畫）→ 出牌／減傷','猜拳階段的手牌是上回合留下的牌，抽到的新牌在攻守決定後才加入']},
@@ -1118,12 +1124,16 @@ function fxCardHTML(id,opt={}){const c=CARD[id],art=CARD_ART[id];
 function fxHex(src,alt,cls=''){return `<div class="fhex ${cls}"><img src="${src}" alt="${esc(alt)}"></div>`;}
 function fxRole(i){const r=G.rep;if(!r||r.winner==null||F.anim==='throw'||G.phase==='CHOOSE')return '';
   const fresh=F.roleRound!==G.round;return r.winner===i?`<span class="frole atk${fresh?' new':''}">攻擊</span>`:`<span class="frole def${fresh?' new':''}">防守</span>`;}
+/* 回合數下方顯示本回合雙方姿態（揭曉後才顯示） */
+function fxStanceHTML(){const r=G.rep;if(!r||!r.roll||G.phase==='CHOOSE'||F.anim==='throw'||F.anim==='rr1'||F.anim==='rr2'||r.winner===undefined)return '';
+  const c=i=>`<i class="${r.winner===i?'w':''}" title="${esc(G.P[i].label)}：${TYPES[r.roll[i].stance].name}">${ICON[r.roll[i].stance]}</i>`;
+  return `<div class="fstance" aria-label="本回合姿態">${fxRole(0)}${c(0)}<span>VS</span>${c(1)}${fxRole(1)}</div>`;}
 function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story;
   const bar=(P,i)=>`<div class="fhp${i?' r':''}"><i style="width:${Math.max(0,P.hp/P.maxHp*100)}%"></i><b>${P.hp} / ${P.maxHp}</b></div>`;
   const pop=i=>{const r=G.rep,d=r&&r.damage&&(G.phase==='ROUND_END'||G.phase==='GAME_OVER')?r.damage[i]:0;return d?`<span class="fpop${i?' r':''}">-${d}</span>`:'';};
-  return `<div class="ftop l">${fxHex(RW_HEAD,'赤羽')}<div class="fnm">赤羽</div>${bar(p,0)}${pop(0)}<div class="ftags"><span class="fbase" title="基礎攻擊／基礎防禦（有出牌的回合加一次）">⚔${baseAtk(p)} 🛡${baseDef(p)}</span><button class="ftrait" data-act="fxTip" data-k="me">豪腕</button>${R&&R.owned.map(k=>`<button class="fsk" data-act="fxTip" data-k="${k}">${esc(SKILL[k].name)}</button>`).join('')||''}${fxRole(0)}</div>${fxTipHTML(0)}</div>
-    <div class="fround"><span>第</span><b>${G.round}</b><span>回合</span></div>
-    <div class="ftop r"><div class="fhex r">${monsterArt(m.char,false)}</div><div class="fnm r">${esc(mc.name)}</div>${bar(m,1)}${pop(1)}<div class="ftags r">${fxRole(1)}<span class="fbase" title="基礎攻擊／基礎防禦（有出牌的回合加一次）">⚔${baseAtk(m)} 🛡${baseDef(m)}</span>${mc.id==='m_cloud'?'':`<button class="ftrait m" data-act="fxTip" data-k="mon">${esc(mc.trait)}</button>`}</div>${fxTipHTML(1)}</div>`;}
+  return `<div class="ftop l">${fxHex(RW_HEAD,'赤羽')}<div class="fnm">赤羽</div>${bar(p,0)}${pop(0)}<div class="ftags"><span class="fbase" title="基礎攻擊／基礎防禦（有出牌的回合加一次）">⚔${baseAtk(p)} 🛡${baseDef(p)}</span><button class="ftrait" data-act="fxTip" data-k="me">豪腕</button>${R&&R.owned.map(k=>`<button class="fsk" data-act="fxTip" data-k="${k}">${esc(SKILL[k].name)}</button>`).join('')||''}</div>${fxTipHTML(0)}</div>
+    <div class="fround"><span>第</span><b>${G.round}</b><span>回合</span></div>${fxStanceHTML()}
+    <div class="ftop r"><div class="fhex r">${monsterArt(m.char,false)}</div><div class="fnm r">${esc(mc.name)}</div>${bar(m,1)}${pop(1)}<div class="ftags r"><span class="fbase" title="基礎攻擊／基礎防禦（有出牌的回合加一次）">⚔${baseAtk(m)} 🛡${baseDef(m)}</span>${mc.id==='m_cloud'?'':`<button class="ftrait m" data-act="fxTip" data-k="mon">${esc(mc.trait)}</button>`}</div>${fxTipHTML(1)}</div>`;}
 document.addEventListener('click',e=>{if(F.tip&&!e.target.closest('[data-act]')&&e.target.closest('#fightStage')){F.tip=null;renderFight();}});
 /* 主角技能「觀察」：看穿怪物的出拳策略 */
 function fxObsHTML(){if(F.tip!=='obs')return '';const m=G.P[1],mc=CHAR[m.char];
