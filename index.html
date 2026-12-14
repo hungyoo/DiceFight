@@ -534,11 +534,11 @@ const CARDS=[
  {id:'k03',name:'蓄氣',pts:1,dmg:1,block:1,asc:'pts',av:1,ps:'聚氣',pt:'下回合自己的點數骰 +1',bs:'吐納',bt:'回復 2 HP'},
  {id:'k04',name:'掃腿',pts:1,dmg:2,block:1,asc:'dmg',av:2,ps:'絆腳',pt:'有造成傷害時，對手下回合點數骰 −1（最低 1）',bs:'下盤防守',bt:'對手的姿態是「✋」時，減傷 +3'},
  {id:'k05',name:'直拳',pts:2,dmg:5,block:2,asc:'dmg',av:3,ps:'正面突破',pt:'自己的姿態是「✌️」時，傷害 +2',bs:'對拳',bt:'對手的姿態是「✌️」時，減傷 +2'},
- {id:'k06',name:'側踢',pts:2,dmg:4,block:3,asc:'draw',av:1,ps:'中段踢',pt:'本回合升冪成立時，傷害 +2',bs:'拉開距離',bt:'抽 1 張'},
+ {id:'k06',name:'側踢',pts:2,dmg:4,block:3,asc:'draw',av:1,ps:'中段踢',pt:'本回合升冪成立時，傷害 +2',bs:'拉開距離',bt:'下回合多抽 1 張'},
  {id:'k07',name:'抱摔',pts:2,dmg:6,block:1,asc:'dmg',av:2,ps:'擒拿',pt:'自己的姿態是「✋」時，傷害 +3',bs:'纏抱',bt:'下回合對手的點數骰 −1（最低 1）'},
  {id:'k08',name:'架擋',pts:2,dmg:1,block:5,asc:'pts',av:1,ps:'穩架',pt:'回復 2 HP',bs:'格擋反擊',bt:'對手受到 2 點傷害'},
  {id:'k09',name:'重拳',pts:3,dmg:9,block:3,asc:'dmg',av:4,ps:'重擊',pt:'這次攻擊至少造成 4 點傷害',bs:'以攻代守',bt:'對手受到 4 點傷害'},
- {id:'k10',name:'迴旋踢',pts:3,dmg:8,block:4,asc:'draw',av:2,ps:'氣勢',pt:'靠姿態克制成為進攻方時，傷害 +2',bs:'旋身',bt:'抽 1 張'},
+ {id:'k10',name:'迴旋踢',pts:3,dmg:8,block:4,asc:'draw',av:2,ps:'氣勢',pt:'靠姿態克制成為進攻方時，傷害 +2',bs:'旋身',bt:'下回合多抽 1 張'},
  {id:'k11',name:'過肩摔',pts:3,dmg:10,block:2,asc:'dmg',av:3,ps:'投摔',pt:'有造成傷害時，對手隨機棄 1 張手牌',bs:'反摔',bt:'下回合對手的點數骰 −1（最低 1）'},
  {id:'k12',name:'鐵山靠',pts:3,dmg:6,block:7,asc:'dmg',av:2,ps:'崩勁',pt:'下回合對手的減傷合計 −3',bs:'鐵山反震',bt:'被擋下的傷害有一半（無條件捨去）反彈給對手'}];
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
@@ -549,11 +549,12 @@ const CHARS=[
  {id:'arashi',name:'翠嵐',color:'#14946b',cls:'技巧',trait:'洞察',desc:'姿態相同比點數時，點數骰 +2'},
  {id:'gou',name:'橙鐵 剛',color:'#e07a1f',cls:'力量',trait:'鐵壁',desc:'減傷時，減傷合計 +3（每回合一次）'}];
 const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
-function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
+function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.9.2';
+const VERSION='5.9.3';
 const CHANGELOG=[
+ {v:'5.9.3',date:'2026-12-14',prd:'專案 PRD',items:['抽卡類技能（升冪抽卡、側踢「拉開距離」、迴旋踢「旋身」）改為「下回合多抽」：下回合猜拳後一起抽，例如升冪抽 2 張時下回合抽 2＋2＝4 張，並播放抽牌動畫']},
  {v:'5.9.2',date:'2026-12-14',prd:'專案 PRD',items:['手牌取消上限（原本 7 張）','手牌在原本的位置等距排列，張數變多時會互相重疊，不會超出手牌區']},
  {v:'5.9.1',date:'2026-12-14',prd:'專案 PRD',items:['回合流程改為：猜拳 → 抽牌（抽牌動畫）→ 出牌／減傷','猜拳階段的手牌是上回合留下的牌，抽到的新牌在攻守決定後才加入']},
  {v:'5.9.0',date:'2026-12-14',prd:'專案 PRD',items:['手牌固定依點數由小到大排列','回合開始播放抽牌動畫：新抽到的牌從左下牌庫滑到手牌中同點數的最右邊，之後才換成猜拳卡']},
@@ -666,7 +667,7 @@ function stepChoose(g,choices){
     const from=CHAR[P.char].name,forced=P.hp<=0;P.active=sw;
     if(forced)lines.push(`${P.label} 派出「${CHAR[P.char].name}」上場（${from} 已倒下）`);
     else{P.penalty=true;lines.push(`${P.label} 換人：${from} → ${CHAR[P.char].name}（本回合不能出牌）`);}
-    if(P.drew!==g.round){draw(g,P,CONFIG.DRAW_PER_ROUND);P.drew=g.round;}});
+    if(P.drew!==g.round){draw(g,P,CONFIG.DRAW_PER_ROUND+(P.pendingDraw||0));P.pendingDraw=0;P.drew=g.round;}});
   g.rep={roll:g.P.map((p,i)=>{p.cur=p.next;p.next={point:0,blockMinus:0};let die=DICE.d6();
     if(p.fx.reroll||p.passive.includes('reroll')){const d2=DICE.d6();p.rr=[die,d2];lines.push(`${p.label} 輔助技能「重擲」：點數骰 ${die} 與 ${d2}，取 ${Math.max(die,d2)}`);die=Math.max(die,d2);}else p.rr=null;
     const point=Math.max(1,die+p.cur.point);
@@ -688,7 +689,8 @@ function stepRoll(g){
 /* 姿態對決：相剋 → 同姿態比點數（含洞察）→ 平手 */
 function stepMatchup(g){
   if(g.phase!=='ROLLED')return false;
-  g.P.forEach(p=>{if(p.hp>0&&p.drew!==g.round){const before=p.hand.length;draw(g,p,CONFIG.DRAW_PER_ROUND);p.drew=g.round;sortHand(p,before);}});
+  /* 每回合抽 2 張，加上一回合技能累積的「下回合多抽」 */
+  g.P.forEach(p=>{if(p.hp>0&&p.drew!==g.round){const before=p.hand.length,extra=p.pendingDraw||0;draw(g,p,CONFIG.DRAW_PER_ROUND+extra);p.pendingDraw=0;p.drew=g.round;p.drewExtra=extra;sortHand(p,before);}});
   const r=g.rep,[a,b]=r.roll,base=baseMatchup(a.stance,b.stance);
   r.tie=g.P.map((p,i)=>tieValue(p,r.roll[i].point));
   if(base!==0){r.winner=base>0?0:1;r.reason='stance';}
@@ -817,15 +819,15 @@ function stepResolve(g){
   /* 減傷技能（結算效果） */
   bids.forEach(id=>{
     if(id==='k03')heal(L,2,id,'吐納');
-    if(id==='k06'){const got=draw(g,L,1);sk(`${L.label}「側踢」拉開距離：抽 ${got} 張`);}
+    if(id==='k06'){L.pendingDraw=(L.pendingDraw||0)+1;sk(`${L.label}「側踢」拉開距離：下回合多抽 1 張`);}
     if(id==='k07'){W.next.point-=1;sk(`${L.label}「抱摔」纏抱：${W.label} 下回合點數骰 −1`);}
     if(id==='k08')hurt(W,2,id,'格擋反擊');
     if(id==='k09')hurt(W,4,id,'以攻代守');
-    if(id==='k10'){const got=draw(g,L,1);sk(`${L.label}「迴旋踢」旋身：抽 ${got} 張`);}
+    if(id==='k10'){L.pendingDraw=(L.pendingDraw||0)+1;sk(`${L.label}「迴旋踢」旋身：下回合多抽 1 張`);}
     if(id==='k11'){W.next.point-=1;sk(`${L.label}「過肩摔」反摔：${W.label} 下回合點數骰 −1`);}
     if(id==='k12'){const v=Math.floor(Math.min(bl,raw)/2);if(v>0)hurt(W,v,id,'鐵山反震');}});
   r.damage=taken;
-  if(r.play.draws){const got=draw(g,W,r.play.draws);r.drew=got;r.lines.push(`${W.label} 升冪抽卡：抽 ${got} 張${got<r.play.draws?'（手牌已達上限）':''}`);}
+  if(r.play.draws){W.pendingDraw=(W.pendingDraw||0)+r.play.draws;r.drew=r.play.draws;r.lines.push(`${W.label} 升冪抽卡：下回合多抽 ${r.play.draws} 張`);}
   finishRound(g);return true;
 }
 function finishRound(g){
