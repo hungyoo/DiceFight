@@ -205,12 +205,12 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fdie.pick{box-shadow:0 0 0 3px #ffd400,0 0 14px #ffd400;transform:scale(1.15)}.fdie.drop{opacity:.3;text-decoration:line-through;transform:scale(.85)}
 .fhand{position:absolute;left:130px;right:120px;bottom:6px;display:flex;justify-content:center;align-items:flex-end;z-index:3}
 .fhand.rps{gap:18px;bottom:14px}
-.fslot{position:relative;margin:0 -4px;padding:0;border:0;background:none;cursor:pointer;transition:transform .15s;font:inherit}
+.fslot{position:relative;margin:0;padding:0;border:0;background:none;cursor:pointer;transition:transform .15s;font:inherit}
 .fslot.on{transform:translateY(-10px);z-index:3}
 .fhand.drawing .fslot:not(.fdraw){transition:none}
 .fdraw{animation:fdraw 1.1s cubic-bezier(.2,.8,.25,1) both;z-index:4}
 @keyframes fdraw{0%{transform:translate(var(--dx,-300px),40px) rotate(-12deg) scale(.6);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
-.fslot:not(.idle):not(:disabled):hover{transform:translateY(-18px);z-index:4}
+.fslot:not(.idle):not(:disabled):hover{transform:translateY(-18px);z-index:5}
 .fslot:not(.idle):not(:disabled):hover .fcard{box-shadow:0 0 0 2px #fff,0 0 16px 4px var(--fc),0 8px 14px #000b}
 .fslot.on .fcard{box-shadow:0 0 0 2px #ffd400,0 0 12px 2px #ffd40088}
 .finfo.empty{display:none}.finfo.revi{position:static;margin:6px auto 0;max-width:620px}
@@ -303,7 +303,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 <section id="s-rules" class="screen band hide"><div class="wrap">
   <div class="topbar"><h2>遊戲規則</h2><button data-act="go" data-to="hub">返回主畫面</button></div>
   <div class="rules">
-    <div><h3>勝利條件</h3><p>雙方各 50 HP，對手 HP 歸零即獲勝。每回合猜拳結果出來後，雙方各抽 2 張牌（手牌上限 7 張，滿了就不再抽）。</p>
+    <div><h3>勝利條件</h3><p>雙方各 50 HP，對手 HP 歸零即獲勝。每回合猜拳結果出來後，雙方各抽 2 張牌（手牌沒有上限）。</p>
       <h3>出拳與擲骰</h3><p>每回合雙方先<b>暗中選擇出拳</b>（✌️／✊／✋），一起揭曉後，再各擲一顆<b>點數骰</b>（1~6）。兩人同機對戰時，畫面會提示換人選拳。</p></div>
     <div><h3>姿態對決</h3><p>就像猜拳：✌️ 克 ✋，✋ 克 ✊，✊ 克 ✌️。贏的一方成為<b>進攻方</b>，輸的一方成為<b>防守方</b>。</p><p>姿態相同時比點數骰，高者為進攻方；點數也相同則平手，雙方都不出牌。</p></div>
     <div><h3>出牌</h3><p>進攻方用自己的<b>點數骰當預算</b>出牌：可以打出多張技能卡，技能點數加總不能超過預算，出牌順序自己決定，也可以不出。每張卡造成它的傷害。</p>
@@ -514,7 +514,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 <script id="engine">
 /* ====== 可調整參數（集中管理） ====== */
 const CONFIG={HP:50,TEAM_HP:{1:50,2:25,3:20}, /* 每位角色的 HP 依隊伍人數而定 */
-  DECK_SIZE:30,MAX_COPIES:3,START_HAND:5,DRAW_PER_ROUND:2,HAND_LIMIT:7,DIE_SIDES:6,
+  DECK_SIZE:30,MAX_COPIES:3,START_HAND:5,DRAW_PER_ROUND:2,HAND_LIMIT:Infinity,DIE_SIDES:6,
   /* 姿態骰：D6 對應三種姿態，各 1/3 */
   STANCE_FACES:{1:'atk',2:'atk',3:'grb',4:'grb',5:'def',6:'def'},
   MIN_CHAIN:2, /* 升冪至少要 1→2 兩張 */
@@ -552,8 +552,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.9.1';
+const VERSION='5.9.2';
 const CHANGELOG=[
+ {v:'5.9.2',date:'2026-12-14',prd:'專案 PRD',items:['手牌取消上限（原本 7 張）','手牌在原本的位置等距排列，張數變多時會互相重疊，不會超出手牌區']},
  {v:'5.9.1',date:'2026-12-14',prd:'專案 PRD',items:['回合流程改為：猜拳 → 抽牌（抽牌動畫）→ 出牌／減傷','猜拳階段的手牌是上回合留下的牌，抽到的新牌在攻守決定後才加入']},
  {v:'5.9.0',date:'2026-12-14',prd:'專案 PRD',items:['手牌固定依點數由小到大排列','回合開始播放抽牌動畫：新抽到的牌從左下牌庫滑到手牌中同點數的最右邊，之後才換成猜拳卡']},
  {v:'5.8.1',date:'2026-12-14',prd:'專案 PRD',items:['戰鬥畫面中央的操作說明（選猜拳卡、進攻、防守）只在第 1 回合顯示；之後只顯示傷害／減傷合計與錯誤提示']},
@@ -1183,16 +1184,20 @@ document.addEventListener('mouseover',e=>{const box=document.querySelector('#fig
   if(box.classList.contains('revi')){const b=e.target.closest('#fightStage .frev');const rv=b?{id:b.dataset.id,m:b.dataset.m}:F.rev;box.innerHTML=rv?fxInfo(rv.id,rv.m):'';box.classList.toggle('empty',!rv);return;}
   const sl=e.target.closest('#fightStage .fslot[data-h]');
   const id=sl?G.P[0].hand[+sl.dataset.h]:F.info;box.innerHTML=id?fxInfo(id):'';box.classList.toggle('empty',!id);});
+/* 手牌沒有上限：在固定的手牌區內等距排列，張數多時互相重疊（卡寬 84、手牌區寬約 590） */
+function fxGap(n){const W=590,C=84;return n<2?0:Math.min(4,(W-C)/(n-1)-C);}
 function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
   if(F.anim&&!F.draw)return '';
   if(F.draw){const el=Math.round(performance.now()-F.draw.t);
-    return `<div class="fhand drawing">${p.hand.map((id,h)=>`<div class="fslot idle${F.draw.idx.includes(h)?' fdraw':''}" style="animation-delay:-${el}ms">${fxCardHTML(id)}</div>`).join('')}</div>`;}
+    const gap=fxGap(p.hand.length);
+    return `<div class="fhand drawing">${p.hand.map((id,h)=>`<div class="fslot idle${F.draw.idx.includes(h)?' fdraw':''}" style="animation-delay:-${el}ms;margin-left:${h?gap:0}px">${fxCardHTML(id)}</div>`).join('')}</div>`;}
   if(ph==='CHOOSE'&&!F.peek){return `<div class="fhand rps">${RPS_ORDER.map(s=>`<button class="frps${F.sel===s?' on':''}" data-act="fxRps" data-s="${s}" aria-pressed="${F.sel===s}" aria-label="${TYPES[s].name}">${F.sel===s?'<span class="ford">✓</span>':''}<span class="face">${ICON[s]}</span><small>克 ${ICON[TYPES[s].beats]}</small></button>`).join('')}</div>`;}
   const mode=ph==='PLAY'&&r.winner===0?'play':ph==='BLOCK'&&r.winner===1?'block':null;
   const bud=mode?r.roll[0].budget:null;
+  const gap=fxGap(p.hand.length);
   const cards=p.hand.map((id,h)=>{const k=seq.indexOf(h),dis=mode==='block'&&CARD[id].pts>bud;
-    return mode?`<button class="fslot${k>=0?' on':''}" data-act="fxCard" data-h="${h}" aria-pressed="${k>=0}" ${dis?'disabled':''}>${k>=0?`<span class="ford">${k+1}</span>`:''}${fxCardHTML(id)}</button>`:`<div class="fslot idle">${fxCardHTML(id)}</div>`;}).join('');
-  if(ph==='ROUND_END'||ph==='GAME_OVER'){return `<div class="fhand">${p.hand.map(id=>`<div class="fslot idle">${fxCardHTML(id)}</div>`).join('')}</div>`;}
+    return mode?`<button class="fslot${k>=0?' on':''}" style="margin-left:${h?gap:0}px" data-act="fxCard" data-h="${h}" aria-pressed="${k>=0}" ${dis?'disabled':''}>${k>=0?`<span class="ford">${k+1}</span>`:''}${fxCardHTML(id)}</button>`:`<div class="fslot idle" style="margin-left:${h?gap:0}px">${fxCardHTML(id)}</div>`;}).join('');
+  if(ph==='ROUND_END'||ph==='GAME_OVER'){const gap=fxGap(p.hand.length);return `<div class="fhand">${p.hand.map((id,h)=>`<div class="fslot idle" style="margin-left:${h?gap:0}px">${fxCardHTML(id)}</div>`).join('')}</div>`;}
   const info=mode?`<div class="finfo${F.info?'':' empty'}" aria-live="polite">${F.info?fxInfo(F.info):''}</div>`:'';
   return `${info}<div class="fhand">${cards||'<span class="fnone">沒有手牌</span>'}</div>`;}
 function fxButtons(){const g=G,r=g.rep,ph=g.phase;let b='';
