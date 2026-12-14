@@ -225,6 +225,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fcenter.anim{top:120px}.fcenter.anim .fmsg.big{margin-top:12px}
 .fnone{font-size:12px;color:#aaa}
 .fbud{position:absolute;left:12px;bottom:66px;width:96px;height:44px;background:#1b1622;border:2px solid #b9a6ff;border-radius:8px;color:#fff;display:flex;align-items:center;justify-content:center;gap:6px;transform:skewX(-10deg);z-index:3}
+.fbud{flex-wrap:wrap}.fbx{position:absolute;top:-16px;right:-4px;font-size:10px;font-weight:800;background:#2fbf5b;color:#fff;border-radius:999px;padding:1px 7px;transform:skewX(10deg);animation:pin .3s}
 .fbud small{font-size:10px;color:#cbbfe6}.fbud b{font-size:22px}
 .fpile{position:absolute;left:12px;bottom:8px;display:grid;gap:3px;z-index:3}.fpile span,.fpile button{font:inherit;font-size:11px;font-weight:700;color:#fff;background:#1b1622cc;border:1.5px solid #ffffff44;border-radius:6px;padding:2px 8px}
 .fpile button{cursor:pointer;background:#3a2f4a}
@@ -531,8 +532,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.7.0';
+const VERSION='5.7.1';
 const CHANGELOG=[
+ {v:'5.7.1',date:'2026-12-14',prd:'專案 PRD',items:['修正：升冪觸發「點數預算 +1」時，左側點數框現在會跟著加上去，並標示「升冪 +N」']},
  {v:'5.7.0',date:'2026-12-14',prd:'專案 PRD',items:['核心規則：角色新增基礎攻擊／基礎防禦，有出牌的回合加一次（沒出牌為 0）','基礎值：赤羽 5/5、黑雲魔物 2/1、影觸 2/1、黑暗魔王 3/3','所有技能卡攻擊、防禦各 −1（最低 1）','戰鬥畫面血條下方顯示雙方基礎攻防']},
  {v:'5.6.1',date:'2026-12-14',prd:'專案 PRD',items:['戰鬥畫面不再顯示黑雲魔物的特性標籤（出拳策略改用主角技能「觀察」查看）']},
  {v:'5.6.0',date:'2026-12-14',prd:'專案 PRD',items:['戰鬥畫面新增主角技能「觀察」：牌庫、棄牌右邊的 👁 按鈕，按下去可以看到怪物的出拳策略']},
@@ -1144,8 +1146,10 @@ function fxButtons(){const g=G,r=g.rep,ph=g.phase;let b='';
   else if(ph==='RESOLVE'&&r.winner===1)b=`<button class="fbtn go" data-act="fxAct">行動</button>`;
   else if(ph==='ROUND_END')b=`<button class="fbtn go" data-act="fxNext">下一回合</button>`;
   const bud=r&&r.roll&&ph!=='CHOOSE'&&F.anim!=='throw'?r.roll[0].budget:null;
-  const used=bud!=null?(ph==='PLAY'?evalPlay(g,0,seq).spent:ph==='BLOCK'?evalBlock(g,0,seq).spent:0):null;
-  return `<div class="fbud" title="點數：已用 / 預算"><small>點數</small><b>${bud==null?'?':`${used}/${bud}`}</b></div>
+  const pev=bud!=null&&ph==='PLAY'?evalPlay(g,0,seq):null;
+  const used=bud!=null?(pev?pev.spent:ph==='BLOCK'?evalBlock(g,0,seq).spent:0):null;
+  const total=pev?pev.budget:bud,extra=total!=null&&bud!=null?total-bud:0;
+  return `<div class="fbud" title="點數：已用 / 預算"><small>點數</small><b>${bud==null?'?':`${used}/${total}`}</b>${extra>0?`<span class="fbx">升冪 +${extra}</span>`:''}</div>
     <div class="fpile"><span>牌庫 ${g.P[0].drawPile.length}</span><span>棄牌 ${g.P[0].discard.length}</span></div>
     <button class="fobs" data-act="fxTip" data-k="obs" aria-pressed="${F.tip==='obs'}" aria-label="主角技能：觀察"><span>👁</span><small>觀察</small></button>${fxObsHTML()}
     <div class="fside"><button class="ficn" data-act="fxPanel" data-p="menu" aria-label="選單">⚙</button>${ph==='CHOOSE'&&!F.anim?`<button class="ficn peek" data-act="fxPeek" aria-pressed="${F.peek}">${F.peek?'收起':'手牌'}</button>`:''}</div>
@@ -1258,6 +1262,7 @@ function renderHub(){
 function fitStage(){const sc=Math.min(innerWidth/844,innerHeight/390);document.querySelectorAll('.stage').forEach(e=>e.style.transform=`translate(-50%,-50%) scale(${sc})`);}
 addEventListener('resize',fitStage);
 window.__story=()=>story&&{id:lineOf(story.i).id,typing:stUI.typing!==null}; /* 測試用 */
+window.__G=()=>G;window.__rf=()=>renderFight(); /* 測試用 */
 function storyAct(a,d){
   if(a==='stNew'){story=newStory();stUI={typing:null,shown:0,auto:false,log:false,card:false,end:false,lastI:-1};saveStory();show('story');typeLine();return true;}
   if(a==='stCont'){story=loadStory();stUI={typing:null,shown:0,auto:false,log:false,card:false,end:false,lastI:-1};show('story');typeLine();return true;}
