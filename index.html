@@ -159,7 +159,15 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fmon.fading .ftr:not(.fold){animation:fmIn 2.4s ease-in-out both}.fmon .fold{animation:fmOut 2.4s ease-in-out both}
 @keyframes fmIn{0%,25%{opacity:0;filter:brightness(2.5) blur(4px)}100%{opacity:1;filter:none}}
 @keyframes fmOut{0%{opacity:1}70%,100%{opacity:0;filter:brightness(2.5) blur(4px)}}
-.hit{animation:fshake .45s}@keyframes fshake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.hit{animation:fshake .45s}
+.fmon.ko{animation:fkoM 1.4s ease-in forwards}.fstand.ko{animation:fkoP 1.4s ease-in forwards}
+@keyframes fkoM{0%{transform:none;opacity:1;filter:none}20%{transform:translateX(-10px);filter:brightness(2.2)}100%{transform:translateY(240px) scale(.9);opacity:0;filter:grayscale(1) brightness(.5)}}
+@keyframes fkoP{0%{transform:none;opacity:1}100%{transform:translateY(260px);opacity:0;filter:grayscale(1)}}
+.fko{position:absolute;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:6px;cursor:pointer;background:radial-gradient(ellipse at center,#000a 0%,transparent 70%)}
+.fko b{font-size:84px;font-weight:900;letter-spacing:.2em;padding-left:.2em;line-height:1;animation:fkoT .6s .5s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(.5s + var(--d));text-shadow:0 4px 0 #000,0 0 24px currentColor}
+.fko.win b{color:#ffd400}.fko.lose b{color:#9aa0b4}
+.fko small{font-size:13px;font-weight:800;color:#fffc;opacity:0;animation:fkoS .4s both;animation-delay:calc(1.2s + var(--d))}
+@keyframes fkoT{from{transform:scale(2.4);opacity:0}to{transform:none;opacity:1}}@keyframes fkoS{to{opacity:1}}@keyframes fshake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 .ftop{position:absolute;top:8px;width:380px;height:74px;color:#fff;z-index:2}.ftop.l{left:8px}.ftop.r{right:8px}
 .fhex{position:absolute;top:0;width:66px;height:66px;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:linear-gradient(#b9a6ff,#5a3fa0);padding:3px;box-sizing:border-box}
 .ftop.l .fhex{left:0}.ftop.r .fhex{right:0}
@@ -568,8 +576,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.12.3';
+const VERSION='5.13.0';
 const CHANGELOG=[
+ {v:'5.13.0',date:'2026-12-14',prd:'專案 PRD',items:['戰鬥結束時，HP 歸零的一方閃一下後往下沉並淡出，畫面中央出現大大的「勝利」或「敗北」','約 3 秒後或點一下畫面，才進入結果頁']},
  {v:'5.12.3',date:'2026-12-14',prd:'專案 PRD',items:['修正：點選卡牌時，回合數下方的猜拳結果不再重播進場動畫']},
  {v:'5.12.2',date:'2026-12-14',prd:'專案 PRD',items:['回合數下方的資訊：「攻擊」「防守」移到上方，下方是雙方出的拳，旁邊加上點數骰結果']},
  {v:'5.12.1',date:'2026-12-14',prd:'專案 PRD',items:['背景音樂音量降低 50%（音效音量不變）']},
@@ -1110,7 +1119,9 @@ function fxAdvance(){const g=G;if(!g)return;const r=g.rep;
   if(g.phase==='RESOLVE'&&!(r.winner===1&&!r.fxReady)){stepResolve(g);
     if(r.play&&r.play.ids&&r.play.ids.length){const dmg=r.damage?Math.max(...r.damage):0;MUSIC.sfx(dmg>0?'hit':'block');}}
   seq=[];F.info=null;
-  if(g.phase==='GAME_OVER'){saveMatch(g);renderFight();fxWait(CONFIG.GAME_OVER_MS,()=>{if(G===g){g.showOver=true;renderOverlay();}});return;}
+  if(g.phase==='GAME_OVER'){saveMatch(g);F.ko={t:performance.now()};renderFight();
+    /* 倒下動畫＋勝利／敗北字樣，約 3 秒或點一下畫面後進入結果頁 */
+    fxWait(3000,()=>fxKoNext(g));return;}
   renderFight();}
 function fxThrow(){const g=G;if(!g||g.phase!=='CHOOSE'||!F.sel)return;
   if(!stepChoose(g,[{stance:F.sel,sw:null},F.aiPick]))return;
@@ -1128,9 +1139,13 @@ function fxAction(){const g=G;if(!g||F.anim)return;const r=g.rep;
   else if(g.phase==='RESOLVE'&&r.winner===1){}
   else return;
   fxAdvance();}
+function fxKoHTML(){if(!F.ko||!G||G.phase!=='GAME_OVER')return '';const el=Math.round(performance.now()-F.ko.t),w=G.winner===0;
+  return `<div class="fko ${w?'win':'lose'}" data-act="fxKo" role="button" tabindex="0" aria-label="${w?'勝利':'敗北'}，點一下繼續" style="--d:-${el}ms"><b>${w?'勝利':'敗北'}</b><small>點一下繼續</small></div>`;}
+function fxKoNext(g){g=g||G;if(!g||G!==g||g.showOver||!F.ko)return;F.ko=null;clearTimeout(F.timer);g.showOver=true;renderFight();}
 function fxNext(){const g=G;if(!g||g.phase!=='ROUND_END')return;F.rev=null;if(nextRound(g))fxRound();}
 function fightAct(a,d){
   if(!G)return false;
+  if(a==='fxKo'){fxKoNext();return true;}
   if(a==='fxTutX'){F.say=null;F.tutOff=true;clearTimeout(F.tutTimer);renderFight();return true;}
   if(a==='fxRev'){F.rev=F.rev&&F.rev.id===d.id&&F.rev.m===d.m?null:{id:d.id,m:d.m};renderFight();return true;}
   if(a==='fxTip'){F.tip=F.tip===d.k?null:d.k;renderFight();return true;}
@@ -1180,7 +1195,8 @@ function fxTipHTML(side){const k=F.tip;if(!k||k==='obs'||(side===1)!==(k==='mon'
   return `<div class="ftip${side?' r':''}" role="tooltip"><b>${esc(t)}</b>${esc(d)}</div>`;}
 function fxStand(){const r=G.rep,end=G.phase==='ROUND_END'||G.phase==='GAME_OVER';
   const pose=end&&r.damage?(r.damage[0]>0?'嚴肅':r.damage[1]>0?'笑':'普通'):'普通';
-  const hit=i=>end&&r.damage&&r.damage[i]>0?' hit':'';
+  const ko=i=>G.phase==='GAME_OVER'&&G.P[i].hp<=0?' ko':'';
+  const hit=i=>(end&&r.damage&&r.damage[i]>0&&!ko(i)?' hit':'')+ko(i);
   /* 型態改變：舊圖淡出、新圖淡入（用負的 animation-delay 讓重繪時動畫不會重來） */
   const fd=F.fade&&F.fade.round===G.round?F.fade:null,el=fd?Math.round(performance.now()-fd.t):0;
   const fade=fd&&el<2400?`<img class="ftr mimg fold" src="${fd.from}" alt="" style="animation-delay:-${el}ms">`:'';
@@ -1272,7 +1288,7 @@ function fxPanel(){if(!F.panel)return '';
     <div class="flog">${G.log.filter(e=>typeof e==='object').map(e=>roundHTML(e,labels,false)).join('')}</div></div></div>`;}
 function renderFight(){if(!G||!$('#fightStage'))return;
   const st=$('#fightStage');st.classList.toggle('ended',G.phase==='ROUND_END'||G.phase==='GAME_OVER');
-  $('#fightStage').innerHTML=`<div class="fbg"${BATTLE_BG?` style="background-image:url('${BATTLE_BG}')"`:''}></div>${fxStand()}${fxTop()}${fxCenter()}${fxHand()}${fxButtons()}${fxPanel()}`;
+  $('#fightStage').innerHTML=`<div class="fbg"${BATTLE_BG?` style="background-image:url('${BATTLE_BG}')"`:''}></div>${fxStand()}${fxTop()}${fxCenter()}${fxHand()}${fxButtons()}${fxPanel()}${fxKoHTML()}`;
   if(G.rep&&G.rep.winner!=null&&!F.anim&&G.phase!=='CHOOSE')F.roleRound=G.round;
   /* 抽牌動畫：算出牌庫到每張新牌位置的水平距離 */
   if(F.draw){const sc=st.getBoundingClientRect().width/844,deck=st.querySelector('.fpile');const dx0=deck?deck.getBoundingClientRect().left:st.getBoundingClientRect().left;
