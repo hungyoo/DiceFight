@@ -160,13 +160,16 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 @keyframes fmIn{0%,25%{opacity:0;filter:brightness(2.5) blur(4px)}100%{opacity:1;filter:none}}
 @keyframes fmOut{0%{opacity:1}70%,100%{opacity:0;filter:brightness(2.5) blur(4px)}}
 .hit{animation:fshake .45s}
-.fmon.ko{animation:fkoM 1.4s ease-in forwards}.fstand.ko{animation:fkoP 1.4s ease-in forwards}
+.fmon.ko{animation:fkoM 1.2s ease-in forwards;animation-delay:var(--kd,0ms)}.fstand.ko{animation:fkoP 1.2s ease-in forwards;animation-delay:var(--kd,0ms)}
+/* 戰鬥結束：結算區、姿態資訊與怪物同時淡出 */
+#fightStage.kofade .fcenter,#fightStage.kofade .fstance,#fightStage.kofade .ftut{animation:fkoFade 1.2s ease-in forwards;animation-delay:var(--kd,0ms)}
+@keyframes fkoFade{to{opacity:0}}
 @keyframes fkoM{0%{transform:none;opacity:1;filter:none}20%{transform:translateX(-10px);filter:brightness(2.2)}100%{transform:translateY(240px) scale(.9);opacity:0;filter:grayscale(1) brightness(.5)}}
 @keyframes fkoP{0%{transform:none;opacity:1}100%{transform:translateY(260px);opacity:0;filter:grayscale(1)}}
-.fko{position:absolute;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:6px;cursor:pointer;background:radial-gradient(ellipse at center,#000a 0%,transparent 70%)}
-.fko b{font-size:84px;font-weight:900;letter-spacing:.2em;padding-left:.2em;line-height:1;animation:fkoT .6s .5s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(.5s + var(--d));text-shadow:0 4px 0 #000,0 0 24px currentColor}
+.fko{position:absolute;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:6px;cursor:pointer;background:radial-gradient(ellipse at center,#000a 0%,transparent 70%);animation:fkoS .3s both;animation-delay:calc(1.1s + var(--d))}
+.fko b{font-size:84px;font-weight:900;letter-spacing:.2em;padding-left:.2em;line-height:1;animation:fkoT .6s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(1.2s + var(--d));text-shadow:0 4px 0 #000,0 0 24px currentColor}
 .fko.win b{color:#ffd400}.fko.lose b{color:#9aa0b4}
-.fko small{font-size:13px;font-weight:800;color:#fffc;opacity:0;animation:fkoS .4s both;animation-delay:calc(1.2s + var(--d))}
+.fko small{font-size:13px;font-weight:800;color:#fffc;opacity:0;animation:fkoS .4s both;animation-delay:calc(1.9s + var(--d))}
 @keyframes fkoT{from{transform:scale(2.4);opacity:0}to{transform:none;opacity:1}}@keyframes fkoS{to{opacity:1}}@keyframes fshake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 .ftop{position:absolute;top:8px;width:380px;height:74px;color:#fff;z-index:2}.ftop.l{left:8px}.ftop.r{right:8px}
 .fhex{position:absolute;top:0;width:66px;height:66px;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:linear-gradient(#b9a6ff,#5a3fa0);padding:3px;box-sizing:border-box}
@@ -576,8 +579,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.13.1';
+const VERSION='5.13.2';
 const CHANGELOG=[
+ {v:'5.13.2',date:'2026-12-14',prd:'專案 PRD',items:['戰鬥結束：結算區與倒下的一方同時淡出（約 1.2 秒），淡出後才出現「勝利／敗北」，約 3 秒或點一下進入結果頁']},
  {v:'5.13.1',date:'2026-12-14',prd:'專案 PRD',items:['音樂與音效預設為靜音，按 🔇 開啟；開啟後會記住設定']},
  {v:'5.13.0',date:'2026-12-14',prd:'專案 PRD',items:['戰鬥結束時，HP 歸零的一方閃一下後往下沉並淡出，畫面中央出現大大的「勝利」或「敗北」','約 3 秒後或點一下畫面，才進入結果頁']},
  {v:'5.12.3',date:'2026-12-14',prd:'專案 PRD',items:['修正：點選卡牌時，回合數下方的猜拳結果不再重播進場動畫']},
@@ -1122,7 +1126,7 @@ function fxAdvance(){const g=G;if(!g)return;const r=g.rep;
   seq=[];F.info=null;
   if(g.phase==='GAME_OVER'){saveMatch(g);F.ko={t:performance.now()};renderFight();
     /* 倒下動畫＋勝利／敗北字樣，約 3 秒或點一下畫面後進入結果頁 */
-    fxWait(3000,()=>fxKoNext(g));return;}
+    fxWait(4200,()=>fxKoNext(g));return;}
   renderFight();}
 function fxThrow(){const g=G;if(!g||g.phase!=='CHOOSE'||!F.sel)return;
   if(!stepChoose(g,[{stance:F.sel,sw:null},F.aiPick]))return;
@@ -1289,6 +1293,7 @@ function fxPanel(){if(!F.panel)return '';
     <div class="flog">${G.log.filter(e=>typeof e==='object').map(e=>roundHTML(e,labels,false)).join('')}</div></div></div>`;}
 function renderFight(){if(!G||!$('#fightStage'))return;
   const st=$('#fightStage');st.classList.toggle('ended',G.phase==='ROUND_END'||G.phase==='GAME_OVER');
+  st.classList.toggle('kofade',!!F.ko);if(F.ko)st.style.setProperty('--kd',-Math.round(performance.now()-F.ko.t)+'ms');
   $('#fightStage').innerHTML=`<div class="fbg"${BATTLE_BG?` style="background-image:url('${BATTLE_BG}')"`:''}></div>${fxStand()}${fxTop()}${fxCenter()}${fxHand()}${fxButtons()}${fxPanel()}${fxKoHTML()}`;
   if(G.rep&&G.rep.winner!=null&&!F.anim&&G.phase!=='CHOOSE')F.roleRound=G.round;
   /* 抽牌動畫：算出牌庫到每張新牌位置的水平距離 */
