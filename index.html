@@ -179,9 +179,12 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fpop{position:absolute;top:20px;left:300px;font-weight:900;font-size:26px;line-height:1;color:#ff4d5e;text-shadow:0 2px 0 #000,0 0 8px #000;animation:fpop 1.4s ease-out forwards}.fpop.r{left:auto;right:300px}
 @keyframes fpop{0%{transform:translateY(8px) scale(.6);opacity:0}20%{transform:translateY(0) scale(1.2);opacity:1}100%{transform:translateY(-10px);opacity:1}}
 .fround{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:2;background:#14111c;border:2px solid #e9e4f3;color:#fff;padding:3px 18px;clip-path:polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%);display:flex;gap:4px;align-items:center;font-weight:800;font-size:13px}
-.fstance{position:absolute;top:53px;left:50%;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:6px;background:#14111ccc;border:1.5px solid #e9e4f366;border-radius:999px;padding:2px 10px;animation:pin .3s}
+.fstance{position:absolute;top:53px;left:50%;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:8px;background:#14111ccc;border:1.5px solid #e9e4f366;border-radius:12px;padding:4px 12px;animation:pin .3s}
 .fstance i{font-style:normal;font-size:18px;width:28px;height:24px;display:grid;place-items:center;border-radius:6px;background:#2a2036}.fstance i.w{background:#ffd400;box-shadow:0 0 8px #ffd400aa}
-.fstance .frole{font-size:12px;padding:1px 10px}
+.fstance .frole{font-size:11px;padding:0 10px;line-height:16px}.fstance .frole.none{visibility:hidden}
+.fsd{display:grid;justify-items:center;gap:3px}.fsr{display:flex;align-items:center;gap:4px}
+.fdie.s{width:22px;height:22px;line-height:22px;font-size:13px;border-radius:5px;box-shadow:0 2px 0 #0006}
+.fvs2{font-size:10px;font-weight:900;color:#ffd400;align-self:end;margin-bottom:6px}
 .fstance span{font-size:10px;font-weight:900;color:#ffd400}
 .fround b{font-size:24px;color:#ffd400;line-height:1}
 .ftut{position:absolute;top:84px;left:50%;transform:translateX(-50%);width:380px;z-index:3}
@@ -565,8 +568,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.12.1';
+const VERSION='5.12.2';
 const CHANGELOG=[
+ {v:'5.12.2',date:'2026-12-14',prd:'專案 PRD',items:['回合數下方的資訊：「攻擊」「防守」移到上方，下方是雙方出的拳，旁邊加上點數骰結果']},
  {v:'5.12.1',date:'2026-12-14',prd:'專案 PRD',items:['背景音樂音量降低 50%（音效音量不變）']},
  {v:'5.12.0',date:'2026-12-14',prd:'專案 PRD',items:['新增音效（即時合成）：擲骰的滾動聲與停下的喀聲、每張發牌的唰聲、攻擊命中的重擊聲、攻擊被完全擋下的金屬撞擊聲','音效與音樂共用靜音按鈕']},
  {v:'5.11.0',date:'2026-12-14',prd:'專案 PRD',items:['新增兩首 16 位元復古風背景音樂（即時合成）：劇情與主畫面是幽暗奇幻的 D 小調曲，戰鬥是恢宏的 E 小調曲','主畫面右上、劇情功能列、戰鬥左側 ⚙ 下方都有靜音按鈕 🔊／🔇，設定會記住','瀏覽器規定要點一下畫面後才會開始播放']},
@@ -1151,7 +1155,9 @@ function fxRole(i){const r=G.rep;if(!r||r.winner==null||F.anim==='throw'||G.phas
 /* 回合數下方顯示本回合雙方姿態（揭曉後才顯示） */
 function fxStanceHTML(){const r=G.rep;if(!r||!r.roll||G.phase==='CHOOSE'||F.anim==='throw'||F.anim==='rr1'||F.anim==='rr2'||r.winner===undefined)return '';
   const c=i=>`<i class="${r.winner===i?'w':''}" title="${esc(G.P[i].label)}：${TYPES[r.roll[i].stance].name}">${ICON[r.roll[i].stance]}</i>`;
-  return `<div class="fstance" aria-label="本回合姿態">${fxRole(0)}${c(0)}<span>VS</span>${c(1)}${fxRole(1)}</div>`;}
+  const d=i=>`<b class="fdie s" title="點數骰">${r.roll[i].point}</b>`;
+  const side=(i,inner)=>`<div class="fsd">${fxRole(i)||'<span class="frole none"></span>'}<div class="fsr">${inner}</div></div>`;
+  return `<div class="fstance" aria-label="本回合姿態與點數">${side(0,c(0)+d(0))}<span class="fvs2">VS</span>${side(1,d(1)+c(1))}</div>`;}
 function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story;
   const bar=(P,i)=>`<div class="fhp${i?' r':''}"><i style="width:${Math.max(0,P.hp/P.maxHp*100)}%"></i><b>${P.hp} / ${P.maxHp}</b></div>`;
   const pop=i=>{const r=G.rep,d=r&&r.damage&&(G.phase==='ROUND_END'||G.phase==='GAME_OVER')?r.damage[i]:0;return d?`<span class="fpop${i?' r':''}">-${d}</span>`:'';};
