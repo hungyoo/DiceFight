@@ -68,9 +68,9 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 @media(max-width:600px){.hero .f1,.hero .f2{opacity:.35}}
 </style>
 <style>
-/* ===== 劇情模式：手機橫式舞台（844×390 為基準，依視窗等比縮放） ===== */
+/* ===== 劇情模式：手機橫式舞台（16:9，844×475 為基準，依視窗等比縮放） ===== */
 .stagewrap{position:fixed;inset:0;background:#07060a;overflow:hidden;z-index:5}
-.stage{position:absolute;left:50%;top:50%;width:844px;height:390px;transform-origin:center;overflow:hidden;background:#000;color:#fff;font-family:inherit;user-select:none;-webkit-user-select:none}
+.stage{position:absolute;left:50%;top:50%;width:844px;height:475px;transform-origin:center;overflow:hidden;background:#000;color:#fff;font-family:inherit;user-select:none;-webkit-user-select:none}
 .rotate{display:none}
 @media (orientation:portrait) and (max-width:700px){.rotate{display:block;position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#bbb;font-size:14px}}
 .bg{position:absolute;inset:0;transition:opacity .6s}
@@ -86,7 +86,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .bg-exit{background:radial-gradient(circle at 50% 42%,#fff8e0 0%,#c9b98a 9%,#2a2232 34%,#06050a 75%)}
 .bg .mote{position:absolute;width:3px;height:3px;border-radius:50%;background:#b9a6ff;opacity:.5;animation:float 6s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-14px);opacity:.15}}
-.por{position:absolute;bottom:0;height:330px;transition:filter .25s,opacity .4s,transform .25s;filter:brightness(.55) saturate(.8);pointer-events:none}
+.por{position:absolute;bottom:0;height:410px;transition:filter .25s,opacity .4s,transform .25s;filter:brightness(.55) saturate(.8);pointer-events:none}
 .por.on{filter:none}.por.l{left:18px}.por.r{right:22px}
 .por.enter{animation:pin .45s ease-out}@keyframes pin{from{opacity:0;transform:translateY(16px)}}
 .por.v-驚訝{animation:hop .35s}.por.v-笑{animation:hop .5s}@keyframes hop{40%{transform:translateY(-12px)}}
@@ -98,7 +98,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .ov .ovbox .ftr.mimg{width:150px;height:100px}
 .pl .ftr.mimg{width:84px;height:70px}
 .advhead .ftr.mimg,.advinfo .ftr.mimg{width:120px;height:80px}
-.smon{position:absolute;left:50%;bottom:96px;width:190px;transform:translateX(-50%);opacity:.95;animation:mon 3s ease-in-out infinite;pointer-events:none}
+.smon{position:absolute;left:50%;bottom:130px;width:190px;transform:translateX(-50%);opacity:.95;animation:mon 3s ease-in-out infinite;pointer-events:none}
 .smon .ftr{width:100%;height:auto}@keyframes mon{50%{transform:translateX(-50%) scale(1.05)}}
 .tbox{position:absolute;left:24px;right:24px;bottom:14px;min-height:96px;background:#0d0b12e6;border:2px solid #ffffff2e;border-radius:12px;padding:20px 22px 14px;cursor:pointer}
 .tbox.nar{background:#000000c4;border-color:#ffffff1a;font-style:normal}
@@ -125,8 +125,8 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 /* 主畫面 */
 .hub .logo{z-index:2;position:absolute;top:14px;left:18px;font-weight:900;font-size:22px;letter-spacing:.06em;text-shadow:0 2px 0 #000}
 .hub .logo{line-height:1.15}.hub .logo small{display:block;margin-top:4px;font-size:11px;font-weight:600;letter-spacing:.1em;color:#ffffffaa}
-.hub .hubhero{position:absolute;left:0;bottom:0;height:300px}
-.hub .bub{position:absolute;left:236px;top:104px;background:#fff;color:#141414;font-weight:700;font-size:14px;padding:10px 14px;border-radius:14px;max-width:190px;line-height:1.5}
+.hub .hubhero{position:absolute;left:0;bottom:0;height:380px}
+.hub .bub{position:absolute;left:280px;top:120px;background:#fff;color:#141414;font-weight:700;font-size:14px;padding:10px 14px;border-radius:14px;max-width:190px;line-height:1.5}
 .hub .bub:before{content:"";position:absolute;left:-10px;top:22px;border:8px solid transparent;border-right:12px solid #fff;border-left:0}
 .hub .chap{position:absolute;right:22px;top:58px;width:330px;background:#0d0b12d9;border:2px solid #ffffff3a;border-radius:14px;padding:16px 18px}
 .hub .chap .k{font-size:12px;color:#ffd400;font-weight:800;letter-spacing:.1em}
@@ -150,8 +150,8 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 #fightStage{background:#0b0910;font-family:inherit}
 .fbg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,#2a2036 0%,#120d1a 50%,#050307 100%) center/cover no-repeat}
 .fbg:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 60%,#000a)}
-.fstand{position:absolute;left:22px;bottom:30px;height:270px;filter:drop-shadow(0 6px 10px #000a)}
-.fmon{position:absolute;right:14px;top:82px;width:330px;height:220px;display:grid;place-items:center}
+.fstand{position:absolute;left:22px;bottom:40px;height:340px;filter:drop-shadow(0 6px 10px #000a)}
+.fmon{position:absolute;right:14px;top:96px;width:380px;height:270px;display:grid;place-items:center}
 .fmon .ftr{width:100%!important;height:100%!important}
 .fmon.fading{position:absolute}.fmon.fading .ftr{position:absolute;inset:0}
 .fmon.fading .ftr:not(.fold){animation:fmIn 2.4s ease-in-out both}.fmon .fold{animation:fmOut 2.4s ease-in-out both}
@@ -557,8 +557,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.9.6';
+const VERSION='5.10.0';
 const CHANGELOG=[
+ {v:'5.10.0',date:'2026-12-14',prd:'專案 PRD',items:['畫面比例改為 16:9 橫式（基準 844×475），主畫面、劇情、戰鬥都依視窗等比縮放','配合較高的畫面，角色立繪、怪物圖與主畫面主角放大']},
  {v:'5.9.6',date:'2026-12-14',prd:'專案 PRD',items:['角色基礎攻防移到名字旁：左邊角色放在名字右邊，右邊角色放在名字左邊']},
  {v:'5.9.5',date:'2026-12-14',prd:'專案 PRD',items:['「攻擊」「防守」標籤移到回合數下方，放在雙方姿態的左右兩側','手牌重疊時，已選的卡不再蓋住右邊的卡；選擇順序數字移到卡片左上方，重疊時也看得到']},
  {v:'5.9.4',date:'2026-12-14',prd:'專案 PRD',items:['戰鬥畫面回合數下方顯示本回合雙方的姿態（左赤羽、右敵方，黃底為進攻方），猜拳揭曉後出現']},
@@ -1339,7 +1340,7 @@ function renderHub(){
       <div class="row" style="gap:8px">${going?`<button class="big" data-act="stCont">繼續</button><button data-act="stNew">從頭開始</button>`:`<button class="big" data-act="stNew">${sv&&sv.cleared?'重新遊玩':'開始'}</button>`}</div></div>
     <div class="menu"><button data-act="go" data-to="cards">卡牌資料</button><button data-act="go" data-to="rules">遊戲規則</button></div></div>`;
 }
-function fitStage(){const sc=Math.min(innerWidth/844,innerHeight/390);document.querySelectorAll('.stage').forEach(e=>e.style.transform=`translate(-50%,-50%) scale(${sc})`);}
+function fitStage(){const sc=Math.min(innerWidth/844,innerHeight/475);document.querySelectorAll('.stage').forEach(e=>e.style.transform=`translate(-50%,-50%) scale(${sc})`);}
 addEventListener('resize',fitStage);
 window.__story=()=>story&&{id:lineOf(story.i).id,typing:stUI.typing!==null}; /* 測試用 */
 window.__G=()=>G;window.__rf=()=>renderFight(); /* 測試用 */
