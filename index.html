@@ -206,9 +206,9 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fslot:not(.idle):not(:disabled):hover{transform:translateY(-18px);z-index:4}
 .fslot:not(.idle):not(:disabled):hover .fcard{box-shadow:0 0 0 2px #fff,0 0 16px 4px var(--fc),0 8px 14px #000b}
 .fslot.on .fcard{box-shadow:0 0 0 2px #ffd400,0 0 12px 2px #ffd40088}
-.finfo.empty{display:none}.finfo.revi{bottom:auto;top:282px;z-index:6}
+.finfo.empty{display:none}.finfo.revi{position:static;margin:6px auto 0;max-width:620px}
 .frev{padding:0;border:0;background:none;cursor:pointer;font:inherit;transition:transform .15s;border-radius:8px}
-.frev:hover{transform:translateY(-6px)}.frev:hover .fcard,.frev.on .fcard{box-shadow:0 0 0 2px #fff,0 0 12px 3px var(--fc)}.finfo.rpsi{bottom:166px}.fslot:disabled{opacity:.35;cursor:not-allowed}.fslot.idle{cursor:default}
+.frev:hover{transform:translateY(-6px)}.frev:hover .fmic,.frev.on .fmic{box-shadow:0 0 0 2px #fff,0 0 10px 3px var(--fc)}.finfo.rpsi{bottom:166px}.fslot:disabled{opacity:.35;cursor:not-allowed}.fslot.idle{cursor:default}
 .ford{position:absolute;top:-7px;right:6px;z-index:2;width:22px;height:22px;border-radius:50%;background:#ffd400;color:#141414;font-weight:900;font-size:13px;line-height:22px;border:2px solid #141414;text-align:center}
 .fcard{position:relative;width:84px;height:116px;border-radius:9px;border:3px solid var(--fc);background:#14111c;color:#fff;overflow:hidden;box-shadow:0 4px 10px #000b;text-align:left;box-sizing:border-box}
 .fcard.p1{--fc:#2fbf5b}.fcard.p2{--fc:#9b59ff}.fcard.p3{--fc:#ff3b5c}
@@ -220,8 +220,16 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fcard.mini{width:52px;height:72px;border-width:2px}.fcard.mini .fname{font-size:9px;left:18px;top:2px}.fcard.mini .fpts{width:16px;height:16px;font-size:10px;line-height:16px}
 .fcard.mini .fart{inset:18px 3px 15px}.fcard.mini .ficon{font-size:18px}.fcard.mini .fstat{font-size:8px;bottom:1px}
 .finfo{position:absolute;left:130px;right:120px;bottom:152px;z-index:3;background:#000c;color:#eee;border-radius:8px;padding:4px 10px;font-size:11px;line-height:1.5;text-align:center}.finfo b{color:#ffd400}
-.freveal{display:flex;gap:10px;align-items:center;justify-content:center;background:#000a;border-radius:10px;padding:6px 10px;animation:pin .35s}
-.fgrp{display:grid;gap:4px;justify-items:center;min-width:120px}
+.freveal{display:grid;grid-template-columns:1fr 44px 1fr;gap:8px;align-items:center;background:linear-gradient(90deg,transparent,#000b 25%,#000b 75%,transparent);border-radius:10px;padding:6px 0;animation:pin .35s}
+#fightStage.ended .fcenter{width:760px}
+.fgrp.l{justify-items:end}.fgrp.r{justify-items:start}
+.fgrp .frow{display:grid;grid-template-columns:repeat(4,auto);gap:4px}.fgrp.l .frow{direction:rtl}.fgrp.l .frow>*{direction:ltr}
+.fvs{text-align:center}
+.fmic{display:grid;justify-items:center;align-content:center;gap:1px;width:44px;height:40px;border-radius:7px;border:2px solid var(--fc);background:#14111c;color:#fff;box-sizing:border-box}
+.fmic.p1{--fc:#2fbf5b}.fmic.p2{--fc:#9b59ff}.fmic.p3{--fc:#ff3b5c}
+.fmic b{width:16px;height:16px;line-height:16px;font-size:11px;background:var(--fc);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);text-align:center}
+.fmic i{font-style:normal;font-size:10px;font-weight:800;white-space:nowrap}
+.fgrp{display:grid;gap:4px}
 .frtag{font-size:12px;font-weight:900;color:#141414;border-radius:6px;padding:1px 12px;border:1.5px solid #141414}.frtag.atk{background:#ffd400}.frtag.def{background:#c8c8c8}.frow{display:flex;gap:3px}.flab{font-size:11px;font-weight:800;white-space:nowrap}.flab b{color:#ffd400;font-size:15px}
 #fightStage.ended .fhand{transform:translateY(64px);opacity:.55;transition:transform .3s}
 #fightStage.ended .fcenter{top:118px}
@@ -535,8 +543,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.7.3';
+const VERSION='5.7.4';
 const CHANGELOG=[
+ {v:'5.7.4',date:'2026-12-14',prd:'專案 PRD',items:['結算區卡片縮小為約一半，只顯示點數與名稱','VS 固定在畫面正中央，我方的牌往左、敵方的牌往右延伸，一排最多 4 張']},
  {v:'5.7.3',date:'2026-12-14',prd:'專案 PRD',items:['回合結算區：我方的牌固定在左邊、敵方固定在右邊，下方標示「攻擊方」（黃底黑字）或「防守方」（灰底黑字）']},
  {v:'5.7.2',date:'2026-12-14',prd:'專案 PRD',items:['回合結算時，滑鼠移到中央揭曉的卡片上（或手指點一下）會顯示詳細資訊：攻擊牌顯示傷害與升冪、出牌技能，減傷牌顯示減傷與減傷技能']},
  {v:'5.7.1',date:'2026-12-14',prd:'專案 PRD',items:['修正：升冪觸發「點數預算 +1」時，左側點數框現在會跟著加上去，並標示「升冪 +N」']},
@@ -1123,9 +1132,9 @@ function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=fxTut();let h='';
     if(r.winner==null)h=`<p class="fmsg big">平手</p><p class="fsub">雙方都沒有出牌</p>`;
     else{const atk=r.play?r.play.ids:[],blk=r.block?r.block.ids:[],W=r.winner;
       const grp=(i)=>{const isAtk=W===i,ids=isAtk?atk:blk,md=isAtk?'atk':'def',val=isAtk?`⚔ ${r.play?r.play.dmg:0}`:`🛡 ${r.block?r.block.value:0}`;
-        return `<div class="fgrp"><div class="flab">${i===0?'赤羽':esc(G.P[1].label)}　<b>${val}</b></div><div class="frow">${ids.length?ids.map(id=>`<button class="frev${F.rev&&F.rev.id===id&&F.rev.m===md?' on':''}" data-act="fxRev" data-id="${id}" data-m="${md}" aria-label="${esc(CARD[id].name)} 詳細資訊">${fxCardHTML(id,{mini:true})}</button>`).join(''):'<span class="fnone">沒有出牌</span>'}</div><span class="frtag ${md}">${isAtk?'攻擊方':'防守方'}</span></div>`;};
+        return `<div class="fgrp ${i?'r':'l'}"><div class="flab">${i===0?'赤羽':esc(G.P[1].label)}　<b>${val}</b></div><div class="frow">${ids.length?ids.map(id=>`<button class="frev${F.rev&&F.rev.id===id&&F.rev.m===md?' on':''}" data-act="fxRev" data-id="${id}" data-m="${md}" aria-label="${esc(CARD[id].name)} 詳細資訊"><span class="fmic p${CARD[id].pts}"><b>${CARD[id].pts}</b><i>${esc(CARD[id].name)}</i></span></button>`).join(''):'<span class="fnone">沒有出牌</span>'}</div><span class="frtag ${md}">${isAtk?'攻擊方':'防守方'}</span></div>`;};
       h=`<div class="freveal">${grp(0)}<span class="fvs">VS</span>${grp(1)}</div>
-        <p class="fsub">本回合損血：赤羽 <b>${r.damage?r.damage[0]:0}</b>・${esc(G.P[1].label)} <b>${r.damage?r.damage[1]:0}</b></p>`;}}
+        <p class="fsub">本回合損血：赤羽 <b>${r.damage?r.damage[0]:0}</b>・${esc(G.P[1].label)} <b>${r.damage?r.damage[1]:0}</b></p><div class="finfo revi${F.rev?'':' empty'}" aria-live="polite">${F.rev?fxInfo(F.rev.id,F.rev.m):''}</div>`;}}
   return `${tut}<div class="fcenter${F.anim?' anim':''}">${h}</div>`;}
 function fxRpsInfo(s){const lose=RPS_ORDER.find(t=>TYPES[t].beats===s);return `<b>${ICON[s]} ${TYPES[s].name}</b>　克制 ${ICON[TYPES[s].beats]}（贏了成為進攻方）　｜　被 ${ICON[lose]} 克制（輸了成為防守方）　｜　出一樣的拳就比點數骰`;}
 /* 技能說明依身分顯示：進攻方看升冪與出牌技能，防守方只看減傷技能 */
@@ -1144,7 +1153,7 @@ function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
   const bud=mode?r.roll[0].budget:null;
   const cards=p.hand.map((id,h)=>{const k=seq.indexOf(h),dis=mode==='block'&&CARD[id].pts>bud;
     return mode?`<button class="fslot${k>=0?' on':''}" data-act="fxCard" data-h="${h}" aria-pressed="${k>=0}" ${dis?'disabled':''}>${k>=0?`<span class="ford">${k+1}</span>`:''}${fxCardHTML(id)}</button>`:`<div class="fslot idle">${fxCardHTML(id)}</div>`;}).join('');
-  if(ph==='ROUND_END'||ph==='GAME_OVER'){const rv=F.rev;return `<div class="finfo revi${rv?'':' empty'}" aria-live="polite">${rv?fxInfo(rv.id,rv.m):''}</div><div class="fhand">${p.hand.map(id=>`<div class="fslot idle">${fxCardHTML(id)}</div>`).join('')}</div>`;}
+  if(ph==='ROUND_END'||ph==='GAME_OVER'){return `<div class="fhand">${p.hand.map(id=>`<div class="fslot idle">${fxCardHTML(id)}</div>`).join('')}</div>`;}
   const info=mode?`<div class="finfo${F.info?'':' empty'}" aria-live="polite">${F.info?fxInfo(F.info):''}</div>`:'';
   return `${info}<div class="fhand">${cards||'<span class="fnone">沒有手牌</span>'}</div>`;}
 function fxButtons(){const g=G,r=g.rep,ph=g.phase;let b='';
