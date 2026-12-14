@@ -840,7 +840,7 @@ function evalBlock(g,i,idxs){
     if(id==='k02')add(id,2);
     if(id==='k04'&&ost==='grb')add(id,3);
     if(id==='k05'&&ost==='atk')add(id,2);});
-  if(out.ids.length&&P.cur&&P.cur.blockMinus){const m=Math.min(out.block,P.cur.blockMinus);out.block-=m;out.sk.push(`崩勁影響：減傷 −${m}`);}
+  if(out.ids.length&&P.cur&&P.cur.blockMinus){const m=Math.min(out.block,P.cur.blockMinus);out.block-=m;out.sk.push(`「鐵山靠」出牌技能影響：減傷 −${m}`);}
   if(out.ids.length>1&&!out.ids.every((id,k)=>k===0||ascNext(CARD[out.ids[k-1]].pts,CARD[id].pts,k))){out.ok=false;out.reason='多張減傷必須依升冪順序：1→2、2→3、1→2→3（到 3 之後可再接 1）';}
   else if(out.spent>budget){out.ok=false;out.reason=`點數不足：已用 ${out.spent}，預算 ${budget}`;}
   return out;
