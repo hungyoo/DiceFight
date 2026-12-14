@@ -174,7 +174,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fround{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:2;background:#14111c;border:2px solid #e9e4f3;color:#fff;padding:3px 18px;clip-path:polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%);display:flex;gap:4px;align-items:center;font-weight:800;font-size:13px}
 .fround b{font-size:24px;color:#ffd400;line-height:1}
 .ftut{position:absolute;top:84px;left:50%;transform:translateX(-50%);width:380px;z-index:3}
-.ftut{cursor:pointer}.ftut .tutor{margin:0;padding:4px 9px;animation:pin .3s}.ftut .tutor img{width:30px;height:30px}.ftut .tutor p{font-size:12px}
+.ftut{cursor:pointer}.tutor.say{border-color:#ff3b5c;box-shadow:0 0 14px #ff3b5c88}.ftut .tutor{margin:0;padding:4px 9px;animation:pin .3s}.ftut .tutor img{width:30px;height:30px}.ftut .tutor p{font-size:12px}
 .fcenter{position:absolute;top:138px;left:50%;transform:translateX(-50%);width:400px;text-align:center;color:#fff;z-index:2}
 .fmsg{margin:4px 0;font-weight:800;font-size:15px;text-shadow:0 2px 4px #000}.fmsg.big{font-size:22px;color:#ffd400}
 .fsub{margin:2px 0;font-size:12px;color:#ddd;text-shadow:0 1px 3px #000}.fsub b{color:#ffd400;font-size:15px}
@@ -545,8 +545,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.7.5';
+const VERSION='5.7.6';
 const CHANGELOG=[
+ {v:'5.7.6',date:'2026-12-14',prd:'專案 PRD',items:['黑暗魔王 HP 降到 2/3 以下、進入第二階段時，下一回合開始赤羽會提醒：「小心！牠的型態改變了，或許出拳的規則也變了。」']},
  {v:'5.7.5',date:'2026-12-14',prd:'專案 PRD',items:['結算區小卡改為直式並顯示卡片圖片；點數與卡名做成和卡框同色的標籤，置中跨在卡片上緣']},
  {v:'5.7.4',date:'2026-12-14',prd:'專案 PRD',items:['結算區卡片縮小為約一半，只顯示點數與名稱','VS 固定在畫面正中央，我方的牌往左、敵方的牌往右延伸，一排最多 4 張']},
  {v:'5.7.3',date:'2026-12-14',prd:'專案 PRD',items:['回合結算區：我方的牌固定在左邊、敵方固定在右邊，下方標示「攻擊方」（黃底黑字）或「防守方」（灰底黑字）']},
@@ -1042,7 +1043,7 @@ let F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null
 const fxWait=(ms,f)=>{clearTimeout(F.timer);F.timer=setTimeout(f,FAST?0:ms);};
 function fightStart(){F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null};seq=[];fxPrep();show('fight');}
 function fxPrep(){const g=G;if(g&&g.phase==='CHOOSE'){F.aiPick=aiChoose(g,1);choice=[null,F.aiPick];chooser=0;F.sel=null;F.anim=null;seq=[];}}
-function fxRound(){if(!G)return;fxPrep();renderFight();}
+function fxRound(){if(!G)return;fxPrep();F.say=null;fxFormCheck();renderFight();}
 /* 推進 AI 的部分，直到需要玩家操作 */
 function fxAdvance(){const g=G;if(!g)return;const r=g.rep;
   if(g.phase==='PLAY'&&g.P[r.winner].ai){stepPlay(g,aiPlayChoice(g,r.winner));}
@@ -1069,7 +1070,7 @@ function fxAction(){const g=G;if(!g||F.anim)return;const r=g.rep;
 function fxNext(){const g=G;if(!g||g.phase!=='ROUND_END')return;F.rev=null;if(nextRound(g))fxRound();}
 function fightAct(a,d){
   if(!G)return false;
-  if(a==='fxTutX'){F.tutOff=true;clearTimeout(F.tutTimer);renderFight();return true;}
+  if(a==='fxTutX'){F.say=null;F.tutOff=true;clearTimeout(F.tutTimer);renderFight();return true;}
   if(a==='fxRev'){F.rev=F.rev&&F.rev.id===d.id&&F.rev.m===d.m?null:{id:d.id,m:d.m};renderFight();return true;}
   if(a==='fxTip'){F.tip=F.tip===d.k?null:d.k;renderFight();return true;}
   F.tip=null;
@@ -1112,7 +1113,12 @@ function fxStand(){const r=G.rep,end=G.phase==='ROUND_END'||G.phase==='GAME_OVER
   const hit=i=>end&&r.damage&&r.damage[i]>0?' hit':'';
   return `<img class="fstand${hit(0)}" src="art/Character/RedWind/RedWind_${pose}.webp" alt="赤羽"><div class="fmon${hit(1)}">${monsterArt(G.P[1].char,false)}</div>`;}
 /* 赤羽提示：每則顯示 10 秒後自動關閉，或點一下關閉；換成新提示時重新顯示 */
-function fxTut(){const t=tutorHTML();if(!t||F.anim)return '';
+/* 怪物變換型態時，赤羽出聲提醒（每場只提醒一次） */
+const FORM_CHANGE={m_lord:m=>m.hp<=m.maxHp*2/3};
+function fxFormCheck(){const g=G;if(!g)return;const m=g.P[1],f=FORM_CHANGE[m.char];
+  if(f&&!g.formSaid&&m.hp>0&&f(m)){g.formSaid=true;F.say='小心！牠的型態改變了，或許出拳的規則也變了。';}}
+function fxSayHTML(){return F.say?`<div class="tutor say"><img src="${RW_HEAD}" alt=""><p><b>赤羽</b>　${esc(F.say)}</p></div>`:'';}
+function fxTut(){const t=F.say?fxSayHTML():tutorHTML();if(!t||F.anim)return '';
   if(F.tutText!==t){F.tutText=t;F.tutOff=false;clearTimeout(F.tutTimer);F.tutTimer=setTimeout(()=>{if(F.tutText===t){F.tutOff=true;if(G)renderFight();}},10000);}
   return F.tutOff?'':`<div class="ftut" data-act="fxTutX" role="button" tabindex="0" aria-label="關閉提示">${t}</div>`;}
 function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=fxTut();let h='';
