@@ -241,7 +241,12 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fcard{position:relative;width:84px;height:116px;border-radius:9px;border:3px solid var(--fc);background:#14111c;color:#fff;overflow:hidden;box-shadow:0 4px 10px #000b;text-align:left;box-sizing:border-box}
 .fcard.p1{--fc:#2fbf5b}.fcard.p2{--fc:#9b59ff}.fcard.p3{--fc:#ff3b5c}
 .fpts{position:absolute;top:2px;left:2px;z-index:2;width:22px;height:22px;background:var(--fc);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);font-weight:900;font-size:14px;line-height:22px;text-align:center;color:#fff}
-.fname{position:absolute;top:4px;left:26px;right:2px;z-index:2;font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:clip;text-shadow:0 1px 2px #000}
+.fgem{position:absolute;top:6px;right:5px;z-index:3;width:10px;height:10px;transform:rotate(45deg);background:var(--gc);border:1.5px solid #fff;box-shadow:0 0 6px var(--gc)}
+.fgem.s{position:static;display:inline-block;width:7px;height:7px;border-width:1px;margin-left:3px;box-shadow:none}
+.fhand.tight .fslot .fgem{top:auto;bottom:22px;left:6px;right:auto}
+.fcard.mini .fgem{width:7px;height:7px;top:4px;right:3px}
+.fattr{display:inline-block;margin-left:6px;font-size:10px;font-weight:900;color:#141414;background:var(--gc);border-radius:4px;padding:0 5px;line-height:15px;vertical-align:1px}
+.fname{position:absolute;top:4px;left:26px;right:16px;z-index:2;font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:clip;text-shadow:0 1px 2px #000}
 .fhand.tight .fslot .fname{writing-mode:vertical-rl;text-orientation:upright;top:28px;left:3px;right:auto;width:16px;font-size:11px;line-height:16px;letter-spacing:-1px;background:#14111ccc;border-radius:4px;padding:2px 0}
 .fhand.tight .fslot .fart{left:22px}
 .fart{position:absolute;inset:26px 4px 22px;border-radius:5px;background:radial-gradient(circle,var(--fc) 0%,#1b1622 85%);display:grid;place-items:center;overflow:hidden}
@@ -558,18 +563,18 @@ const TYPES={atk:{label:'✌️',name:'剪刀',beats:'grb'},grb:{label:'✋',nam
 const ASC={dmg:'傷害 +',draw:'抽 ',pts:'點數預算 +',none:''};
 /* ====== 卡牌資料（與「DICE FIGHT 技能卡」表格 v4.0 分頁一致） ====== */
 const CARDS=[
- {id:'k01',name:'刺拳',pts:1,dmg:2,block:1,asc:'dmg',av:2,ps:'試探',pt:'本回合第一張打出時，傷害 +1',bs:'撥開',bt:'只用這一張減傷時，減傷 +2'},
- {id:'k02',name:'墊步',pts:1,dmg:1,block:2,asc:'draw',av:1,ps:'游走',pt:'本回合出牌 3 張以上時，傷害 +2',bs:'閃身',bt:'減傷 +2'},
- {id:'k03',name:'蓄氣',pts:1,dmg:1,block:1,asc:'pts',av:1,ps:'聚氣',pt:'下回合自己的點數骰 +1',bs:'吐納',bt:'回復 2 HP'},
- {id:'k04',name:'掃腿',pts:1,dmg:2,block:1,asc:'dmg',av:2,ps:'絆腳',pt:'有造成傷害時，對手下回合點數骰 −1（最低 1）',bs:'下盤防守',bt:'對手的姿態是「✋」時，減傷 +3'},
- {id:'k05',name:'直拳',pts:2,dmg:5,block:2,asc:'dmg',av:3,ps:'正面突破',pt:'自己的姿態是「✌️」時，傷害 +2',bs:'對拳',bt:'對手的姿態是「✌️」時，減傷 +2'},
- {id:'k06',name:'側踢',pts:2,dmg:4,block:3,asc:'draw',av:1,ps:'中段踢',pt:'本回合升冪成立時，傷害 +2',bs:'拉開距離',bt:'下回合多抽 1 張'},
- {id:'k07',name:'抱摔',pts:2,dmg:6,block:1,asc:'dmg',av:2,ps:'擒拿',pt:'自己的姿態是「✋」時，傷害 +3',bs:'纏抱',bt:'下回合對手的點數骰 −1（最低 1）'},
- {id:'k08',name:'架擋',pts:2,dmg:1,block:5,asc:'pts',av:1,ps:'穩架',pt:'回復 2 HP',bs:'格擋反擊',bt:'對手受到 2 點傷害'},
- {id:'k09',name:'重拳',pts:3,dmg:9,block:3,asc:'dmg',av:4,ps:'重擊',pt:'這次攻擊至少造成 4 點傷害',bs:'以攻代守',bt:'對手受到 4 點傷害'},
- {id:'k10',name:'迴旋踢',pts:3,dmg:8,block:4,asc:'draw',av:2,ps:'氣勢',pt:'靠姿態克制成為進攻方時，傷害 +2',bs:'旋身',bt:'下回合多抽 1 張'},
- {id:'k11',name:'過肩摔',pts:3,dmg:10,block:2,asc:'dmg',av:3,ps:'投摔',pt:'有造成傷害時，對手隨機棄 1 張手牌',bs:'反摔',bt:'下回合對手的點數骰 −1（最低 1）'},
- {id:'k12',name:'鐵山靠',pts:3,dmg:6,block:7,asc:'dmg',av:2,ps:'崩勁',pt:'下回合對手的減傷合計 −3',bs:'鐵山反震',bt:'被擋下的傷害有一半（無條件捨去）反彈給對手'}];
+ {id:'k01',attr:'agi',name:'刺拳',pts:1,dmg:2,block:1,asc:'dmg',av:2,ps:'試探',pt:'本回合第一張打出時，傷害 +1',bs:'撥開',bt:'只用這一張減傷時，減傷 +2'},
+ {id:'k02',attr:'agi',name:'墊步',pts:1,dmg:1,block:2,asc:'draw',av:1,ps:'游走',pt:'本回合出牌 3 張以上時，傷害 +2',bs:'閃身',bt:'減傷 +2'},
+ {id:'k03',attr:'tec',name:'蓄氣',pts:1,dmg:1,block:1,asc:'pts',av:1,ps:'聚氣',pt:'下回合自己的點數骰 +1',bs:'吐納',bt:'回復 2 HP'},
+ {id:'k04',attr:'tec',name:'掃腿',pts:1,dmg:2,block:1,asc:'dmg',av:2,ps:'絆腳',pt:'有造成傷害時，對手下回合點數骰 −1（最低 1）',bs:'下盤防守',bt:'對手的姿態是「✋」時，減傷 +3'},
+ {id:'k05',attr:'str',name:'直拳',pts:2,dmg:5,block:2,asc:'dmg',av:3,ps:'正面突破',pt:'自己的姿態是「✌️」時，傷害 +2',bs:'對拳',bt:'對手的姿態是「✌️」時，減傷 +2'},
+ {id:'k06',attr:'agi',name:'側踢',pts:2,dmg:4,block:3,asc:'draw',av:1,ps:'中段踢',pt:'本回合升冪成立時，傷害 +2',bs:'拉開距離',bt:'下回合多抽 1 張'},
+ {id:'k07',attr:'str',name:'抱摔',pts:2,dmg:6,block:1,asc:'dmg',av:2,ps:'擒拿',pt:'自己的姿態是「✋」時，傷害 +3',bs:'纏抱',bt:'下回合對手的點數骰 −1（最低 1）'},
+ {id:'k08',attr:'tec',name:'架擋',pts:2,dmg:1,block:5,asc:'pts',av:1,ps:'穩架',pt:'回復 2 HP',bs:'格擋反擊',bt:'對手受到 2 點傷害'},
+ {id:'k09',attr:'str',name:'重拳',pts:3,dmg:9,block:3,asc:'dmg',av:4,ps:'重擊',pt:'這次攻擊至少造成 4 點傷害',bs:'以攻代守',bt:'對手受到 4 點傷害'},
+ {id:'k10',attr:'agi',name:'迴旋踢',pts:3,dmg:8,block:4,asc:'draw',av:2,ps:'氣勢',pt:'靠姿態克制成為進攻方時，傷害 +2',bs:'旋身',bt:'下回合多抽 1 張'},
+ {id:'k11',attr:'tec',name:'過肩摔',pts:3,dmg:10,block:2,asc:'dmg',av:3,ps:'投摔',pt:'有造成傷害時，對手隨機棄 1 張手牌',bs:'反摔',bt:'下回合對手的點數骰 −1（最低 1）'},
+ {id:'k12',attr:'str',name:'鐵山靠',pts:3,dmg:6,block:7,asc:'dmg',av:2,ps:'崩勁',pt:'下回合對手的減傷合計 −3',bs:'鐵山反震',bt:'被擋下的傷害有一半（無條件捨去）反彈給對手'}];
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const DEFAULT_DECK={k01:3,k02:3,k03:3,k04:3,k05:3,k06:3,k07:3,k08:3,k09:2,k10:2,k11:1,k12:1};
 const CHARS=[
@@ -578,11 +583,14 @@ const CHARS=[
  {id:'arashi',name:'翠嵐',color:'#14946b',cls:'技巧',trait:'洞察',desc:'姿態相同比點數時，點數骰 +2'},
  {id:'gou',name:'橙鐵 剛',color:'#e07a1f',cls:'力量',trait:'鐵壁',desc:'減傷時，減傷合計 +3（每回合一次）'}];
 const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
+/* 卡片顏色屬性（之後的技能會用到）：力量紅、敏捷黃、技巧藍 */
+const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd400'},tec:{name:'技巧',color:'#2f8bff'}};
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.13.4';
+const VERSION='5.14.0';
 const CHANGELOG=[
+ {v:'5.14.0',date:'2026-12-14',prd:'專案 PRD',items:['技能卡新增顏色屬性：力量（紅）、敏捷（黃）、技巧（藍），之後的技能會用到','卡片右上角以屬性色的菱形寶石標示；技能說明列也顯示屬性']},
  {v:'5.13.4',date:'2026-12-14',prd:'專案 PRD',items:['修正：手牌很多、互相重疊時卡名會被蓋住；改為在每張卡露出的左側直排顯示卡名']},
  {v:'5.13.3',date:'2026-12-14',prd:'專案 PRD',items:['戰鬥結束時，最後一擊後先停 1 秒讓玩家看清結果，再開始淡出']},
  {v:'5.13.2',date:'2026-12-14',prd:'專案 PRD',items:['戰鬥結束：結算區與倒下的一方同時淡出（約 1.2 秒），淡出後才出現「勝利／敗北」，約 3 秒或點一下進入結果頁']},
@@ -1172,7 +1180,7 @@ function fightAct(a,d){
   return false;}
 /* ---------- 畫面 ---------- */
 function fxCardHTML(id,opt={}){const c=CARD[id],art=CARD_ART[id];
-  return `<div class="fcard p${c.pts}${opt.mini?' mini':''}"><span class="fpts">${c.pts}</span><span class="fname">${esc(c.name)}</span>
+  return `<div class="fcard p${c.pts}${opt.mini?' mini':''}"><span class="fpts">${c.pts}</span><span class="fname">${esc(c.name)}</span><i class="fgem" style="--gc:${ATTR[c.attr].color}" title="${ATTR[c.attr].name}"></i>
     <div class="fart">${art?`<img src="${art}" alt="">`:`<span class="ficon">${CARD_ICON[id]||'✦'}</span>`}</div>
     <div class="fstat"><span title="傷害">⚔${c.dmg}</span><span title="減傷">🛡${c.block}</span></div></div>`;}
 function fxHex(src,alt,cls=''){return `<div class="fhex ${cls}"><img src="${src}" alt="${esc(alt)}"></div>`;}
@@ -1241,15 +1249,16 @@ function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=fxTut();let h='';
     if(r.winner==null)h=`<p class="fmsg big">平手</p><p class="fsub">雙方都沒有出牌</p>`;
     else{const atk=r.play?r.play.ids:[],blk=r.block?r.block.ids:[],W=r.winner;
       const grp=(i)=>{const isAtk=W===i,ids=isAtk?atk:blk,md=isAtk?'atk':'def',val=isAtk?`⚔ ${r.play?r.play.dmg:0}`:`🛡 ${r.block?r.block.value:0}`;
-        return `<div class="fgrp ${i?'r':'l'}"><div class="flab">${i===0?'赤羽':esc(G.P[1].label)}　<b>${val}</b></div><div class="frow" style="--cols:${Math.max(1,Math.min(4,ids.length))}">${ids.length?ids.map(id=>`<button class="frev${F.rev&&F.rev.id===id&&F.rev.m===md?' on':''}" data-act="fxRev" data-id="${id}" data-m="${md}" aria-label="${esc(CARD[id].name)} 詳細資訊"><span class="fmic p${CARD[id].pts}"><span class="fmt"><b>${CARD[id].pts}</b>${esc(CARD[id].name)}</span><span class="fma">${CARD_ART[id]?`<img src="${CARD_ART[id]}" alt="">`:`<em>${CARD_ICON[id]||'✦'}</em>`}</span></span></button>`).join(''):'<span class="fnone">沒有出牌</span>'}</div><span class="frtag ${md}">${isAtk?'攻擊方':'防守方'}</span></div>`;};
+        return `<div class="fgrp ${i?'r':'l'}"><div class="flab">${i===0?'赤羽':esc(G.P[1].label)}　<b>${val}</b></div><div class="frow" style="--cols:${Math.max(1,Math.min(4,ids.length))}">${ids.length?ids.map(id=>`<button class="frev${F.rev&&F.rev.id===id&&F.rev.m===md?' on':''}" data-act="fxRev" data-id="${id}" data-m="${md}" aria-label="${esc(CARD[id].name)} 詳細資訊"><span class="fmic p${CARD[id].pts}"><span class="fmt"><b>${CARD[id].pts}</b>${esc(CARD[id].name)}<i class="fgem s" style="--gc:${ATTR[CARD[id].attr].color}"></i></span><span class="fma">${CARD_ART[id]?`<img src="${CARD_ART[id]}" alt="">`:`<em>${CARD_ICON[id]||'✦'}</em>`}</span></span></button>`).join(''):'<span class="fnone">沒有出牌</span>'}</div><span class="frtag ${md}">${isAtk?'攻擊方':'防守方'}</span></div>`;};
       h=`<div class="freveal">${grp(0)}<span class="fvs">VS</span>${grp(1)}</div>
         <p class="fsub">本回合損血：赤羽 <b>${r.damage?r.damage[0]:0}</b>・${esc(G.P[1].label)} <b>${r.damage?r.damage[1]:0}</b></p><div class="finfo revi${F.rev?'':' empty'}" aria-live="polite">${F.rev?fxInfo(F.rev.id,F.rev.m):''}</div>`;}}
   return `${tut}<div class="fcenter${F.anim?' anim':''}">${h}</div>`;}
 function fxRpsInfo(s){const lose=RPS_ORDER.find(t=>TYPES[t].beats===s);return `<b>${ICON[s]} ${TYPES[s].name}</b>　克制 ${ICON[TYPES[s].beats]}（贏了成為進攻方）　｜　被 ${ICON[lose]} 克制（輸了成為防守方）　｜　出一樣的拳就比點數骰`;}
 /* 技能說明依身分顯示：進攻方看升冪與出牌技能，防守方只看減傷技能 */
 function fxInfo(id,m){const c=CARD[id],def=m?m==='def':G&&G.rep&&G.rep.winner===1;
-  return def?`<b>${esc(c.name)}</b>　減傷 ${c.block}　｜　減傷「${esc(c.bs)}」${esc(c.bt)}`
-    :`<b>${esc(c.name)}</b>　傷害 ${c.dmg}　｜　升冪：${esc(ascText(c))}　｜　出牌「${esc(c.ps)}」${esc(c.pt)}`;}
+  const at=`<span class="fattr" style="--gc:${ATTR[c.attr].color}">${ATTR[c.attr].name}</span>`;
+  return def?`<b>${esc(c.name)}</b>${at}　減傷 ${c.block}　｜　減傷「${esc(c.bs)}」${esc(c.bt)}`
+    :`<b>${esc(c.name)}</b>${at}　傷害 ${c.dmg}　｜　升冪：${esc(ascText(c))}　｜　出牌「${esc(c.ps)}」${esc(c.pt)}`;}
 /* 滑鼠移到卡牌上：卡牌發光浮起，上方顯示技能說明；移開後回到最後點選那張的說明 */
 document.addEventListener('mouseover',e=>{const box=document.querySelector('#fightStage .finfo');if(!box||!G||!e.target.closest)return;
   if(box.classList.contains('revi')){const b=e.target.closest('#fightStage .frev');const rv=b?{id:b.dataset.id,m:b.dataset.m}:F.rev;box.innerHTML=rv?fxInfo(rv.id,rv.m):'';box.classList.toggle('empty',!rv);return;}
