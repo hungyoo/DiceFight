@@ -213,7 +213,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fslot{position:relative;margin:0;padding:0;border:0;background:none;cursor:pointer;transition:transform .15s;font:inherit}
 .fslot.on{transform:translateY(-10px)}
 .fhand.drawing .fslot:not(.fdraw){transition:none}
-.fdraw{animation:fdraw .42s cubic-bezier(.2,.8,.3,1) both;z-index:4}
+.fdraw{animation:fdraw .36s cubic-bezier(.2,.8,.3,1) both;z-index:4}
 @keyframes fdraw{0%{transform:translate(var(--dx,-300px),30px) rotate(-10deg) scale(.7);opacity:0}12%{opacity:1}100%{transform:none;opacity:1}}
 .fslot:not(.idle):not(:disabled):hover{transform:translateY(-18px);z-index:5}
 .fslot:not(.idle):not(:disabled):hover .fcard{box-shadow:0 0 0 2px #fff,0 0 16px 4px var(--fc),0 8px 14px #000b}
@@ -563,8 +563,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.10.4';
+const VERSION='5.10.5';
 const CHANGELOG=[
+ {v:'5.10.5',date:'2026-12-14',prd:'專案 PRD',items:['發牌改為前一張到達定位後才發下一張（每張約 0.36 秒，不再重疊）']},
  {v:'5.10.4',date:'2026-12-14',prd:'專案 PRD',items:['發牌動畫改為一張一張依序發：每張約 0.26 秒間隔、0.42 秒飛到同點數的尾端']},
  {v:'5.10.3',date:'2026-12-14',prd:'專案 PRD',items:['勝利後的三選一輔助技能改成一排三張卡片，不再換行；滑鼠移上會浮起並加黃框']},
  {v:'5.10.2',date:'2026-12-14',prd:'專案 PRD',items:['劇情戰鬥勝利、選擇輔助技能的畫面背景改為深灰色']},
@@ -1084,7 +1085,7 @@ let F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null
 const fxWait=(ms,f)=>{clearTimeout(F.timer);F.timer=setTimeout(f,FAST?0:ms);};
 function fightStart(){F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null};seq=[];fxPrep();show('fight');}
 function fxPrep(){const g=G;if(g&&g.phase==='CHOOSE'){F.aiPick=aiChoose(g,1);choice=[null,F.aiPick];chooser=0;F.sel=null;F.anim=null;seq=[];}}
-const DEAL_GAP=260,DEAL_FLY=420;
+const DEAL_FLY=360,DEAL_GAP=DEAL_FLY+40; /* 前一張到達後才發下一張 */
 function fxDrawStart(){const p=G&&G.P[0];if(!p||!p.newIdx||!p.newIdx.length||FAST){F.draw=null;return false;}
   /* 一張一張發：每張間隔 DEAL_GAP，飛行 DEAL_FLY */
   F.draw={t:performance.now(),idx:p.newIdx.slice(),round:G.round,total:(p.newIdx.length-1)*DEAL_GAP+DEAL_FLY+150};clearTimeout(F.drawTimer);
