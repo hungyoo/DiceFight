@@ -549,8 +549,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.8.0';
+const VERSION='5.8.1';
 const CHANGELOG=[
+ {v:'5.8.1',date:'2026-12-14',prd:'專案 PRD',items:['戰鬥畫面中央的操作說明（選猜拳卡、進攻、防守）只在第 1 回合顯示；之後只顯示傷害／減傷合計與錯誤提示']},
  {v:'5.8.0',date:'2026-12-14',prd:'專案 PRD',items:['升冪規則：已經形成 1→2→3 或 2→3 的升冪時，接著打出 1 也算延續升冪（例如 2→3→1、1→2→3→1）；單獨 3→1 不算','防守方多張減傷也適用同樣規則']},
  {v:'5.7.7',date:'2026-12-14',prd:'專案 PRD',items:['黑暗魔王換成第二階段的圖，改在 HP 降到 2/3 以下的下一回合開始時才換，並以淡出／淡入過場']},
  {v:'5.7.6',date:'2026-12-14',prd:'專案 PRD',items:['黑暗魔王 HP 降到 2/3 以下、進入第二階段時，下一回合開始赤羽會提醒：「小心！牠的型態改變了，或許出拳的規則也變了。」']},
@@ -1134,7 +1135,8 @@ function fxTut(){const t=F.say?fxSayHTML():tutorHTML();if(!t||F.anim)return '';
   return F.tutOff?'':`<div class="ftut" data-act="fxTutX" role="button" tabindex="0" aria-label="關閉提示">${t}</div>`;}
 function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=fxTut();let h='';
   const note=ph==='CHOOSE'&&G.adv?advSkillHTML():'';
-  if(ph==='CHOOSE')h=`${note}<p class="fmsg">選一張猜拳卡，再按「出拳」</p>`;
+  const first=g.round===1;/* 操作說明只在第 1 回合顯示 */
+  if(ph==='CHOOSE')h=`${note}${first?'<p class="fmsg">選一張猜拳卡，再按「出拳」</p>':''}`;
   else if(F.anim){const res=F.anim==='result',rrs=F.anim==='rr1'||F.anim==='rr2';
     const card=(i)=>`<div class="frps big${res||rrs?' done':''} ${res&&r.winner===i?'win':''} ${res&&r.winner===1-i?'lose':''} ${i?'flip':''}"><span class="back">?</span><span class="face">${ICON[r.roll[i].stance]}</span></div>`;
     const die=i=>{const x=r.roll[i];
@@ -1144,9 +1146,9 @@ function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=fxTut();let h='';
     h=`<div class="fthrow">${card(0)}${die(0)}<span class="fvs">VS</span>${die(1)}${card(1)}</div>`+
       (res?`<p class="fmsg big">${r.winner==null?'平手！雙方都不能出牌':r.winner===0?(r.reason==='stance'?'克制！赤羽進攻':'比點勝！赤羽進攻'):(r.reason==='stance'?'被克制！赤羽防守':'比點輸！赤羽防守')}</p>`:'');}
   else if(ph==='PLAY'&&r.winner===0){const ev=evalPlay(g,0,seq);
-    h=`<p class="fmsg">進攻：依序點選手牌，按「行動」</p><p class="fsub">${seq.length?`傷害 <b>${ev.dmg}</b>${ev.active?`・升冪 ${runText(ev)} 成立`:''}`:''}</p>${!ev.ok&&seq.length?`<p class="fwarn">${esc(ev.reason)}</p>`:''}`;}
+    h=`${first?'<p class="fmsg">進攻：依序點選手牌，按「行動」</p>':''}<p class="fsub">${seq.length?`傷害 <b>${ev.dmg}</b>${ev.active?`・升冪 ${runText(ev)} 成立`:''}`:''}</p>${!ev.ok&&seq.length?`<p class="fwarn">${esc(ev.reason)}</p>`:''}`;}
   else if(ph==='BLOCK'&&r.winner===1){const ev=evalBlock(g,0,seq);
-    h=`<p class="fmsg">防守：對手已蓋牌，選擇減傷牌</p><p class="fsub">${seq.length&&ev.ok?`減傷 <b>${ev.block}</b>`:'可出 1 張，或依升冪（1→2、2→3、1→2→3）出多張，減傷累加'}</p>${!ev.ok&&seq.length?`<p class="fwarn">${esc(ev.reason)}</p>`:''}`;}
+    h=`${first?'<p class="fmsg">防守：對手已蓋牌，選擇減傷牌</p>':''}<p class="fsub">${seq.length&&ev.ok?`減傷 <b>${ev.block}</b>`:!first?'':'可出 1 張，或依升冪（1→2、2→3、1→2→3）出多張，減傷累加'}</p>${!ev.ok&&seq.length?`<p class="fwarn">${esc(ev.reason)}</p>`:''}`;}
   else if(ph==='RESOLVE'&&r.winner===1)h=`<p class="fmsg">防守：沒有點數 ≤ ${r.roll[0].budget} 的牌，無法減傷</p><p class="fsub">按「行動」承受這一擊</p>`;
   else if(ph==='ROUND_END'||ph==='GAME_OVER'){
     if(r.winner==null)h=`<p class="fmsg big">平手</p><p class="fsub">雙方都沒有出牌</p>`;
