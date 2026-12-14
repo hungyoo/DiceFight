@@ -170,7 +170,8 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fhp b{position:absolute;right:10px;top:0;font-weight:800;font-size:14px;line-height:18px;transform:skewX(18deg);text-shadow:0 1px 0 #000}.fhp.r b{right:auto;left:10px;transform:skewX(-18deg)}
 .ftags{position:absolute;top:50px;left:80px;display:flex;gap:5px;align-items:center}.ftags.r{left:auto;right:80px}
 .ftrait,.fsk,.frole{font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;border:1.5px solid #fff8}
-.ftags button{font-family:inherit;color:#fff;cursor:pointer;min-height:0;min-width:0;height:auto;width:auto;line-height:1.4;box-shadow:none;margin:0}.fbase{font-size:11px;font-weight:800;color:#fff;background:#000a;border:1.5px solid #fff6;border-radius:999px;padding:1px 8px}.ftrait{background:#c2183a}
+.ftags button{font-family:inherit;color:#fff;cursor:pointer;min-height:0;min-width:0;height:auto;width:auto;line-height:1.4;box-shadow:none;margin:0}.fnm{display:flex;align-items:center;gap:8px}.fnm .fbase{letter-spacing:0;text-shadow:none}
+.fbase{font-size:11px;font-weight:800;color:#fff;background:#000a;border:1.5px solid #fff6;border-radius:999px;padding:1px 8px}.ftrait{background:#c2183a}
 .ftip{position:absolute;top:74px;left:80px;width:260px;z-index:6;background:#14111cf2;border:2px solid #b9a6ff;border-radius:10px;padding:7px 10px;font-size:12px;line-height:1.5;color:#eee;animation:pin .2s}.ftip.r{left:auto;right:80px}.ftip b{display:block;color:#ffd400;margin-bottom:2px}.ftrait.m{background:#2a5bd6}.fsk{background:#3a2f4a}
 .frole{font-size:13px;padding:2px 12px}.frole.new{animation:pin .35s}.frole.atk{background:#ffd400;color:#141414;border-color:#141414}.frole.def{background:#e9e4f3;color:#141414;border-color:#141414}
 .fpop{position:absolute;top:20px;left:300px;font-weight:900;font-size:26px;line-height:1;color:#ff4d5e;text-shadow:0 2px 0 #000,0 0 8px #000;animation:fpop 1.4s ease-out forwards}.fpop.r{left:auto;right:300px}
@@ -556,8 +557,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.9.5';
+const VERSION='5.9.6';
 const CHANGELOG=[
+ {v:'5.9.6',date:'2026-12-14',prd:'專案 PRD',items:['角色基礎攻防移到名字旁：左邊角色放在名字右邊，右邊角色放在名字左邊']},
  {v:'5.9.5',date:'2026-12-14',prd:'專案 PRD',items:['「攻擊」「防守」標籤移到回合數下方，放在雙方姿態的左右兩側','手牌重疊時，已選的卡不再蓋住右邊的卡；選擇順序數字移到卡片左上方，重疊時也看得到']},
  {v:'5.9.4',date:'2026-12-14',prd:'專案 PRD',items:['戰鬥畫面回合數下方顯示本回合雙方的姿態（左赤羽、右敵方，黃底為進攻方），猜拳揭曉後出現']},
  {v:'5.9.3',date:'2026-12-14',prd:'專案 PRD',items:['抽卡類技能（升冪抽卡、側踢「拉開距離」、迴旋踢「旋身」）改為「下回合多抽」：下回合猜拳後一起抽，例如升冪抽 2 張時下回合抽 2＋2＝4 張，並播放抽牌動畫']},
@@ -1131,9 +1133,9 @@ function fxStanceHTML(){const r=G.rep;if(!r||!r.roll||G.phase==='CHOOSE'||F.anim
 function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story;
   const bar=(P,i)=>`<div class="fhp${i?' r':''}"><i style="width:${Math.max(0,P.hp/P.maxHp*100)}%"></i><b>${P.hp} / ${P.maxHp}</b></div>`;
   const pop=i=>{const r=G.rep,d=r&&r.damage&&(G.phase==='ROUND_END'||G.phase==='GAME_OVER')?r.damage[i]:0;return d?`<span class="fpop${i?' r':''}">-${d}</span>`:'';};
-  return `<div class="ftop l">${fxHex(RW_HEAD,'赤羽')}<div class="fnm">赤羽</div>${bar(p,0)}${pop(0)}<div class="ftags"><span class="fbase" title="基礎攻擊／基礎防禦（有出牌的回合加一次）">⚔${baseAtk(p)} 🛡${baseDef(p)}</span><button class="ftrait" data-act="fxTip" data-k="me">豪腕</button>${R&&R.owned.map(k=>`<button class="fsk" data-act="fxTip" data-k="${k}">${esc(SKILL[k].name)}</button>`).join('')||''}</div>${fxTipHTML(0)}</div>
+  return `<div class="ftop l">${fxHex(RW_HEAD,'赤羽')}<div class="fnm">赤羽<span class="fbase" title="基礎攻擊／基礎防禦（有出牌的回合加一次）">⚔${baseAtk(p)} 🛡${baseDef(p)}</span></div>${bar(p,0)}${pop(0)}<div class="ftags"><button class="ftrait" data-act="fxTip" data-k="me">豪腕</button>${R&&R.owned.map(k=>`<button class="fsk" data-act="fxTip" data-k="${k}">${esc(SKILL[k].name)}</button>`).join('')||''}</div>${fxTipHTML(0)}</div>
     <div class="fround"><span>第</span><b>${G.round}</b><span>回合</span></div>${fxStanceHTML()}
-    <div class="ftop r"><div class="fhex r">${monsterArt(m.char,false)}</div><div class="fnm r">${esc(mc.name)}</div>${bar(m,1)}${pop(1)}<div class="ftags r"><span class="fbase" title="基礎攻擊／基礎防禦（有出牌的回合加一次）">⚔${baseAtk(m)} 🛡${baseDef(m)}</span>${mc.id==='m_cloud'?'':`<button class="ftrait m" data-act="fxTip" data-k="mon">${esc(mc.trait)}</button>`}</div>${fxTipHTML(1)}</div>`;}
+    <div class="ftop r"><div class="fhex r">${monsterArt(m.char,false)}</div><div class="fnm r"><span class="fbase" title="基礎攻擊／基礎防禦（有出牌的回合加一次）">⚔${baseAtk(m)} 🛡${baseDef(m)}</span>${esc(mc.name)}</div>${bar(m,1)}${pop(1)}<div class="ftags r">${mc.id==='m_cloud'?'':`<button class="ftrait m" data-act="fxTip" data-k="mon">${esc(mc.trait)}</button>`}</div>${fxTipHTML(1)}</div>`;}
 document.addEventListener('click',e=>{if(F.tip&&!e.target.closest('[data-act]')&&e.target.closest('#fightStage')){F.tip=null;renderFight();}});
 /* 主角技能「觀察」：看穿怪物的出拳策略 */
 function fxObsHTML(){if(F.tip!=='obs')return '';const m=G.P[1],mc=CHAR[m.char];
