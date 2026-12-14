@@ -565,8 +565,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.11.0';
+const VERSION='5.12.0';
 const CHANGELOG=[
+ {v:'5.12.0',date:'2026-12-14',prd:'專案 PRD',items:['新增音效（即時合成）：擲骰的滾動聲與停下的喀聲、每張發牌的唰聲、攻擊命中的重擊聲、攻擊被完全擋下的金屬撞擊聲','音效與音樂共用靜音按鈕']},
  {v:'5.11.0',date:'2026-12-14',prd:'專案 PRD',items:['新增兩首 16 位元復古風背景音樂（即時合成）：劇情與主畫面是幽暗奇幻的 D 小調曲，戰鬥是恢宏的 E 小調曲','主畫面右上、劇情功能列、戰鬥左側 ⚙ 下方都有靜音按鈕 🔊／🔇，設定會記住','瀏覽器規定要點一下畫面後才會開始播放']},
  {v:'5.10.6',date:'2026-12-14',prd:'專案 PRD',items:['發牌：前一張到位後立刻發下一張，不再停頓']},
  {v:'5.10.5',date:'2026-12-14',prd:'專案 PRD',items:['發牌改為前一張到達定位後才發下一張（每張約 0.36 秒，不再重疊）']},
@@ -1093,20 +1094,22 @@ const DEAL_FLY=360,DEAL_GAP=DEAL_FLY; /* 前一張到位就立刻發下一張 */
 function fxDrawStart(){const p=G&&G.P[0];if(!p||!p.newIdx||!p.newIdx.length||FAST){F.draw=null;return false;}
   /* 一張一張發：每張間隔 DEAL_GAP，飛行 DEAL_FLY */
   F.draw={t:performance.now(),idx:p.newIdx.slice(),round:G.round,total:(p.newIdx.length-1)*DEAL_GAP+DEAL_FLY+150};clearTimeout(F.drawTimer);
+  p.newIdx.forEach((_,k)=>MUSIC.sfx('deal',k*DEAL_GAP/1000));
   return true;}
 function fxRound(){if(!G)return;fxPrep();F.say=null;fxFormCheck();renderFight();}
 /* 推進 AI 的部分，直到需要玩家操作 */
 function fxAdvance(){const g=G;if(!g)return;const r=g.rep;
   if(g.phase==='PLAY'&&g.P[r.winner].ai){stepPlay(g,aiPlayChoice(g,r.winner));}
   if(g.phase==='BLOCK'&&g.P[1-r.winner].ai){stepBlock(g,aiBlockChoice(g,1-r.winner));}
-  if(g.phase==='RESOLVE'&&!(r.winner===1&&!r.fxReady)){stepResolve(g);}
+  if(g.phase==='RESOLVE'&&!(r.winner===1&&!r.fxReady)){stepResolve(g);
+    if(r.play&&r.play.ids&&r.play.ids.length){const dmg=r.damage?Math.max(...r.damage):0;MUSIC.sfx(dmg>0?'hit':'block');}}
   seq=[];F.info=null;
   if(g.phase==='GAME_OVER'){saveMatch(g);renderFight();fxWait(CONFIG.GAME_OVER_MS,()=>{if(G===g){g.showOver=true;renderOverlay();}});return;}
   renderFight();}
 function fxThrow(){const g=G;if(!g||g.phase!=='CHOOSE'||!F.sel)return;
   if(!stepChoose(g,[{stance:F.sel,sw:null},F.aiPick]))return;
-  F.anim='throw';renderFight();
-  const fin=()=>{if(G!==g)return;stepMatchup(g);F.anim='result';renderFight();
+  F.anim='throw';renderFight();MUSIC.sfx('dice');
+  const fin=()=>{if(G!==g)return;stepMatchup(g);F.anim='result';renderFight();MUSIC.sfx('diceStop');
     fxWait(1100,()=>{if(G!==g)return;F.anim=null;
       if(fxDrawStart()){renderFight();setTimeout(()=>{if(G!==g)return;F.draw=null;fxAdvance();},F.draw.total);}else fxAdvance();});};
   const rr=g.rep.roll.some(x=>x.rr);
@@ -1315,9 +1318,28 @@ const MUSIC=(()=>{
     ctx=new OfflineAudioContext(1,44100*secs,44100);master=ctx.createGain();master.gain.value=.8;const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
     const mk=duty=>{const n=32,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++)im[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*duty);return ctx.createPeriodicWave(re,im);};
     pulse12=mk(.125);pulse25=mk(.25);noiseBuf=ctx.createBuffer(1,22050,44100);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-    const tr=TRACKS[name],sd=60/tr.bpm/4;for(let st=0,t=0;t<secs;st++,t+=sd)schedStep(tr,st,t,sd);
+    if(name.startsWith('sfx:')){const m=muted;muted=false;sfx(name.slice(4),0);muted=m;}
+    else{const tr=TRACKS[name],sd=60/tr.bpm/4;for(let st=0,t=0;t<secs;st++,t+=sd)schedStep(tr,st,t,sd);}
     const buf=await ctx.startRendering();[ctx,master,pulse12,pulse25,noiseBuf]=save;return buf.getChannelData(0);}
+  /* ---- 音效（共用同一個音量與靜音） ---- */
+  function sfx(name,delay=0){if(!ctx||muted)return;const t=ctx.currentTime+delay+.01;
+    if(name==='dice'){ // 骰子在桌上滾動：一串不規則的喀啦聲
+      let x=t;for(let k=0;k<11;k++){noise(x,.04,.5-k*.025,'bandpass',2200+Math.random()*1800);tone('square',84+Math.floor(Math.random()*8),x,.02,.06,.001,.01);x+=.05+Math.random()*.06+k*.008;}}
+    else if(name==='diceStop'){noise(t,.06,.45,'bandpass',1400);tone('triangle',52,t,.08,.35,.002,.06);}
+    else if(name==='deal'){ // 發牌：紙牌滑過的唰聲
+      const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noiseBuf;f.type='bandpass';f.Q.value=1.2;
+      f.frequency.setValueAtTime(1800,t);f.frequency.exponentialRampToValueAtTime(5200,t+.12);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.16);
+      s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+.2);noise(t+.13,.03,.04,'highpass',3000);}
+    else if(name==='hit'){ // 攻擊命中：揮擊聲＋重擊
+      const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noiseBuf;f.type='bandpass';
+      f.frequency.setValueAtTime(600,t);f.frequency.exponentialRampToValueAtTime(3000,t+.12);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.25,t+.1);g.gain.exponentialRampToValueAtTime(.001,t+.14);
+      s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+.16);
+      kick(t+.12,.7);noise(t+.12,.22,.45,'lowpass',2200);tone('square',40,t+.12,.12,.12,.001,.1);}
+    else if(name==='block'){ // 被完全擋下：金屬撞擊
+      kick(t,.4);[88,95,100].forEach((m,k)=>tone('square',m,t,.18-k*.03,.05,.001,.15));noise(t,.08,.25,'highpass',4000);}}
   const api={
+    sfx,
     render,
     play(name){want=name;if(ctx){if(ctx.state==='suspended')ctx.resume();start(name);}},
     unlock(){if(!ctx){init();if(!ctx)return;}if(ctx.state==='suspended')ctx.resume();if(want&&cur!==want)start(want);},
