@@ -223,16 +223,18 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .freveal{display:grid;grid-template-columns:1fr 44px 1fr;gap:8px;align-items:center;background:linear-gradient(90deg,transparent,#000b 25%,#000b 75%,transparent);border-radius:10px;padding:6px 0;animation:pin .35s}
 #fightStage.ended .fcenter{width:760px}
 .fgrp.l{justify-items:end}.fgrp.r{justify-items:start}
-.fgrp .frow{display:grid;grid-template-columns:repeat(4,auto);gap:4px}.fgrp.l .frow{direction:rtl}.fgrp.l .frow>*{direction:ltr}
+.fgrp .frow{display:grid;grid-template-columns:repeat(4,auto);gap:4px 6px}.fgrp.l .frow{direction:rtl}.fgrp.l .frow>*{direction:ltr}
 .fvs{text-align:center}
-.fmic{display:grid;justify-items:center;align-content:center;gap:1px;width:44px;height:40px;border-radius:7px;border:2px solid var(--fc);background:#14111c;color:#fff;box-sizing:border-box}
+.fmic{position:relative;display:block;width:50px;height:66px;margin-top:9px;border-radius:7px;border:2px solid var(--fc);background:#14111c;color:#fff;box-sizing:border-box}
 .fmic.p1{--fc:#2fbf5b}.fmic.p2{--fc:#9b59ff}.fmic.p3{--fc:#ff3b5c}
-.fmic b{width:16px;height:16px;line-height:16px;font-size:11px;background:var(--fc);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);text-align:center}
-.fmic i{font-style:normal;font-size:10px;font-weight:800;white-space:nowrap}
+.fmt{position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:3px;white-space:nowrap;background:var(--fc);color:#fff;font-size:10px;font-weight:900;line-height:1;padding:2px 6px 2px 2px;border-radius:999px;border:1.5px solid #14111c;box-shadow:0 1px 3px #000a}
+.fmt b{display:inline-block;width:13px;height:13px;line-height:13px;font-size:9px;text-align:center;border-radius:50%;background:#14111c;color:#fff}
+.fma{position:absolute;inset:8px 3px 3px;border-radius:4px;overflow:hidden;background:radial-gradient(circle,var(--fc) 0%,#1b1622 85%);display:grid;place-items:center}
+.fma img{width:100%;height:100%;object-fit:cover}.fma em{font-style:normal;font-size:22px;filter:drop-shadow(0 2px 2px #000)}
 .fgrp{display:grid;gap:4px}
 .frtag{font-size:12px;font-weight:900;color:#141414;border-radius:6px;padding:1px 12px;border:1.5px solid #141414}.frtag.atk{background:#ffd400}.frtag.def{background:#c8c8c8}.frow{display:flex;gap:3px}.flab{font-size:11px;font-weight:800;white-space:nowrap}.flab b{color:#ffd400;font-size:15px}
-#fightStage.ended .fhand{transform:translateY(64px);opacity:.55;transition:transform .3s}
-#fightStage.ended .fcenter{top:118px}
+#fightStage.ended .fhand{transform:translateY(112px);opacity:.4;transition:transform .3s}
+#fightStage.ended .fcenter{top:92px}
 .fcenter.anim{top:120px}.fcenter.anim .fmsg.big{margin-top:12px}
 .fnone{font-size:12px;color:#aaa}
 .fbud{position:absolute;left:12px;bottom:66px;width:96px;height:44px;background:#1b1622;border:2px solid #b9a6ff;border-radius:8px;color:#fff;display:flex;align-items:center;justify-content:center;gap:6px;transform:skewX(-10deg);z-index:3}
@@ -543,8 +545,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.7.4';
+const VERSION='5.7.5';
 const CHANGELOG=[
+ {v:'5.7.5',date:'2026-12-14',prd:'專案 PRD',items:['結算區小卡改為直式並顯示卡片圖片；點數與卡名做成和卡框同色的標籤，置中跨在卡片上緣']},
  {v:'5.7.4',date:'2026-12-14',prd:'專案 PRD',items:['結算區卡片縮小為約一半，只顯示點數與名稱','VS 固定在畫面正中央，我方的牌往左、敵方的牌往右延伸，一排最多 4 張']},
  {v:'5.7.3',date:'2026-12-14',prd:'專案 PRD',items:['回合結算區：我方的牌固定在左邊、敵方固定在右邊，下方標示「攻擊方」（黃底黑字）或「防守方」（灰底黑字）']},
  {v:'5.7.2',date:'2026-12-14',prd:'專案 PRD',items:['回合結算時，滑鼠移到中央揭曉的卡片上（或手指點一下）會顯示詳細資訊：攻擊牌顯示傷害與升冪、出牌技能，減傷牌顯示減傷與減傷技能']},
@@ -1132,7 +1135,7 @@ function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=fxTut();let h='';
     if(r.winner==null)h=`<p class="fmsg big">平手</p><p class="fsub">雙方都沒有出牌</p>`;
     else{const atk=r.play?r.play.ids:[],blk=r.block?r.block.ids:[],W=r.winner;
       const grp=(i)=>{const isAtk=W===i,ids=isAtk?atk:blk,md=isAtk?'atk':'def',val=isAtk?`⚔ ${r.play?r.play.dmg:0}`:`🛡 ${r.block?r.block.value:0}`;
-        return `<div class="fgrp ${i?'r':'l'}"><div class="flab">${i===0?'赤羽':esc(G.P[1].label)}　<b>${val}</b></div><div class="frow">${ids.length?ids.map(id=>`<button class="frev${F.rev&&F.rev.id===id&&F.rev.m===md?' on':''}" data-act="fxRev" data-id="${id}" data-m="${md}" aria-label="${esc(CARD[id].name)} 詳細資訊"><span class="fmic p${CARD[id].pts}"><b>${CARD[id].pts}</b><i>${esc(CARD[id].name)}</i></span></button>`).join(''):'<span class="fnone">沒有出牌</span>'}</div><span class="frtag ${md}">${isAtk?'攻擊方':'防守方'}</span></div>`;};
+        return `<div class="fgrp ${i?'r':'l'}"><div class="flab">${i===0?'赤羽':esc(G.P[1].label)}　<b>${val}</b></div><div class="frow">${ids.length?ids.map(id=>`<button class="frev${F.rev&&F.rev.id===id&&F.rev.m===md?' on':''}" data-act="fxRev" data-id="${id}" data-m="${md}" aria-label="${esc(CARD[id].name)} 詳細資訊"><span class="fmic p${CARD[id].pts}"><span class="fmt"><b>${CARD[id].pts}</b>${esc(CARD[id].name)}</span><span class="fma">${CARD_ART[id]?`<img src="${CARD_ART[id]}" alt="">`:`<em>${CARD_ICON[id]||'✦'}</em>`}</span></span></button>`).join(''):'<span class="fnone">沒有出牌</span>'}</div><span class="frtag ${md}">${isAtk?'攻擊方':'防守方'}</span></div>`;};
       h=`<div class="freveal">${grp(0)}<span class="fvs">VS</span>${grp(1)}</div>
         <p class="fsub">本回合損血：赤羽 <b>${r.damage?r.damage[0]:0}</b>・${esc(G.P[1].label)} <b>${r.damage?r.damage[1]:0}</b></p><div class="finfo revi${F.rev?'':' empty'}" aria-live="polite">${F.rev?fxInfo(F.rev.id,F.rev.m):''}</div>`;}}
   return `${tut}<div class="fcenter${F.anim?' anim':''}">${h}</div>`;}
