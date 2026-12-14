@@ -576,8 +576,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.13.0';
+const VERSION='5.13.1';
 const CHANGELOG=[
+ {v:'5.13.1',date:'2026-12-14',prd:'專案 PRD',items:['音樂與音效預設為靜音，按 🔇 開啟；開啟後會記住設定']},
  {v:'5.13.0',date:'2026-12-14',prd:'專案 PRD',items:['戰鬥結束時，HP 歸零的一方閃一下後往下沉並淡出，畫面中央出現大大的「勝利」或「敗北」','約 3 秒後或點一下畫面，才進入結果頁']},
  {v:'5.12.3',date:'2026-12-14',prd:'專案 PRD',items:['修正：點選卡牌時，回合數下方的猜拳結果不再重播進場動畫']},
  {v:'5.12.2',date:'2026-12-14',prd:'專案 PRD',items:['回合數下方的資訊：「攻擊」「防守」移到上方，下方是雙方出的拳，旁邊加上點數骰結果']},
@@ -1298,7 +1299,7 @@ function renderFight(){if(!G||!$('#fightStage'))return;
 /* ====== 背景音樂：16 位元復古風電子音樂（Web Audio 即時合成，不需音檔） ======
    story：幽暗、奇幻（D 小調，76 BPM）；battle：恢宏（E 小調，140 BPM） */
 const MUSIC=(()=>{
-  const KEY='dicefight.mute';let muted=false;try{muted=localStorage.getItem(KEY)==='1';}catch(e){}
+  const KEY='dicefight.mute';let muted=true;try{muted=localStorage.getItem(KEY)!=='0';}catch(e){} /* 預設靜音，玩家按 🔇 才開啟 */
   const MUSIC_VOL=.5; /* 背景音樂音量（音效不受影響） */
   let bus=null,out=null,ctx=null,master=null,pulse12=null,pulse25=null,noiseBuf=null,cur=null,want=null,timer=null,nextT=0,step=0;
   const hz=m=>440*Math.pow(2,(m-69)/12);
