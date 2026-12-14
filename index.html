@@ -206,7 +206,9 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fslot:not(.idle):not(:disabled):hover{transform:translateY(-18px);z-index:4}
 .fslot:not(.idle):not(:disabled):hover .fcard{box-shadow:0 0 0 2px #fff,0 0 16px 4px var(--fc),0 8px 14px #000b}
 .fslot.on .fcard{box-shadow:0 0 0 2px #ffd400,0 0 12px 2px #ffd40088}
-.finfo.empty{display:none}.finfo.rpsi{bottom:166px}.fslot:disabled{opacity:.35;cursor:not-allowed}.fslot.idle{cursor:default}
+.finfo.empty{display:none}.finfo.revi{bottom:auto;top:262px;z-index:6}
+.frev{padding:0;border:0;background:none;cursor:pointer;font:inherit;transition:transform .15s;border-radius:8px}
+.frev:hover{transform:translateY(-6px)}.frev:hover .fcard,.frev.on .fcard{box-shadow:0 0 0 2px #fff,0 0 12px 3px var(--fc)}.finfo.rpsi{bottom:166px}.fslot:disabled{opacity:.35;cursor:not-allowed}.fslot.idle{cursor:default}
 .ford{position:absolute;top:-7px;right:6px;z-index:2;width:22px;height:22px;border-radius:50%;background:#ffd400;color:#141414;font-weight:900;font-size:13px;line-height:22px;border:2px solid #141414;text-align:center}
 .fcard{position:relative;width:84px;height:116px;border-radius:9px;border:3px solid var(--fc);background:#14111c;color:#fff;overflow:hidden;box-shadow:0 4px 10px #000b;text-align:left;box-sizing:border-box}
 .fcard.p1{--fc:#2fbf5b}.fcard.p2{--fc:#9b59ff}.fcard.p3{--fc:#ff3b5c}
@@ -532,8 +534,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.7.1';
+const VERSION='5.7.2';
 const CHANGELOG=[
+ {v:'5.7.2',date:'2026-12-14',prd:'專案 PRD',items:['回合結算時，滑鼠移到中央揭曉的卡片上（或手指點一下）會顯示詳細資訊：攻擊牌顯示傷害與升冪、出牌技能，減傷牌顯示減傷與減傷技能']},
  {v:'5.7.1',date:'2026-12-14',prd:'專案 PRD',items:['修正：升冪觸發「點數預算 +1」時，左側點數框現在會跟著加上去，並標示「升冪 +N」']},
  {v:'5.7.0',date:'2026-12-14',prd:'專案 PRD',items:['核心規則：角色新增基礎攻擊／基礎防禦，有出牌的回合加一次（沒出牌為 0）','基礎值：赤羽 5/5、黑雲魔物 2/1、影觸 2/1、黑暗魔王 3/3','所有技能卡攻擊、防禦各 −1（最低 1）','戰鬥畫面血條下方顯示雙方基礎攻防']},
  {v:'5.6.1',date:'2026-12-14',prd:'專案 PRD',items:['戰鬥畫面不再顯示黑雲魔物的特性標籤（出拳策略改用主角技能「觀察」查看）']},
@@ -1049,10 +1052,11 @@ function fxAction(){const g=G;if(!g||F.anim)return;const r=g.rep;
   else if(g.phase==='RESOLVE'&&r.winner===1){}
   else return;
   fxAdvance();}
-function fxNext(){const g=G;if(!g||g.phase!=='ROUND_END')return;if(nextRound(g))fxRound();}
+function fxNext(){const g=G;if(!g||g.phase!=='ROUND_END')return;F.rev=null;if(nextRound(g))fxRound();}
 function fightAct(a,d){
   if(!G)return false;
   if(a==='fxTutX'){F.tutOff=true;clearTimeout(F.tutTimer);renderFight();return true;}
+  if(a==='fxRev'){F.rev=F.rev&&F.rev.id===d.id&&F.rev.m===d.m?null:{id:d.id,m:d.m};renderFight();return true;}
   if(a==='fxTip'){F.tip=F.tip===d.k?null:d.k;renderFight();return true;}
   F.tip=null;
   if(a==='fxRps'&&G.phase==='CHOOSE'&&!F.anim){F.sel=d.s;renderFight();return true;}
@@ -1116,17 +1120,18 @@ function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=fxTut();let h='';
   else if(ph==='ROUND_END'||ph==='GAME_OVER'){
     if(r.winner==null)h=`<p class="fmsg big">平手</p><p class="fsub">雙方都沒有出牌</p>`;
     else{const atk=r.play?r.play.ids:[],blk=r.block?r.block.ids:[],W=r.winner;
-      const grp=(ids,label,val)=>`<div class="fgrp"><div class="flab">${label}　<b>${val}</b></div><div class="frow">${ids.length?ids.map(id=>fxCardHTML(id,{mini:true})).join(''):'<span class="fnone">沒有出牌</span>'}</div></div>`;
-      h=`<div class="freveal">${grp(atk,(W===0?'赤羽':esc(G.P[1].label))+' 攻擊',`⚔ ${r.play?r.play.dmg:0}`)}<span class="fvs">VS</span>${grp(blk,(W===0?esc(G.P[1].label):'赤羽')+' 減傷',`🛡 ${r.block?r.block.value:0}`)}</div>
+      const grp=(ids,label,val,md)=>`<div class="fgrp"><div class="flab">${label}　<b>${val}</b></div><div class="frow">${ids.length?ids.map(id=>`<button class="frev${F.rev&&F.rev.id===id&&F.rev.m===md?' on':''}" data-act="fxRev" data-id="${id}" data-m="${md}" aria-label="${esc(CARD[id].name)} 詳細資訊">${fxCardHTML(id,{mini:true})}</button>`).join(''):'<span class="fnone">沒有出牌</span>'}</div></div>`;
+      h=`<div class="freveal">${grp(atk,(W===0?'赤羽':esc(G.P[1].label))+' 攻擊',`⚔ ${r.play?r.play.dmg:0}`,'atk')}<span class="fvs">VS</span>${grp(blk,(W===0?esc(G.P[1].label):'赤羽')+' 減傷',`🛡 ${r.block?r.block.value:0}`,'def')}</div>
         <p class="fsub">本回合損血：赤羽 <b>${r.damage?r.damage[0]:0}</b>・${esc(G.P[1].label)} <b>${r.damage?r.damage[1]:0}</b></p>`;}}
   return `${tut}<div class="fcenter${F.anim?' anim':''}">${h}</div>`;}
 function fxRpsInfo(s){const lose=RPS_ORDER.find(t=>TYPES[t].beats===s);return `<b>${ICON[s]} ${TYPES[s].name}</b>　克制 ${ICON[TYPES[s].beats]}（贏了成為進攻方）　｜　被 ${ICON[lose]} 克制（輸了成為防守方）　｜　出一樣的拳就比點數骰`;}
 /* 技能說明依身分顯示：進攻方看升冪與出牌技能，防守方只看減傷技能 */
-function fxInfo(id){const c=CARD[id],def=G&&G.rep&&G.rep.winner===1;
+function fxInfo(id,m){const c=CARD[id],def=m?m==='def':G&&G.rep&&G.rep.winner===1;
   return def?`<b>${esc(c.name)}</b>　減傷 ${c.block}　｜　減傷「${esc(c.bs)}」${esc(c.bt)}`
     :`<b>${esc(c.name)}</b>　傷害 ${c.dmg}　｜　升冪：${esc(ascText(c))}　｜　出牌「${esc(c.ps)}」${esc(c.pt)}`;}
 /* 滑鼠移到卡牌上：卡牌發光浮起，上方顯示技能說明；移開後回到最後點選那張的說明 */
 document.addEventListener('mouseover',e=>{const box=document.querySelector('#fightStage .finfo');if(!box||!G||!e.target.closest)return;
+  if(box.classList.contains('revi')){const b=e.target.closest('#fightStage .frev');const rv=b?{id:b.dataset.id,m:b.dataset.m}:F.rev;box.innerHTML=rv?fxInfo(rv.id,rv.m):'';box.classList.toggle('empty',!rv);return;}
   const sl=e.target.closest('#fightStage .fslot[data-h]');
   const id=sl?G.P[0].hand[+sl.dataset.h]:F.info;box.innerHTML=id?fxInfo(id):'';box.classList.toggle('empty',!id);});
 function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
@@ -1136,6 +1141,7 @@ function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
   const bud=mode?r.roll[0].budget:null;
   const cards=p.hand.map((id,h)=>{const k=seq.indexOf(h),dis=mode==='block'&&CARD[id].pts>bud;
     return mode?`<button class="fslot${k>=0?' on':''}" data-act="fxCard" data-h="${h}" aria-pressed="${k>=0}" ${dis?'disabled':''}>${k>=0?`<span class="ford">${k+1}</span>`:''}${fxCardHTML(id)}</button>`:`<div class="fslot idle">${fxCardHTML(id)}</div>`;}).join('');
+  if(ph==='ROUND_END'||ph==='GAME_OVER'){const rv=F.rev;return `<div class="finfo revi${rv?'':' empty'}" aria-live="polite">${rv?fxInfo(rv.id,rv.m):''}</div><div class="fhand">${p.hand.map(id=>`<div class="fslot idle">${fxCardHTML(id)}</div>`).join('')}</div>`;}
   const info=mode?`<div class="finfo${F.info?'':' empty'}" aria-live="polite">${F.info?fxInfo(F.info):''}</div>`:'';
   return `${info}<div class="fhand">${cards||'<span class="fnone">沒有手牌</span>'}</div>`;}
 function fxButtons(){const g=G,r=g.rep,ph=g.phase;let b='';
