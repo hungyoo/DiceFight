@@ -166,7 +166,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fhp b{position:absolute;right:10px;top:0;font-weight:800;font-size:14px;line-height:18px;transform:skewX(18deg);text-shadow:0 1px 0 #000}.fhp.r b{right:auto;left:10px;transform:skewX(-18deg)}
 .ftags{position:absolute;top:50px;left:80px;display:flex;gap:5px;align-items:center}.ftags.r{left:auto;right:80px}
 .ftrait,.fsk,.frole{font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;border:1.5px solid #fff8}
-.ftags button{font-family:inherit;color:#fff;cursor:pointer;min-height:0;min-width:0;height:auto;width:auto;line-height:1.4;box-shadow:none;margin:0}.ftrait{background:#c2183a}
+.ftags button{font-family:inherit;color:#fff;cursor:pointer;min-height:0;min-width:0;height:auto;width:auto;line-height:1.4;box-shadow:none;margin:0}.fbase{font-size:11px;font-weight:800;color:#fff;background:#000a;border:1.5px solid #fff6;border-radius:999px;padding:1px 8px}.ftrait{background:#c2183a}
 .ftip{position:absolute;top:74px;left:80px;width:260px;z-index:6;background:#14111cf2;border:2px solid #b9a6ff;border-radius:10px;padding:7px 10px;font-size:12px;line-height:1.5;color:#eee;animation:pin .2s}.ftip.r{left:auto;right:80px}.ftip b{display:block;color:#ffd400;margin-bottom:2px}.ftrait.m{background:#2a5bd6}.fsk{background:#3a2f4a}
 .frole{font-size:13px;padding:2px 12px}.frole.new{animation:pin .35s}.frole.atk{background:#ffd400;color:#141414;border-color:#141414}.frole.def{background:#e9e4f3;color:#141414;border-color:#141414}
 .fpop{position:absolute;top:20px;left:300px;font-weight:900;font-size:26px;line-height:1;color:#ff4d5e;text-shadow:0 2px 0 #000,0 0 8px #000;animation:fpop 1.4s ease-out forwards}.fpop.r{left:auto;right:300px}
@@ -508,18 +508,18 @@ const TYPES={atk:{label:'✌️',name:'剪刀',beats:'grb'},grb:{label:'✋',nam
 const ASC={dmg:'傷害 +',draw:'抽 ',pts:'點數預算 +',none:''};
 /* ====== 卡牌資料（與「DICE FIGHT 技能卡」表格 v4.0 分頁一致） ====== */
 const CARDS=[
- {id:'k01',name:'刺拳',pts:1,dmg:3,block:2,asc:'dmg',av:2,ps:'試探',pt:'本回合第一張打出時，傷害 +1',bs:'撥開',bt:'只用這一張減傷時，減傷 +2'},
- {id:'k02',name:'墊步',pts:1,dmg:2,block:3,asc:'draw',av:1,ps:'游走',pt:'本回合出牌 3 張以上時，傷害 +2',bs:'閃身',bt:'減傷 +2'},
- {id:'k03',name:'蓄氣',pts:1,dmg:1,block:2,asc:'pts',av:1,ps:'聚氣',pt:'下回合自己的點數骰 +1',bs:'吐納',bt:'回復 2 HP'},
- {id:'k04',name:'掃腿',pts:1,dmg:3,block:1,asc:'dmg',av:2,ps:'絆腳',pt:'有造成傷害時，對手下回合點數骰 −1（最低 1）',bs:'下盤防守',bt:'對手的姿態是「✋」時，減傷 +3'},
- {id:'k05',name:'直拳',pts:2,dmg:6,block:3,asc:'dmg',av:3,ps:'正面突破',pt:'自己的姿態是「✌️」時，傷害 +2',bs:'對拳',bt:'對手的姿態是「✌️」時，減傷 +2'},
- {id:'k06',name:'側踢',pts:2,dmg:5,block:4,asc:'draw',av:1,ps:'中段踢',pt:'本回合升冪成立時，傷害 +2',bs:'拉開距離',bt:'抽 1 張'},
- {id:'k07',name:'抱摔',pts:2,dmg:7,block:2,asc:'dmg',av:2,ps:'擒拿',pt:'自己的姿態是「✋」時，傷害 +3',bs:'纏抱',bt:'下回合對手的點數骰 −1（最低 1）'},
- {id:'k08',name:'架擋',pts:2,dmg:2,block:6,asc:'pts',av:1,ps:'穩架',pt:'回復 2 HP',bs:'格擋反擊',bt:'對手受到 2 點傷害'},
- {id:'k09',name:'重拳',pts:3,dmg:10,block:4,asc:'dmg',av:4,ps:'重擊',pt:'這次攻擊至少造成 4 點傷害',bs:'以攻代守',bt:'對手受到 4 點傷害'},
- {id:'k10',name:'迴旋踢',pts:3,dmg:9,block:5,asc:'draw',av:2,ps:'氣勢',pt:'靠姿態克制成為進攻方時，傷害 +2',bs:'旋身',bt:'抽 1 張'},
- {id:'k11',name:'過肩摔',pts:3,dmg:11,block:3,asc:'dmg',av:3,ps:'投摔',pt:'有造成傷害時，對手隨機棄 1 張手牌',bs:'反摔',bt:'下回合對手的點數骰 −1（最低 1）'},
- {id:'k12',name:'鐵山靠',pts:3,dmg:7,block:8,asc:'dmg',av:2,ps:'崩勁',pt:'下回合對手的減傷合計 −3',bs:'鐵山反震',bt:'被擋下的傷害有一半（無條件捨去）反彈給對手'}];
+ {id:'k01',name:'刺拳',pts:1,dmg:2,block:1,asc:'dmg',av:2,ps:'試探',pt:'本回合第一張打出時，傷害 +1',bs:'撥開',bt:'只用這一張減傷時，減傷 +2'},
+ {id:'k02',name:'墊步',pts:1,dmg:1,block:2,asc:'draw',av:1,ps:'游走',pt:'本回合出牌 3 張以上時，傷害 +2',bs:'閃身',bt:'減傷 +2'},
+ {id:'k03',name:'蓄氣',pts:1,dmg:1,block:1,asc:'pts',av:1,ps:'聚氣',pt:'下回合自己的點數骰 +1',bs:'吐納',bt:'回復 2 HP'},
+ {id:'k04',name:'掃腿',pts:1,dmg:2,block:1,asc:'dmg',av:2,ps:'絆腳',pt:'有造成傷害時，對手下回合點數骰 −1（最低 1）',bs:'下盤防守',bt:'對手的姿態是「✋」時，減傷 +3'},
+ {id:'k05',name:'直拳',pts:2,dmg:5,block:2,asc:'dmg',av:3,ps:'正面突破',pt:'自己的姿態是「✌️」時，傷害 +2',bs:'對拳',bt:'對手的姿態是「✌️」時，減傷 +2'},
+ {id:'k06',name:'側踢',pts:2,dmg:4,block:3,asc:'draw',av:1,ps:'中段踢',pt:'本回合升冪成立時，傷害 +2',bs:'拉開距離',bt:'抽 1 張'},
+ {id:'k07',name:'抱摔',pts:2,dmg:6,block:1,asc:'dmg',av:2,ps:'擒拿',pt:'自己的姿態是「✋」時，傷害 +3',bs:'纏抱',bt:'下回合對手的點數骰 −1（最低 1）'},
+ {id:'k08',name:'架擋',pts:2,dmg:1,block:5,asc:'pts',av:1,ps:'穩架',pt:'回復 2 HP',bs:'格擋反擊',bt:'對手受到 2 點傷害'},
+ {id:'k09',name:'重拳',pts:3,dmg:9,block:3,asc:'dmg',av:4,ps:'重擊',pt:'這次攻擊至少造成 4 點傷害',bs:'以攻代守',bt:'對手受到 4 點傷害'},
+ {id:'k10',name:'迴旋踢',pts:3,dmg:8,block:4,asc:'draw',av:2,ps:'氣勢',pt:'靠姿態克制成為進攻方時，傷害 +2',bs:'旋身',bt:'抽 1 張'},
+ {id:'k11',name:'過肩摔',pts:3,dmg:10,block:2,asc:'dmg',av:3,ps:'投摔',pt:'有造成傷害時，對手隨機棄 1 張手牌',bs:'反摔',bt:'下回合對手的點數骰 −1（最低 1）'},
+ {id:'k12',name:'鐵山靠',pts:3,dmg:6,block:7,asc:'dmg',av:2,ps:'崩勁',pt:'下回合對手的減傷合計 −3',bs:'鐵山反震',bt:'被擋下的傷害有一半（無條件捨去）反彈給對手'}];
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const DEFAULT_DECK={k01:3,k02:3,k03:3,k04:3,k05:3,k06:3,k07:3,k08:3,k09:2,k10:2,k11:1,k12:1};
 const CHARS=[
@@ -531,8 +531,9 @@ const CHAR=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.6.1';
+const VERSION='5.7.0';
 const CHANGELOG=[
+ {v:'5.7.0',date:'2026-12-14',prd:'專案 PRD',items:['核心規則：角色新增基礎攻擊／基礎防禦，有出牌的回合加一次（沒出牌為 0）','基礎值：赤羽 5/5、黑雲魔物 2/1、影觸 2/1、黑暗魔王 3/3','所有技能卡攻擊、防禦各 −1（最低 1）','戰鬥畫面血條下方顯示雙方基礎攻防']},
  {v:'5.6.1',date:'2026-12-14',prd:'專案 PRD',items:['戰鬥畫面不再顯示黑雲魔物的特性標籤（出拳策略改用主角技能「觀察」查看）']},
  {v:'5.6.0',date:'2026-12-14',prd:'專案 PRD',items:['戰鬥畫面新增主角技能「觀察」：牌庫、棄牌右邊的 👁 按鈕，按下去可以看到怪物的出拳策略']},
  {v:'5.5.1',date:'2026-12-14',prd:'專案 PRD',items:['主畫面拿掉「自由對戰」「冒險模式」「經典選單」按鈕，只留「卡牌資料」「遊戲規則」','卡牌資料、遊戲規則、更新紀錄的返回按鈕改回主畫面']},
@@ -665,6 +666,9 @@ function stepMatchup(g){
   g.phase='PLAY';return true;
 }
 /* 評估一組依序打出的手牌（索引）：是否合法、升冪、傷害、抽卡 */
+/* 角色基礎攻擊／防禦：有出牌的回合加一次，沒出牌就是 0（數值見角色基礎數值表，空白為 0） */
+const BASE_STATS={akabane:{atk:5,def:5},m_cloud:{atk:2,def:1},m_shade:{atk:2,def:1},m_lord:{atk:3,def:3}};
+const baseAtk=P=>((BASE_STATS[P.char]||{}).atk)||0, baseDef=P=>((BASE_STATS[P.char]||{}).def)||0;
 function evalPlay(g,i,idxs){
   const P=g.P[i],r=g.rep,base=r.roll[i].budget;
   const out={ok:true,reason:'',ids:[],chain:0,active:false,base,budget:base,spent:0,dmg:0,draws:0,trig:[]};
@@ -684,10 +688,11 @@ function evalPlay(g,i,idxs){
   }
   out.runs=runs;out.active=runs.length>0;out.chain=runs.reduce((m,[a,n])=>Math.max(m,n),0);
   out.trig=out.ids.map((id,j)=>runs.some(([a,n])=>j>=a&&j<a+n));
+  const bAtk=out.ids.length?baseAtk(P):0;out.baseAtk=bAtk;out.dmg+=bAtk;
   out.ids.forEach((id,k)=>{const c=CARD[id];out.dmg+=c.dmg;if(out.trig[k]){if(c.asc==='dmg')out.dmg+=c.av;if(c.asc==='draw')out.draws+=c.av;}});
   if(out.active&&P.tr==='hayate')out.dmg+=CONFIG.HAYATE_CHAIN_BONUS;
   /* 卡片出牌技能（傷害加成類） */
-  out.sk=[];const st=r.roll[i].stance,add=(id,v)=>{out.dmg+=v;out.sk.push(`「${CARD[id].name}」${CARD[id].ps}：傷害 +${v}`);};
+  out.sk=bAtk?[`基礎攻擊 +${bAtk}`]:[];const st=r.roll[i].stance,add=(id,v)=>{out.dmg+=v;out.sk.push(`「${CARD[id].name}」${CARD[id].ps}：傷害 +${v}`);};
   out.ids.forEach((id,k)=>{
     if(id==='k01'&&k===0)add(id,1);
     if(id==='k02'&&out.ids.length>=3)add(id,2);
@@ -724,10 +729,11 @@ function evalBlock(g,i,idxs){
   const P=g.P[i],budget=g.rep.roll[i].budget,out={ok:true,reason:'',ids:[],spent:0,block:0,budget};
   if(new Set(idxs).size!==idxs.length||idxs.some(h=>h==null||h<0||h>=P.hand.length)){out.ok=false;out.reason='選牌不正確';return out;}
   out.ids=idxs.map(h=>P.hand[h]);
+  const bDef=out.ids.length?baseDef(P):0;out.baseDef=bDef;out.block+=bDef;
   out.ids.forEach(id=>{out.spent+=CARD[id].pts;out.block+=CARD[id].block;});
   if(out.ids.length&&P.tr==='gou')out.block+=CONFIG.GOU_BLOCK_BONUS;
   /* 卡片減傷技能（減傷加成類） */
-  out.sk=[];const ost=g.rep.roll[1-i].stance,add=(id,v)=>{out.block+=v;out.sk.push(`「${CARD[id].name}」${CARD[id].bs}：減傷 +${v}`);};
+  out.sk=bDef?[`基礎防禦 +${bDef}`]:[];const ost=g.rep.roll[1-i].stance,add=(id,v)=>{out.block+=v;out.sk.push(`「${CARD[id].name}」${CARD[id].bs}：減傷 +${v}`);};
   out.ids.forEach(id=>{
     if(id==='k01'&&out.ids.length===1)add(id,2);
     if(id==='k02')add(id,2);
@@ -1067,9 +1073,9 @@ function fxRole(i){const r=G.rep;if(!r||r.winner==null||F.anim==='throw'||G.phas
 function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story;
   const bar=(P,i)=>`<div class="fhp${i?' r':''}"><i style="width:${Math.max(0,P.hp/P.maxHp*100)}%"></i><b>${P.hp} / ${P.maxHp}</b></div>`;
   const pop=i=>{const r=G.rep,d=r&&r.damage&&(G.phase==='ROUND_END'||G.phase==='GAME_OVER')?r.damage[i]:0;return d?`<span class="fpop${i?' r':''}">-${d}</span>`:'';};
-  return `<div class="ftop l">${fxHex(RW_HEAD,'赤羽')}<div class="fnm">赤羽</div>${bar(p,0)}${pop(0)}<div class="ftags"><button class="ftrait" data-act="fxTip" data-k="me">豪腕</button>${R&&R.owned.map(k=>`<button class="fsk" data-act="fxTip" data-k="${k}">${esc(SKILL[k].name)}</button>`).join('')||''}${fxRole(0)}</div>${fxTipHTML(0)}</div>
+  return `<div class="ftop l">${fxHex(RW_HEAD,'赤羽')}<div class="fnm">赤羽</div>${bar(p,0)}${pop(0)}<div class="ftags"><span class="fbase" title="基礎攻擊／基礎防禦（有出牌的回合加一次）">⚔${baseAtk(p)} 🛡${baseDef(p)}</span><button class="ftrait" data-act="fxTip" data-k="me">豪腕</button>${R&&R.owned.map(k=>`<button class="fsk" data-act="fxTip" data-k="${k}">${esc(SKILL[k].name)}</button>`).join('')||''}${fxRole(0)}</div>${fxTipHTML(0)}</div>
     <div class="fround"><span>第</span><b>${G.round}</b><span>回合</span></div>
-    <div class="ftop r"><div class="fhex r">${monsterArt(m.char,false)}</div><div class="fnm r">${esc(mc.name)}</div>${bar(m,1)}${pop(1)}<div class="ftags r">${fxRole(1)}${mc.id==='m_cloud'?'':`<button class="ftrait m" data-act="fxTip" data-k="mon">${esc(mc.trait)}</button>`}</div>${fxTipHTML(1)}</div>`;}
+    <div class="ftop r"><div class="fhex r">${monsterArt(m.char,false)}</div><div class="fnm r">${esc(mc.name)}</div>${bar(m,1)}${pop(1)}<div class="ftags r">${fxRole(1)}<span class="fbase" title="基礎攻擊／基礎防禦（有出牌的回合加一次）">⚔${baseAtk(m)} 🛡${baseDef(m)}</span>${mc.id==='m_cloud'?'':`<button class="ftrait m" data-act="fxTip" data-k="mon">${esc(mc.trait)}</button>`}</div>${fxTipHTML(1)}</div>`;}
 document.addEventListener('click',e=>{if(F.tip&&!e.target.closest('[data-act]')&&e.target.closest('#fightStage')){F.tip=null;renderFight();}});
 /* 主角技能「觀察」：看穿怪物的出拳策略 */
 function fxObsHTML(){if(F.tip!=='obs')return '';const m=G.P[1],mc=CHAR[m.char];
