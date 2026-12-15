@@ -238,7 +238,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .frev{padding:0;border:0;background:none;cursor:pointer;font:inherit;transition:transform .15s;border-radius:8px}
 .frev:hover{transform:translateY(-6px)}.frev:hover .fmic,.frev.on .fmic{box-shadow:0 0 0 2px #fff,0 0 10px 3px var(--fc)}.finfo.rpsi{bottom:166px}.fslot:disabled{opacity:.35;cursor:not-allowed}.fslot.idle{cursor:default}
 .ford{position:absolute;top:-9px;left:24px;z-index:2;width:22px;height:22px;border-radius:50%;background:#ffd400;color:#141414;font-weight:900;font-size:13px;line-height:22px;border:2px solid #141414;text-align:center}
-.fcard{position:relative;width:92px;height:128px;--s:calc(92/458);border-radius:8px;color:#141414;text-align:left;box-sizing:border-box;filter:drop-shadow(0 4px 6px #000a)}
+.fcard{position:relative;width:112px;height:157px;--s:calc(112/458);border-radius:8px;color:#141414;text-align:left;box-sizing:border-box;filter:drop-shadow(0 4px 6px #000a)}
 .fcard.p1{--fc:#2fbf5b}.fcard.p2{--fc:#9b59ff}.fcard.p3{--fc:#ff3b5c}
 .fci{position:absolute;left:0;top:0;width:458px;height:640px;transform:scale(var(--s));transform-origin:0 0;pointer-events:none}
 .fci>*{position:absolute}
@@ -252,7 +252,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fgemi{left:355px;top:511px;width:64px;height:80px}
 .fgem.s{display:inline-block;width:7px;height:7px;margin-left:3px;transform:rotate(45deg);background:var(--gc);border:1px solid #fff}
 .fattr{display:inline-block;margin-left:6px;font-size:10px;font-weight:900;color:#141414;background:var(--gc);border-radius:4px;padding:0 5px;line-height:15px;vertical-align:1px}
-.finfo{position:absolute;left:130px;right:120px;bottom:152px;z-index:3;background:#000c;color:#eee;border-radius:8px;padding:4px 10px;font-size:11px;line-height:1.5;text-align:center}.finfo b{color:#ffd400}
+.finfo{position:absolute;left:130px;right:120px;bottom:181px;z-index:3;background:#000c;color:#eee;border-radius:8px;padding:4px 10px;font-size:11px;line-height:1.5;text-align:center}.finfo b{color:#ffd400}
 .freveal{display:grid;grid-template-columns:1fr 44px 1fr;gap:8px;align-items:center;background:linear-gradient(90deg,transparent,#000b 25%,#000b 75%,transparent);border-radius:10px;padding:6px 0;animation:pin .35s}
 #fightStage.ended .fcenter{width:760px}
 .fgrp.l{justify-items:end}.fgrp.r{justify-items:start}
@@ -266,7 +266,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fma img{width:100%;height:100%;object-fit:cover}.fma em{font-style:normal;font-size:22px;filter:drop-shadow(0 2px 2px #000)}
 .fgrp{display:grid;gap:4px}
 .frtag{font-size:12px;font-weight:900;color:#141414;border-radius:6px;padding:1px 12px;border:1.5px solid #141414}.frtag.atk{background:#ffd400}.frtag.def{background:#c8c8c8}.frow{display:flex;gap:3px}.flab{font-size:11px;font-weight:800;white-space:nowrap}.flab b{color:#ffd400;font-size:15px}
-#fightStage.ended .fhand{transform:translateY(112px);opacity:.4;transition:transform .3s}
+#fightStage.ended .fhand{transform:translateY(150px);opacity:.4;transition:transform .3s}
 #fightStage.ended .fcenter{top:92px}
 .fcenter.anim{top:120px}.fcenter.anim .fmsg.big{margin-top:12px}
 .fnone{font-size:12px;color:#aaa}
@@ -586,8 +586,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.15.2';
+const VERSION='5.15.3';
 const CHANGELOG=[
+ {v:'5.15.3',date:'2026-12-15',prd:'專案 PRD',items:['手牌技能卡放大（92×128 → 112×157）']},
  {v:'5.15.2',date:'2026-12-15',prd:'專案 PRD',items:['技能卡名稱再縮小兩級並改細；點數數字縮小兩級（維持粗體）']},
  {v:'5.15.1',date:'2026-12-15',prd:'專案 PRD',items:['技能卡名稱縮小一級；手牌重疊時不再另外顯示直排名稱','攻擊／防禦數字在紅／藍色塊中上下置中，屬性寶石置中在六角形內']},
  {v:'5.15.0',date:'2026-12-15',prd:'專案 PRD',items:['技能卡換成新版型（458×640）：共用邊框、招式圖、屬性寶石，點數／卡名／攻防數字由程式顯示','已放入側踢、架擋的招式圖；其他卡先用屬性色底與圖示']},
@@ -1277,7 +1278,7 @@ document.addEventListener('mouseover',e=>{const box=document.querySelector('#fig
 /* 手牌沒有上限：在固定的手牌區內等距排列，張數多時互相重疊（卡寬 84、手牌區寬約 590） */
 /* 手牌重疊到卡名會被下一張蓋住時，改用直排卡名，放在每張卡露出的左側 */
 const fxTight=n=>fxGap(n)<-6?' tight':'';
-function fxGap(n){const W=590,C=92;return n<2?0:Math.min(4,(W-C)/(n-1)-C);}
+function fxGap(n){const W=590,C=112;return n<2?0:Math.min(4,(W-C)/(n-1)-C);}
 function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
   if(F.anim&&!F.draw)return '';
   if(F.draw){const el=Math.round(performance.now()-F.draw.t);
