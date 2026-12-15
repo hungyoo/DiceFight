@@ -235,7 +235,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fslot.on .fcard{filter:drop-shadow(0 0 2px #ffd400) drop-shadow(0 0 8px #ffd400cc)}
 .finfo.empty{display:none}.finfo.revi{position:static;margin:6px auto 0;max-width:620px}
 .frev{padding:0;border:0;background:none;cursor:pointer;font:inherit;transition:transform .15s;border-radius:8px}
-.frev:hover{transform:translateY(-6px)}.frev:hover .fmic,.frev.on .fmic{box-shadow:0 0 0 2px #fff,0 0 10px 3px var(--fc)}.finfo.rpsi{bottom:166px}.fslot:disabled{opacity:.35;cursor:not-allowed}.fslot.idle{cursor:default}
+.frev:hover{transform:translateY(-6px)}.frev:hover .fmic,.frev.on .fmic{box-shadow:0 0 0 2px #fff,0 0 10px 3px var(--fc)}.finfo.rpsi{bottom:166px}.fslot:disabled{cursor:not-allowed;opacity:1}.fslot:disabled .fcard::after{content:'';position:absolute;inset:0;background:#00000080;border-radius:8px;z-index:3}.fslot.idle{cursor:default}
 .ford{position:absolute;top:-9px;left:24px;z-index:2;width:22px;height:22px;border-radius:50%;background:#ffd400;color:#141414;font-weight:900;font-size:13px;line-height:22px;border:2px solid #141414;text-align:center}
 .fcard{position:relative;width:112px;height:157px;--s:calc(112/458);border-radius:8px;color:#141414;text-align:left;box-sizing:border-box;filter:drop-shadow(0 4px 6px #000a)}
 .fcard.p1{--fc:#2fbf5b}.fcard.p2{--fc:#9b59ff}.fcard.p3{--fc:#ff3b5c}
@@ -586,8 +586,10 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.16.2';
+const VERSION='5.16.4';
 const CHANGELOG=[
+ {v:'5.16.4',date:'2026-12-15',prd:'專案 PRD',items:['發牌動畫放慢約 75%（各段時間 ×1.75）']},
+ {v:'5.16.3',date:'2026-12-15',prd:'專案 PRD',items:['出牌／防守時，點數不足或不能接著打出的牌蓋上約 50% 的黑色遮罩並且不能點（取代原本的半透明）']},
  {v:'5.16.2',date:'2026-12-15',prd:'專案 PRD',items:['發牌動畫時間減半（相對 5.16.0），且前一張飛到約 2/3 時就發下一張']},
  {v:'5.16.1',date:'2026-12-15',prd:'專案 PRD',items:['發牌動畫速度降為一半（收攏、發牌、展開的時間都加倍）']},
  {v:'5.16.0',date:'2026-12-15',prd:'專案 PRD',items:['發牌動畫改為三段：手牌先收攏成一疊 → 新牌一張張從牌庫飛到牌堆上 → 一起展開到排好的位置']},
@@ -1138,7 +1140,7 @@ const fxWait=(ms,f)=>{clearTimeout(F.timer);F.timer=setTimeout(f,FAST?0:ms);};
 function fightStart(){F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null};seq=[];fxPrep();show('fight');}
 function fxPrep(){const g=G;if(g&&g.phase==='CHOOSE'){F.aiPick=aiChoose(g,1);choice=[null,F.aiPick];chooser=0;F.sel=null;F.anim=null;seq=[];}}
 /* 發牌三段：手牌先收攏成一疊 → 新牌一張張從牌庫飛到牌堆上 → 一起展開到排序後的位置 */
-const DEAL_FLY=180,DEAL_GAP=120,DEAL_GATHER=140,DEAL_HOLD=60,DEAL_SPREAD=170; /* 每張飛 0.18 秒；前一張飛到約 2/3 就發下一張 */
+const DEAL_FLY=315,DEAL_GAP=210,DEAL_GATHER=245,DEAL_HOLD=105,DEAL_SPREAD=300; /* 每張飛 0.315 秒；前一張飛到約 2/3 就發下一張 */
 function fxDrawStart(){const p=G&&G.P[0];if(!p||!p.newIdx||!p.newIdx.length||FAST){F.draw=null;return false;}
   /* 一張一張發：每張間隔 DEAL_GAP，飛行 DEAL_FLY */
   const n=p.newIdx.length,spread=DEAL_GATHER+(n-1)*DEAL_GAP+DEAL_FLY+DEAL_HOLD;
@@ -1297,7 +1299,9 @@ function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
   const mode=ph==='PLAY'&&r.winner===0?'play':ph==='BLOCK'&&r.winner===1?'block':null;
   const bud=mode?r.roll[0].budget:null;
   const gap=fxGap(p.hand.length);
-  const cards=p.hand.map((id,h)=>{const k=seq.indexOf(h),dis=mode==='block'&&CARD[id].pts>bud;
+  /* 不能接著打出的牌（點數不足、或防守時不符升冪）蓋上半透明黑色遮罩，並且不能點 */
+  const canAdd=h=>{const nx=[...seq,h];return mode==='play'?evalPlay(g,0,nx).ok:evalBlock(g,0,nx).ok;};
+  const cards=p.hand.map((id,h)=>{const k=seq.indexOf(h),dis=k<0&&!canAdd(h);
     return mode?`<button class="fslot${k>=0?' on':''}" style="margin-left:${h?gap:0}px" data-act="fxCard" data-h="${h}" aria-pressed="${k>=0}" ${dis?'disabled':''}>${k>=0?`<span class="ford">${k+1}</span>`:''}${fxCardHTML(id)}</button>`:`<div class="fslot idle" style="margin-left:${h?gap:0}px">${fxCardHTML(id)}</div>`;}).join('');
   if(ph==='ROUND_END'||ph==='GAME_OVER'){const gap=fxGap(p.hand.length);return `<div class="fhand${fxTight(p.hand.length)}">${p.hand.map((id,h)=>`<div class="fslot idle" style="margin-left:${h?gap:0}px">${fxCardHTML(id)}</div>`).join('')}</div>`;}
   const info=mode?`<div class="finfo${F.info?'':' empty'}" aria-live="polite">${F.info?fxInfo(F.info):''}</div>`:'';
