@@ -227,7 +227,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fhand{position:absolute;left:130px;right:120px;bottom:6px;display:flex;justify-content:center;align-items:flex-end;z-index:3}
 .fhand.rps{gap:18px;bottom:14px}
 .fslot{position:relative;margin:0;padding:0;border:0;background:none;cursor:pointer;transition:transform .15s;font:inherit}
-.fslot.on{transform:translateY(-10px)}
+.fslot.on,.fslot.on:not(.idle):not(:disabled):hover{transform:translateY(-34px)} /* 浮起 18px，再往上卡高的 10%（約 16px） */
 .fhand.drawing .fslot:not(.fdraw){transition:none}
 .fdraw{z-index:4}
 .fslot:not(.idle):not(:disabled):hover{transform:translateY(-18px);z-index:7}
@@ -255,7 +255,7 @@ button.fslot{pointer-events:none}.fhit{position:absolute;left:0;top:0;bottom:0;p
 .fgemi{left:355px;top:511px;width:64px;height:80px}
 .fgem.s{display:inline-block;width:7px;height:7px;margin-left:3px;transform:rotate(45deg);background:var(--gc);border:1px solid #fff}
 .fattr{display:inline-block;margin-left:6px;font-size:10px;font-weight:900;color:#141414;background:var(--gc);border-radius:4px;padding:0 5px;line-height:15px;vertical-align:1px}
-.finfo{position:absolute;left:130px;right:120px;bottom:181px;z-index:3;background:#000c;color:#eee;border-radius:8px;padding:4px 10px;font-size:11px;line-height:1.5;text-align:center}.finfo b{color:#ffd400}
+.finfo{position:absolute;left:130px;right:120px;bottom:198px;z-index:3;background:#000c;color:#eee;border-radius:8px;padding:4px 10px;font-size:11px;line-height:1.5;text-align:center}.finfo b{color:#ffd400}
 .freveal{display:grid;grid-template-columns:1fr 44px 1fr;gap:8px;align-items:center;background:linear-gradient(90deg,transparent,#000b 25%,#000b 75%,transparent);border-radius:10px;padding:6px 0;animation:pin .35s}
 #fightStage.ended .fcenter{width:760px}
 .fgrp.l{justify-items:end}.fgrp.r{justify-items:start}
@@ -589,8 +589,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.16.8';
+const VERSION='5.16.9';
 const CHANGELOG=[
+ {v:'5.16.9',date:'2026-12-15',prd:'專案 PRD',items:['選定的技能牌比滑鼠移上時再往上約卡高的 10%；說明列跟著上移','平手時赤羽的教學提示改為平手專用的說法']},
  {v:'5.16.8',date:'2026-12-15',prd:'專案 PRD',items:['滑鼠移到技能牌上時也升到最上層；每張牌只有原本露出的那一段會觸發，移到右邊的牌就換那張浮起']},
  {v:'5.16.7',date:'2026-12-15',prd:'專案 PRD',items:['平手畫面修正：手牌不再沉到畫面下方，點數框顯示「?」，說明改為「姿態和點數都相同，這回合雙方都不出牌」']},
  {v:'5.16.6',date:'2026-12-15',prd:'專案 PRD',items:['選定的技能牌移到最上層，可以看到整張牌']},
@@ -1522,7 +1523,7 @@ function tutorHTML(){
   if(ph==='CHOOSE'&&chooser===0)t=G.round===1?'牠好像很愛出 <b>✊</b>……出 <b>✋</b> 就能克制牠，成為<b>進攻方</b>！':'看穿對手的出拳習慣，就能一直壓制牠。手上的牌也可以當作選拳參考。';
   else if(ph==='PLAY'&&r&&r.winner===0)t='點數骰決定這回合能出幾點的牌。依序點選手牌，排成 <b>1→2</b>、<b>2→3</b> 或 <b>1→2→3</b> 的升冪會觸發技能！';
   else if(ph==='BLOCK'&&r&&r.winner===1)t='被克制了，這回合我們是<b>防守方</b>。別慌，可以依升冪順序出牌來<b>減傷</b>，減傷會累加。';
-  else if(ph==='ROUND_END')t='看看雙方各受到多少傷害。準備好就進入下一回合。';
+  else if(ph==='ROUND_END')t=G.rep&&G.rep.winner==null?'平手了！姿態和點數都一樣，這回合誰都不能出牌。下一回合再猜一次。':'看看雙方各受到多少傷害。準備好就進入下一回合。';
   else if(ph==='PLAY'||ph==='BLOCK')t='對手正在行動，看看牠會怎麼出牌。';
   return t?`<div class="tutor"><img src="${RW_HEAD}" alt=""><p><b>赤羽</b>　${t}</p></div>`:'';
 }
