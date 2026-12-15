@@ -594,8 +594,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.18.2';
+const VERSION='5.18.3';
 const CHANGELOG=[
+ {v:'5.18.3',date:'2026-12-15',prd:'專案 PRD',items:['劇情第二場戰鬥之後（魔王戰起）不再顯示操作教學文字']},
  {v:'5.18.2',date:'2026-12-15',prd:'專案 PRD',items:['平手時不發牌：顯示「平手」約 1.6 秒後直接進入下一回合，不用按「下一回合」']},
  {v:'5.18.1',date:'2026-12-15',prd:'專案 PRD',items:['修正：點牌移位後卡片會跳一下（游標下換成另一張牌而觸發浮起）；點牌後要等游標再移動才浮起','卡片說明列移到手牌與出牌區中間']},
  {v:'5.18.0',date:'2026-12-15',prd:'專案 PRD',items:['點選的技能牌滑到上方出牌區，依點選順序由左往右排，剩下的手牌自動收攏；再點出牌區的牌就滑回手牌','卡片說明列永遠在最上層']},
@@ -1280,7 +1281,7 @@ function fxTut(){const t=F.say?fxSayHTML():tutorHTML();if(!t||F.anim)return '';
   return F.tutOff?'':`<div class="ftut" data-act="fxTutX" role="button" tabindex="0" aria-label="關閉提示">${t}</div>`;}
 function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=fxTut();let h='';
   const note=ph==='CHOOSE'&&G.adv?advSkillHTML():'';
-  const first=g.round===1;/* 操作說明只在第 1 回合顯示 */
+  const first=g.round===1&&!g.noHowto;/* 操作說明只在第 1 回合顯示；劇情第 3 場（第二場戰鬥之後）起不再顯示 */
   if(ph==='CHOOSE')h=`${note}${first?'<p class="fmsg">選一張猜拳卡，再按「出拳」</p>':''}`;
   else if(F.anim){const res=F.anim==='result'||F.anim==='tie',rrs=F.anim==='rr1'||F.anim==='rr2';
     const card=(i)=>`<div class="frps big${res||rrs?' done':''} ${res&&r.winner===i?'win':''} ${res&&r.winner===1-i?'lose':''} ${i?'flip':''}"><span class="back">?</span><span class="face">${ICON[r.roll[i].stance]}</span></div>`;
@@ -1549,7 +1550,7 @@ function startStoryBattle(){
   const L=lineOf(story.i),mid=battleOf(L),m=CHAR[mid];
   story.fight=mid;story.hpBefore=story.hp;story.reward=null;saveStory();
   G=newGame([{char:'akabane',deck:DEFAULT_DECK,hp:story.hp,max:STORY_HP,label:'赤羽',passive:story.owned.slice()},{char:mid,deck:m.deck,hp:m.hp,ai:true,label:m.name}]);
-  G.ai=true;G.adv=true;G.story=true;G.tutorial=mid==='m_cloud';G.advNote=[];G.advNoteRound=0;seq=[];sel=null;choice=[null,null];chooser=null;handoff=false;draft={stance:null,sw:null};
+  G.ai=true;G.adv=true;G.story=true;G.tutorial=mid==='m_cloud';G.noHowto=!['m_cloud','m_shade'].includes(mid);G.advNote=[];G.advNoteRound=0;seq=[];sel=null;choice=[null,null];chooser=null;handoff=false;draft={stance:null,sw:null};
   fightStart();
 }
 function tutorHTML(){
