@@ -594,8 +594,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.18.1';
+const VERSION='5.18.2';
 const CHANGELOG=[
+ {v:'5.18.2',date:'2026-12-15',prd:'專案 PRD',items:['平手時不發牌：顯示「平手」約 1.6 秒後直接進入下一回合，不用按「下一回合」']},
  {v:'5.18.1',date:'2026-12-15',prd:'專案 PRD',items:['修正：點牌移位後卡片會跳一下（游標下換成另一張牌而觸發浮起）；點牌後要等游標再移動才浮起','卡片說明列移到手牌與出牌區中間']},
  {v:'5.18.0',date:'2026-12-15',prd:'專案 PRD',items:['點選的技能牌滑到上方出牌區，依點選順序由左往右排，剩下的手牌自動收攏；再點出牌區的牌就滑回手牌','卡片說明列永遠在最上層']},
  {v:'5.17.1',date:'2026-12-15',prd:'專案 PRD',items:['扇形修正：牌的中心排在同一個圓弧上、角度順著弧線，左右兩邊不再翹高，兩側最多傾斜 11 度']},
@@ -779,12 +780,15 @@ function stepRoll(g){
 function stepMatchup(g){
   if(g.phase!=='ROLLED')return false;
   /* 每回合抽 2 張，加上一回合技能累積的「下回合多抽」 */
-  g.P.forEach(p=>{if(p.hp>0&&p.drew!==g.round){const before=p.hand.length,extra=p.pendingDraw||0;draw(g,p,CONFIG.DRAW_PER_ROUND+extra);p.pendingDraw=0;p.drew=g.round;p.drewExtra=extra;sortHand(p,before);}});
+  /* 平手時不抽牌（下回合照常抽，累積的「下回合多抽」也保留） */
+  const doDraw=()=>g.P.forEach(p=>{if(p.hp>0&&p.drew!==g.round){const before=p.hand.length,extra=p.pendingDraw||0;draw(g,p,CONFIG.DRAW_PER_ROUND+extra);p.pendingDraw=0;p.drew=g.round;p.drewExtra=extra;sortHand(p,before);}});
+  g.P.forEach(p=>{p.newIdx=[];});
   const r=g.rep,[a,b]=r.roll,base=baseMatchup(a.stance,b.stance);
   r.tie=g.P.map((p,i)=>tieValue(p,r.roll[i].point));
   if(base!==0){r.winner=base>0?0:1;r.reason='stance';}
   else if(r.tie[0]!==r.tie[1]){r.winner=r.tie[0]>r.tie[1]?0:1;r.reason='point';}
   else{r.winner=null;r.reason='tie';}
+  if(r.winner!=null)doDraw();
   if(r.reason==='stance'){r.lines.push(`${g.P[r.winner].label} 的「${TYPES[r.roll[r.winner].stance].label}」克制「${TYPES[r.roll[1-r.winner].stance].label}」，成為進攻方`);
     if(g.P[r.winner].tr==='rin'){r.roll[r.winner].budget+=CONFIG.RIN_BUDGET_BONUS;r.rinBonus=true;}
     if(g.P[r.winner].passive.includes('focus')){r.roll[r.winner].budget+=FOCUS_BONUS;r.focusBonus=true;r.lines.push(`${g.P[r.winner].label} 輔助技能「集中」：出牌預算 +${FOCUS_BONUS}`);}}
@@ -1186,6 +1190,7 @@ function fxThrow(){const g=G;if(!g||g.phase!=='CHOOSE'||!F.sel)return;
   F.anim='throw';renderFight();MUSIC.sfx('dice');
   const fin=()=>{if(G!==g)return;stepMatchup(g);F.anim='result';renderFight();MUSIC.sfx('diceStop');
     fxWait(1100,()=>{if(G!==g)return;F.anim=null;
+      if(g.phase==='ROUND_END'&&g.rep&&g.rep.winner==null){F.anim='tie';renderFight();fxWait(FAST?50:1600,()=>{if(G!==g)return;F.anim=null;fxNext();});return;}
       cardArtWait(()=>{if(G!==g)return;
         if(fxDrawStart()){renderFight();setTimeout(()=>{if(G!==g)return;F.draw=null;fxAdvance();},F.draw.total);}else fxAdvance();});});};
   const rr=g.rep.roll.some(x=>x.rr);
@@ -1277,7 +1282,7 @@ function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=fxTut();let h='';
   const note=ph==='CHOOSE'&&G.adv?advSkillHTML():'';
   const first=g.round===1;/* 操作說明只在第 1 回合顯示 */
   if(ph==='CHOOSE')h=`${note}${first?'<p class="fmsg">選一張猜拳卡，再按「出拳」</p>':''}`;
-  else if(F.anim){const res=F.anim==='result',rrs=F.anim==='rr1'||F.anim==='rr2';
+  else if(F.anim){const res=F.anim==='result'||F.anim==='tie',rrs=F.anim==='rr1'||F.anim==='rr2';
     const card=(i)=>`<div class="frps big${res||rrs?' done':''} ${res&&r.winner===i?'win':''} ${res&&r.winner===1-i?'lose':''} ${i?'flip':''}"><span class="back">?</span><span class="face">${ICON[r.roll[i].stance]}</span></div>`;
     const die=i=>{const x=r.roll[i];
       if(rrs&&x.rr){const hi=x.rr[0]>=x.rr[1]?0:1;return `<div class="frr"><small>重擲</small>${x.rr.map((v,k)=>`<div class="fdie mini${F.anim==='rr2'?(k===hi?' pick':' drop'):''}">${v}</div>`).join('')}</div>`;}
@@ -1321,7 +1326,7 @@ function fxFanVals(h,n){if(n<2)return {r:0,y:0};
 function fxFan(h,n){const v=fxFanVals(h,n);return `--r:${v.r}deg;--y:${v.y}px;`;}
 function fxGap(n){const W=530,C=112;return n<2?0:Math.min(4,(W-C)/(n-1)-C);}
 function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
-  if(F.anim&&!F.draw)return '';
+  if(F.anim&&!F.draw&&F.anim!=='tie')return '';
   if(F.draw){const el=Math.round(performance.now()-F.draw.t);
     const gap=fxGap(p.hand.length);
     return `<div class="fhand drawing${fxTight(p.hand.length)}">${p.hand.map((id,h)=>{const o=F.draw.idx.indexOf(h);return `<div class="fslot idle${o>=0?' fdraw':''}" data-h="${h}" style="${o>=0?`z-index:${4+o};`:''}${fxFan(h,p.hand.length)}margin-left:${h?gap:0}px">${fxCardHTML(id)}</div>`;}).join('')}</div>`;}
