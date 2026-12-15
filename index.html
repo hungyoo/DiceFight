@@ -234,7 +234,8 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fslot:not(.idle):not(:disabled):hover .fcard{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px var(--gc)) drop-shadow(0 6px 8px #000b)}
 .fslot.on{z-index:6}
  #fightStage.picking .fcenter{top:106px}#fightStage.picking .fcenter .fmsg{margin:0}#fightStage.picking .fcenter .fsub{margin:0}
-.fpick{position:absolute;left:150px;right:140px;bottom:178px;height:108px;display:flex;justify-content:center;align-items:flex-end;gap:6px;z-index:4;pointer-events:none}
+.fpick{position:absolute;left:150px;right:140px;bottom:206px;height:108px;display:flex;justify-content:center;align-items:flex-end;gap:6px;z-index:4;pointer-events:none}
+ #fightStage.nohover .fslot:hover{transform:translateY(var(--y,0px)) rotate(var(--r,0deg))!important}#fightStage.nohover .fpick .fslot:hover{transform:none!important}
 .fpick .fslot{transform:none;transform-origin:50% 50%}.fpick .fslot:hover{transform:translateY(-6px)}
 .fpick .fcard{width:76px;height:106px;--s:calc(76/458)}.fpick .ford{left:-6px;top:-8px}
 /* 選定或滑鼠移上去的牌升到最上層；但每張牌只有原本露出的那一段能點／觸發，避免蓋住右邊的牌 */
@@ -259,7 +260,7 @@ button.fslot{pointer-events:none}.fhit{position:absolute;left:0;top:0;bottom:0;p
 .fgemi{left:355px;top:511px;width:64px;height:80px}
 .fgem.s{display:inline-block;width:7px;height:7px;margin-left:3px;transform:rotate(45deg);background:var(--gc);border:1px solid #fff}
 .fattr{display:inline-block;margin-left:6px;font-size:10px;font-weight:900;color:#141414;background:var(--gc);border-radius:4px;padding:0 5px;line-height:15px;vertical-align:1px}
-.finfo{position:absolute;left:130px;right:120px;bottom:300px;z-index:20;background:#000c;color:#eee;border-radius:8px;padding:4px 10px;font-size:11px;line-height:1.5;text-align:center}.finfo b{color:#ffd400}
+.finfo{position:absolute;left:130px;right:120px;bottom:178px;z-index:20;background:#000c;color:#eee;border-radius:8px;padding:4px 10px;font-size:11px;line-height:1.5;text-align:center}.finfo b{color:#ffd400}
 .freveal{display:grid;grid-template-columns:1fr 44px 1fr;gap:8px;align-items:center;background:linear-gradient(90deg,transparent,#000b 25%,#000b 75%,transparent);border-radius:10px;padding:6px 0;animation:pin .35s}
 #fightStage.ended .fcenter{width:760px}
 .fgrp.l{justify-items:end}.fgrp.r{justify-items:start}
@@ -593,8 +594,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.18.0';
+const VERSION='5.18.1';
 const CHANGELOG=[
+ {v:'5.18.1',date:'2026-12-15',prd:'專案 PRD',items:['修正：點牌移位後卡片會跳一下（游標下換成另一張牌而觸發浮起）；點牌後要等游標再移動才浮起','卡片說明列移到手牌與出牌區中間']},
  {v:'5.18.0',date:'2026-12-15',prd:'專案 PRD',items:['點選的技能牌滑到上方出牌區，依點選順序由左往右排，剩下的手牌自動收攏；再點出牌區的牌就滑回手牌','卡片說明列永遠在最上層']},
  {v:'5.17.1',date:'2026-12-15',prd:'專案 PRD',items:['扇形修正：牌的中心排在同一個圓弧上、角度順著弧線，左右兩邊不再翹高，兩側最多傾斜 11 度']},
  {v:'5.17.0',date:'2026-12-15',prd:'專案 PRD',items:['手牌改為扇形排列：依位置旋轉，越往兩側越低；發牌動畫最後展開成扇形']},
@@ -1211,7 +1213,7 @@ function fightAct(a,d){
   if(a==='fxRps'&&G.phase==='CHOOSE'&&!F.anim){F.sel=d.s;renderFight();return true;}
   if(a==='fxThrow'){fxThrow();return true;}
   if(F.draw&&(a==='fxCard'||a==='fxAct'))return true;
-  if(a==='fxCard'){const h=+d.h,k=seq.indexOf(h);F.info=G.P[0].hand[h];if(k>=0)seq.splice(k,1);else seq.push(h);renderFight();return true;}
+  if(a==='fxCard'){const h=+d.h,k=seq.indexOf(h);fxNoHover();F.info=G.P[0].hand[h];if(k>=0)seq.splice(k,1);else seq.push(h);renderFight();return true;}
   if(a==='fxClear'){seq=[];renderFight();return true;}
   if(a==='fxAct'){fxAction();return true;}
   if(a==='fxNext'){fxNext();return true;}
@@ -1382,6 +1384,8 @@ function fxDealAnim(st){const D=F.draw,p=G.P[0],hand=st.querySelector('.fhand');
           {offset:Math.min(b,a+.0001+(b-a)*.12),opacity:1},{offset:b,transform:`translate(${toStack}px,0) ${pile(k)}`,opacity:1,easing:'linear'},
           {offset:spread0,transform:`translate(${toStack}px,0) ${pile(k)}`,opacity:1,easing:'cubic-bezier(.2,.8,.3,1)'},{offset:spread1,transform:fin,opacity:1},{offset:1,transform:fin,opacity:1}];}
     const an=slot.animate(kf,{duration:T,fill:'both'});an.currentTime=Math.min(T,el);});}
+/* 點牌後牌會移位，游標下面換成別張牌；在游標再移動前不觸發浮起，避免動畫結束時「跳一下」 */
+function fxNoHover(){const st=$('#fightStage');if(!st)return;st.classList.add('nohover');const off=e=>{if(Math.abs(e.movementX)+Math.abs(e.movementY)<2)return;st.classList.remove('nohover');removeEventListener('pointermove',off);};removeEventListener('pointermove',fxNoHover.off||(()=>{}));fxNoHover.off=off;addEventListener('pointermove',off);}
 function renderFight(){if(!G||!$('#fightStage'))return;
   const st=$('#fightStage');st.classList.toggle('ended',(G.phase==='ROUND_END'&&!(G.rep&&G.rep.winner==null))||G.phase==='GAME_OVER'); /* 平手沒有結算卡，手牌留在原位 */
   st.classList.toggle('kofade',!!F.ko);st.classList.toggle('picking',!F.anim&&!F.draw&&!!G.rep&&((G.phase==='PLAY'&&G.rep.winner===0)||(G.phase==='BLOCK'&&G.rep.winner===1)));if(F.ko)st.style.setProperty('--kd',-Math.round(performance.now()-F.ko.t)+'ms');
