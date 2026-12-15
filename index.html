@@ -231,7 +231,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fhand.drawing .fslot:not(.fdraw){transition:none}
 .fdraw{animation:fdraw .36s cubic-bezier(.2,.8,.3,1) both;z-index:4}
 @keyframes fdraw{0%{transform:translate(var(--dx,-300px),30px) rotate(-10deg) scale(.7);opacity:0}12%{opacity:1}100%{transform:none;opacity:1}}
-.fslot:not(.idle):not(:disabled):hover{transform:translateY(-18px);z-index:5}
+.fslot:not(.idle):not(:disabled):hover{transform:translateY(-18px)}
 .fslot:not(.idle):not(:disabled):hover .fcard{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px var(--gc)) drop-shadow(0 6px 8px #000b)}
 .fslot.on .fcard{filter:drop-shadow(0 0 2px #ffd400) drop-shadow(0 0 8px #ffd400cc)}
 .finfo.empty{display:none}.finfo.revi{position:static;margin:6px auto 0;max-width:620px}
@@ -586,8 +586,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.15.3';
+const VERSION='5.15.4';
 const CHANGELOG=[
+ {v:'5.15.4',date:'2026-12-15',prd:'專案 PRD',items:['12 張技能卡的招式圖全部放入','手牌重疊很多時，滑鼠移上去的卡只浮起、不再蓋住右邊的卡，避免點不到下一張']},
  {v:'5.15.3',date:'2026-12-15',prd:'專案 PRD',items:['手牌技能卡放大（92×128 → 112×157）']},
  {v:'5.15.2',date:'2026-12-15',prd:'專案 PRD',items:['技能卡名稱再縮小兩級並改細；點數數字縮小兩級（維持粗體）']},
  {v:'5.15.1',date:'2026-12-15',prd:'專案 PRD',items:['技能卡名稱縮小一級；手牌重疊時不再另外顯示直排名稱','攻擊／防禦數字在紅／藍色塊中上下置中，屬性寶石置中在六角形內']},
@@ -1120,7 +1121,7 @@ function advOverlayHTML(){
 /* ====== 橫式戰鬥畫面（劇情戰鬥用）：第一階段猜拳 → 第二階段技能卡 ====== */
 /* 美術素材清單：檔案放進去後把名稱加到這裡，就會取代暫代圖 */
 /* 技能卡新版型（458×640）：邊框共用一張，招式圖 424×565 墊在邊框下；沒有招式圖的卡先用屬性色底＋圖示 */
-const CARD_ART={k06:'art/Card/Card_06.webp',k08:'art/Card/Card_08.webp'};
+const CARD_ART=Object.fromEntries(Array.from({length:12},(_,i)=>{const n=String(i+1).padStart(2,'0');return ['k'+n,`art/Card/Card_${n}.webp`];}));
 const CARD_FRAME='art/UI/Battle/Battle_Card_Frame.webp';
 const CARD_GEM={str:'art/UI/Battle/Battle_Card_Gem_Str.webp',agi:'art/UI/Battle/Battle_Card_Gem_Agi.webp',tec:'art/UI/Battle/Battle_Card_Gem_Tec.webp'};
 const BATTLE_BG=null; /* 例：'art/Background/Battle_Void.webp' */
