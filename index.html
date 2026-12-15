@@ -224,7 +224,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .frr{display:grid;justify-items:center;gap:3px}.frr small{font-size:10px;font-weight:800;color:#ffd400;letter-spacing:.1em}
 .fdie.mini{width:34px;height:34px;font-size:19px;line-height:34px;transition:all .35s}
 .fdie.pick{box-shadow:0 0 0 3px #ffd400,0 0 14px #ffd400;transform:scale(1.15)}.fdie.drop{opacity:.3;text-decoration:line-through;transform:scale(.85)}
-.fhand{position:absolute;left:130px;right:120px;bottom:6px;display:flex;justify-content:center;align-items:flex-end;z-index:3}
+.fhand{position:absolute;left:160px;right:150px;bottom:6px;display:flex;justify-content:center;align-items:flex-end;z-index:3}
 .fhand.rps{gap:18px;bottom:14px}
 .fslot{position:relative;margin:0;padding:0;border:0;background:none;cursor:pointer;transition:transform .15s;font:inherit}
 .fslot.on,.fslot.on:not(.idle):not(:disabled):hover{transform:translateY(-34px)} /* 浮起 18px，再往上卡高的 10%（約 16px） */
@@ -589,8 +589,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.16.9';
+const VERSION='5.16.10';
 const CHANGELOG=[
+ {v:'5.16.10',date:'2026-12-15',prd:'專案 PRD',items:['手牌區寬度減少 10%（590 → 530），維持置中']},
  {v:'5.16.9',date:'2026-12-15',prd:'專案 PRD',items:['選定的技能牌比滑鼠移上時再往上約卡高的 10%；說明列跟著上移','平手時赤羽的教學提示改為平手專用的說法']},
  {v:'5.16.8',date:'2026-12-15',prd:'專案 PRD',items:['滑鼠移到技能牌上時也升到最上層；每張牌只有原本露出的那一段會觸發，移到右邊的牌就換那張浮起']},
  {v:'5.16.7',date:'2026-12-15',prd:'專案 PRD',items:['平手畫面修正：手牌不再沉到畫面下方，點數框顯示「?」，說明改為「姿態和點數都相同，這回合雙方都不出牌」']},
@@ -1302,7 +1303,7 @@ document.addEventListener('mouseover',e=>{const box=document.querySelector('#fig
 /* 手牌沒有上限：在固定的手牌區內等距排列，張數多時互相重疊（卡寬 84、手牌區寬約 590） */
 /* 手牌重疊到卡名會被下一張蓋住時，改用直排卡名，放在每張卡露出的左側 */
 const fxTight=n=>fxGap(n)<-6?' tight':'';
-function fxGap(n){const W=590,C=112;return n<2?0:Math.min(4,(W-C)/(n-1)-C);}
+function fxGap(n){const W=530,C=112;return n<2?0:Math.min(4,(W-C)/(n-1)-C);}
 function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
   if(F.anim&&!F.draw)return '';
   if(F.draw){const el=Math.round(performance.now()-F.draw.t);
