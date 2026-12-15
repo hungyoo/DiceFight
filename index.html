@@ -245,7 +245,8 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fart{left:17px;top:42px;width:424px;height:565px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--gc) 70%,#000) 0%,#0b0a10 75%);display:grid;place-items:center;overflow:hidden}
 .fart img{width:100%;height:100%;object-fit:cover}.ficon{font-size:190px;filter:drop-shadow(0 8px 10px #000)}
 .ffr{left:0;top:0;width:458px;height:640px}
-.fpts{left:30px;top:18px;width:90px;height:98px;display:grid;place-items:center;font-weight:900;font-size:60px;line-height:1;color:#141414}
+.fpts{left:30px;top:18px;width:90px;height:98px;display:grid;place-items:center;font-weight:900;font-size:60px;line-height:1;color:var(--pc)}
+.fcard.p1{--pc:#1f9e48}.fcard.p2{--pc:#8a3ff0}.fcard.p3{--pc:#e8253f}
 .fname{left:136px;top:14px;width:290px;height:52px;display:flex;align-items:center;justify-content:flex-end;font-weight:600;font-size:42px;line-height:1;white-space:nowrap;letter-spacing:0;color:#141414}
 .fnum{left:56px;width:64px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:58px;letter-spacing:-3px;line-height:1;color:#fff;text-shadow:0 3px 0 #0006}
 .fnum.fa{top:508px;height:45px}.fnum.fd{top:560px;height:46px}
@@ -586,8 +587,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.15.5';
+const VERSION='5.15.6';
 const CHANGELOG=[
+ {v:'5.15.6',date:'2026-12-15',prd:'專案 PRD',items:['技能點數數字依點數上色：1 綠、2 紫、3 紅']},
  {v:'5.15.5',date:'2026-12-15',prd:'專案 PRD',items:['抱摔與鐵山靠的招式圖對調']},
  {v:'5.15.4',date:'2026-12-15',prd:'專案 PRD',items:['12 張技能卡的招式圖全部放入','手牌重疊很多時，滑鼠移上去的卡只浮起、不再蓋住右邊的卡，避免點不到下一張']},
  {v:'5.15.3',date:'2026-12-15',prd:'專案 PRD',items:['手牌技能卡放大（92×128 → 112×157）']},
