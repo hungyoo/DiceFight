@@ -586,8 +586,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.15.4';
+const VERSION='5.15.5';
 const CHANGELOG=[
+ {v:'5.15.5',date:'2026-12-15',prd:'專案 PRD',items:['抱摔與鐵山靠的招式圖對調']},
  {v:'5.15.4',date:'2026-12-15',prd:'專案 PRD',items:['12 張技能卡的招式圖全部放入','手牌重疊很多時，滑鼠移上去的卡只浮起、不再蓋住右邊的卡，避免點不到下一張']},
  {v:'5.15.3',date:'2026-12-15',prd:'專案 PRD',items:['手牌技能卡放大（92×128 → 112×157）']},
  {v:'5.15.2',date:'2026-12-15',prd:'專案 PRD',items:['技能卡名稱再縮小兩級並改細；點數數字縮小兩級（維持粗體）']},
