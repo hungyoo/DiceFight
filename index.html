@@ -586,8 +586,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.16.4';
+const VERSION='5.16.5';
 const CHANGELOG=[
+ {v:'5.16.5',date:'2026-12-15',prd:'專案 PRD',items:['修正：第一次開遊戲發牌時卡圖還沒載入，只看到框或光暈。現在開遊戲就預先載入卡牌圖，第一次發牌前若還沒好會稍等']},
  {v:'5.16.4',date:'2026-12-15',prd:'專案 PRD',items:['發牌動畫放慢約 75%（各段時間 ×1.75）']},
  {v:'5.16.3',date:'2026-12-15',prd:'專案 PRD',items:['出牌／防守時，點數不足或不能接著打出的牌蓋上約 50% 的黑色遮罩並且不能點（取代原本的半透明）']},
  {v:'5.16.2',date:'2026-12-15',prd:'專案 PRD',items:['發牌動畫時間減半（相對 5.16.0），且前一張飛到約 2/3 時就發下一張']},
@@ -1132,6 +1133,10 @@ function advOverlayHTML(){
 const CARD_ART=Object.fromEntries(Array.from({length:12},(_,i)=>{const n=String(i+1).padStart(2,'0');return ['k'+n,`art/Card/Card_${n}.webp`];}));
 const CARD_FRAME='art/UI/Battle/Battle_Card_Frame.webp';
 const CARD_GEM={str:'art/UI/Battle/Battle_Card_Gem_Str.webp',agi:'art/UI/Battle/Battle_Card_Gem_Agi.webp',tec:'art/UI/Battle/Battle_Card_Gem_Tec.webp'};
+/* 卡牌圖預先載入：開遊戲就開始下載並解碼，第一次發牌前若還沒好就等一下（最多 4 秒），避免只看到框或光暈 */
+const CARD_PRE=[CARD_FRAME,...Object.values(CARD_GEM),...Object.values(CARD_ART)].map(u=>{const im=new Image();im.decoding='async';im.src=u;return im;});
+let cardImgOk=false;const CARD_IMG_READY=Promise.all(CARD_PRE.map(im=>(im.decode?im.decode():Promise.resolve()).catch(()=>{}))).then(()=>{cardImgOk=true;});
+function cardArtWait(fn){if(cardImgOk||FAST)return fn();let done=false;const go=()=>{if(!done){done=true;fn();}};CARD_IMG_READY.then(go);setTimeout(go,4000);}
 const BATTLE_BG=null; /* 例：'art/Background/Battle_Void.webp' */
 const CARD_ICON={k01:'👊',k02:'👣',k03:'🌀',k04:'🦵',k05:'👊',k06:'🦵',k07:'🤼',k08:'🛡️',k09:'💥',k10:'🌪️',k11:'🤼',k12:'🗻'};
 const RPS_ORDER=['atk','grb','def'];
@@ -1164,7 +1169,8 @@ function fxThrow(){const g=G;if(!g||g.phase!=='CHOOSE'||!F.sel)return;
   F.anim='throw';renderFight();MUSIC.sfx('dice');
   const fin=()=>{if(G!==g)return;stepMatchup(g);F.anim='result';renderFight();MUSIC.sfx('diceStop');
     fxWait(1100,()=>{if(G!==g)return;F.anim=null;
-      if(fxDrawStart()){renderFight();setTimeout(()=>{if(G!==g)return;F.draw=null;fxAdvance();},F.draw.total);}else fxAdvance();});};
+      cardArtWait(()=>{if(G!==g)return;
+        if(fxDrawStart()){renderFight();setTimeout(()=>{if(G!==g)return;F.draw=null;fxAdvance();},F.draw.total);}else fxAdvance();});});};
   const rr=g.rep.roll.some(x=>x.rr);
   fxWait(1300,()=>{if(G!==g)return;if(!rr){fin();return;}
     F.anim='rr1';renderFight();fxWait(1000,()=>{if(G!==g)return;F.anim='rr2';renderFight();fxWait(900,fin);});});}
