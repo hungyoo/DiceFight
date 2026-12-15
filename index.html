@@ -226,11 +226,11 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fdie.pick{box-shadow:0 0 0 3px #ffd400,0 0 14px #ffd400;transform:scale(1.15)}.fdie.drop{opacity:.3;text-decoration:line-through;transform:scale(.85)}
 .fhand{position:absolute;left:160px;right:150px;bottom:6px;display:flex;justify-content:center;align-items:flex-end;z-index:3}
 .fhand.rps{gap:18px;bottom:14px}
-.fslot{position:relative;margin:0;padding:0;border:0;background:none;cursor:pointer;transition:transform .15s;font:inherit}
-.fslot.on,.fslot.on:not(.idle):not(:disabled):hover{transform:translateY(-34px)} /* 浮起 18px，再往上卡高的 10%（約 16px） */
+.fslot{position:relative;margin:0;padding:0;border:0;background:none;cursor:pointer;transition:transform .15s;font:inherit;transform:translateY(var(--y,0px)) rotate(var(--r,0deg));transform-origin:50% 100%}
+.fslot.on,.fslot.on:not(.idle):not(:disabled):hover{transform:translateY(calc(var(--y,0px) - 34px)) rotate(var(--r,0deg))} /* 浮起 18px，再往上卡高的 10%（約 16px） */
 .fhand.drawing .fslot:not(.fdraw){transition:none}
 .fdraw{z-index:4}
-.fslot:not(.idle):not(:disabled):hover{transform:translateY(-18px);z-index:7}
+.fslot:not(.idle):not(:disabled):hover{transform:translateY(calc(var(--y,0px) - 18px)) rotate(var(--r,0deg));z-index:7}
 .fslot:not(.idle):not(:disabled):hover .fcard{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px var(--gc)) drop-shadow(0 6px 8px #000b)}
 .fslot.on{z-index:6}
 /* 選定或滑鼠移上去的牌升到最上層；但每張牌只有原本露出的那一段能點／觸發，避免蓋住右邊的牌 */
@@ -589,8 +589,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.16.10';
+const VERSION='5.17.0';
 const CHANGELOG=[
+ {v:'5.17.0',date:'2026-12-15',prd:'專案 PRD',items:['手牌改為扇形排列：依位置旋轉，越往兩側越低；發牌動畫最後展開成扇形']},
  {v:'5.16.10',date:'2026-12-15',prd:'專案 PRD',items:['手牌區寬度減少 10%（590 → 530），維持置中']},
  {v:'5.16.9',date:'2026-12-15',prd:'專案 PRD',items:['選定的技能牌比滑鼠移上時再往上約卡高的 10%；說明列跟著上移','平手時赤羽的教學提示改為平手專用的說法']},
  {v:'5.16.8',date:'2026-12-15',prd:'專案 PRD',items:['滑鼠移到技能牌上時也升到最上層；每張牌只有原本露出的那一段會觸發，移到右邊的牌就換那張浮起']},
@@ -1303,12 +1304,15 @@ document.addEventListener('mouseover',e=>{const box=document.querySelector('#fig
 /* 手牌沒有上限：在固定的手牌區內等距排列，張數多時互相重疊（卡寬 84、手牌區寬約 590） */
 /* 手牌重疊到卡名會被下一張蓋住時，改用直排卡名，放在每張卡露出的左側 */
 const fxTight=n=>fxGap(n)<-6?' tight':'';
+/* 扇形排列：每張牌依位置旋轉，越往兩邊越低，像手上拿著一把牌 */
+function fxFanVals(h,n){if(n<2)return {r:0,y:0};const step=Math.min(4,28/(n-1)),c=(n-1)/2,d=h-c;return {r:+(d*step).toFixed(2),y:+(Math.abs(d)*Math.abs(d)*step*0.35).toFixed(1)};}
+function fxFan(h,n){const v=fxFanVals(h,n);return `--r:${v.r}deg;--y:${v.y}px;`;}
 function fxGap(n){const W=530,C=112;return n<2?0:Math.min(4,(W-C)/(n-1)-C);}
 function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
   if(F.anim&&!F.draw)return '';
   if(F.draw){const el=Math.round(performance.now()-F.draw.t);
     const gap=fxGap(p.hand.length);
-    return `<div class="fhand drawing${fxTight(p.hand.length)}">${p.hand.map((id,h)=>{const o=F.draw.idx.indexOf(h);return `<div class="fslot idle${o>=0?' fdraw':''}" data-h="${h}" style="${o>=0?`z-index:${4+o};`:''}margin-left:${h?gap:0}px">${fxCardHTML(id)}</div>`;}).join('')}</div>`;}
+    return `<div class="fhand drawing${fxTight(p.hand.length)}">${p.hand.map((id,h)=>{const o=F.draw.idx.indexOf(h);return `<div class="fslot idle${o>=0?' fdraw':''}" data-h="${h}" style="${o>=0?`z-index:${4+o};`:''}${fxFan(h,p.hand.length)}margin-left:${h?gap:0}px">${fxCardHTML(id)}</div>`;}).join('')}</div>`;}
   if(ph==='CHOOSE'&&!F.peek){return `<div class="fhand rps">${RPS_ORDER.map(s=>`<button class="frps${F.sel===s?' on':''}" data-act="fxRps" data-s="${s}" aria-pressed="${F.sel===s}" aria-label="${TYPES[s].name}">${F.sel===s?'<span class="ford">✓</span>':''}<span class="face">${ICON[s]}</span><small>克 ${ICON[TYPES[s].beats]}</small></button>`).join('')}</div>`;}
   const mode=ph==='PLAY'&&r.winner===0?'play':ph==='BLOCK'&&r.winner===1?'block':null;
   const bud=mode?r.roll[0].budget:null;
@@ -1316,8 +1320,8 @@ function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
   /* 不能接著打出的牌（點數不足、或防守時不符升冪）蓋上半透明黑色遮罩，並且不能點 */
   const canAdd=h=>{const nx=[...seq,h];return mode==='play'?evalPlay(g,0,nx).ok:evalBlock(g,0,nx).ok;};
   const cards=p.hand.map((id,h)=>{const k=seq.indexOf(h),dis=k<0&&!canAdd(h);
-    return mode?`<button class="fslot${k>=0?' on':''}" style="margin-left:${h?gap:0}px" data-act="fxCard" data-h="${h}" aria-pressed="${k>=0}" ${dis?'disabled':''}><i class="fhit" style="width:${h<p.hand.length-1&&gap<0?112+gap:112}px"></i>${k>=0?`<span class="ford">${k+1}</span>`:''}${fxCardHTML(id)}</button>`:`<div class="fslot idle" style="margin-left:${h?gap:0}px">${fxCardHTML(id)}</div>`;}).join('');
-  if(ph==='ROUND_END'||ph==='GAME_OVER'){const gap=fxGap(p.hand.length);return `<div class="fhand${fxTight(p.hand.length)}">${p.hand.map((id,h)=>`<div class="fslot idle" style="margin-left:${h?gap:0}px">${fxCardHTML(id)}</div>`).join('')}</div>`;}
+    return mode?`<button class="fslot${k>=0?' on':''}" style="${fxFan(h,p.hand.length)}margin-left:${h?gap:0}px" data-act="fxCard" data-h="${h}" aria-pressed="${k>=0}" ${dis?'disabled':''}><i class="fhit" style="width:${h<p.hand.length-1&&gap<0?112+gap:112}px"></i>${k>=0?`<span class="ford">${k+1}</span>`:''}${fxCardHTML(id)}</button>`:`<div class="fslot idle" style="${fxFan(h,p.hand.length)}margin-left:${h?gap:0}px">${fxCardHTML(id)}</div>`;}).join('');
+  if(ph==='ROUND_END'||ph==='GAME_OVER'){const gap=fxGap(p.hand.length);return `<div class="fhand${fxTight(p.hand.length)}">${p.hand.map((id,h)=>`<div class="fslot idle" style="${fxFan(h,p.hand.length)}margin-left:${h?gap:0}px">${fxCardHTML(id)}</div>`).join('')}</div>`;}
   const info=mode?`<div class="finfo${F.info?'':' empty'}" aria-live="polite">${F.info?fxInfo(F.info):''}</div>`:'';
   return `${info}<div class="fhand${fxTight(p.hand.length)}">${cards||'<span class="fnone">沒有手牌</span>'}</div>`;}
 function fxButtons(){const g=G,r=g.rep,ph=g.phase;let b='';
@@ -1352,16 +1356,16 @@ function fxDealAnim(st){const D=F.draw,p=G.P[0],hand=st.querySelector('.fhand');
   const n=p.hand.length,oldIds=[];for(let h=0;h<n;h++)if(D.idx.indexOf(h)<0)oldIds.push(h);
   const on=oldIds.length,og=fxGap(on),ow=on*C+Math.max(0,on-1)*og,stackL=cx-C/2,T=D.total,el=performance.now()-D.t;
   const f=ms=>Math.min(1,Math.max(0,ms/T)),pile=k=>`translate(${(k%3-1)*1.5}px,${-k*1.2}px) rotate(${(k%2?1:-1)*(1+k%3)}deg)`;
-  st.querySelectorAll('.fhand.drawing .fslot').forEach(slot=>{const h=+slot.dataset.h,L=slot.getBoundingClientRect().left/sc,o=D.idx.indexOf(h);
+  st.querySelectorAll('.fhand.drawing .fslot').forEach(slot=>{const h=+slot.dataset.h,fv=fxFanVals(h,n),fin=`translateY(${fv.y}px) rotate(${fv.r}deg)`,L=hr.left/sc+slot.offsetLeft,o=D.idx.indexOf(h);
     const toStack=stackL-L,spread0=f(D.spread),spread1=f(D.spread+DEAL_SPREAD);let kf;
     if(o<0){const oi=oldIds.indexOf(h),oldL=cx-ow/2+oi*(C+og),from=oldL-L;
       kf=[{offset:0,transform:`translate(${from}px,0)`},{offset:f(DEAL_GATHER),transform:`translate(${toStack}px,0) ${pile(oi)}`,easing:'linear'},
-          {offset:spread0,transform:`translate(${toStack}px,0) ${pile(oi)}`,easing:'cubic-bezier(.2,.8,.3,1)'},{offset:spread1,transform:'none'},{offset:1,transform:'none'}];
+          {offset:spread0,transform:`translate(${toStack}px,0) ${pile(oi)}`,easing:'cubic-bezier(.2,.8,.3,1)'},{offset:spread1,transform:fin},{offset:1,transform:fin}];
       kf[0].easing='cubic-bezier(.4,0,.2,1)';}
     else{const k=on+o,t0=DEAL_GATHER+o*DEAL_GAP,from=dX-L,a=f(t0),b=f(t0+DEAL_FLY);
       kf=[{offset:0,transform:`translate(${from}px,30px) rotate(-10deg) scale(.7)`,opacity:0},{offset:a,transform:`translate(${from}px,30px) rotate(-10deg) scale(.7)`,opacity:0,easing:'cubic-bezier(.2,.8,.3,1)'},
           {offset:Math.min(b,a+.0001+(b-a)*.12),opacity:1},{offset:b,transform:`translate(${toStack}px,0) ${pile(k)}`,opacity:1,easing:'linear'},
-          {offset:spread0,transform:`translate(${toStack}px,0) ${pile(k)}`,opacity:1,easing:'cubic-bezier(.2,.8,.3,1)'},{offset:spread1,transform:'none',opacity:1},{offset:1,transform:'none',opacity:1}];}
+          {offset:spread0,transform:`translate(${toStack}px,0) ${pile(k)}`,opacity:1,easing:'cubic-bezier(.2,.8,.3,1)'},{offset:spread1,transform:fin,opacity:1},{offset:1,transform:fin,opacity:1}];}
     const an=slot.animate(kf,{duration:T,fill:'both'});an.currentTime=Math.min(T,el);});}
 function renderFight(){if(!G||!$('#fightStage'))return;
   const st=$('#fightStage');st.classList.toggle('ended',(G.phase==='ROUND_END'&&!(G.rep&&G.rep.winner==null))||G.phase==='GAME_OVER'); /* 平手沒有結算卡，手牌留在原位 */
