@@ -226,7 +226,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fdie.pick{box-shadow:0 0 0 3px #ffd400,0 0 14px #ffd400;transform:scale(1.15)}.fdie.drop{opacity:.3;text-decoration:line-through;transform:scale(.85)}
 .fhand{position:absolute;left:160px;right:150px;bottom:6px;display:flex;justify-content:center;align-items:flex-end;z-index:3}
 .fhand.rps{gap:18px;bottom:14px}
-.fslot{position:relative;margin:0;padding:0;border:0;background:none;cursor:pointer;transition:transform .15s;font:inherit;transform:translateY(var(--y,0px)) rotate(var(--r,0deg));transform-origin:50% 100%}
+.fslot{position:relative;margin:0;padding:0;border:0;background:none;cursor:pointer;transition:transform .15s;font:inherit;transform:translateY(var(--y,0px)) rotate(var(--r,0deg));transform-origin:50% 50%}
 .fslot.on,.fslot.on:not(.idle):not(:disabled):hover{transform:translateY(calc(var(--y,0px) - 34px)) rotate(var(--r,0deg))} /* 浮起 18px，再往上卡高的 10%（約 16px） */
 .fhand.drawing .fslot:not(.fdraw){transition:none}
 .fdraw{z-index:4}
@@ -589,8 +589,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.17.0';
+const VERSION='5.17.1';
 const CHANGELOG=[
+ {v:'5.17.1',date:'2026-12-15',prd:'專案 PRD',items:['扇形修正：牌的中心排在同一個圓弧上、角度順著弧線，左右兩邊不再翹高，兩側最多傾斜 11 度']},
  {v:'5.17.0',date:'2026-12-15',prd:'專案 PRD',items:['手牌改為扇形排列：依位置旋轉，越往兩側越低；發牌動畫最後展開成扇形']},
  {v:'5.16.10',date:'2026-12-15',prd:'專案 PRD',items:['手牌區寬度減少 10%（590 → 530），維持置中']},
  {v:'5.16.9',date:'2026-12-15',prd:'專案 PRD',items:['選定的技能牌比滑鼠移上時再往上約卡高的 10%；說明列跟著上移','平手時赤羽的教學提示改為平手專用的說法']},
@@ -1305,7 +1306,11 @@ document.addEventListener('mouseover',e=>{const box=document.querySelector('#fig
 /* 手牌重疊到卡名會被下一張蓋住時，改用直排卡名，放在每張卡露出的左側 */
 const fxTight=n=>fxGap(n)<-6?' tight':'';
 /* 扇形排列：每張牌依位置旋轉，越往兩邊越低，像手上拿著一把牌 */
-function fxFanVals(h,n){if(n<2)return {r:0,y:0};const step=Math.min(4,28/(n-1)),c=(n-1)/2,d=h-c;return {r:+(d*step).toFixed(2),y:+(Math.abs(d)*Math.abs(d)*step*0.35).toFixed(1)};}
+function fxFanVals(h,n){if(n<2)return {r:0,y:0};
+  /* 牌的中心排在同一個大圓弧上，角度順著圓弧的切線：整把牌是滑順的扇形 */
+  const pitch=112+fxGap(n),c=(n-1)/2,x=(h-c)*pitch,maxX=c*pitch,R=Math.max(900,maxX/Math.sin(11*Math.PI/180));
+  const drop=v=>R-Math.sqrt(R*R-v*v),lift=drop(maxX)*0.6;
+  return {r:+(Math.asin(x/R)*180/Math.PI).toFixed(2),y:+(drop(x)-lift).toFixed(1)};}
 function fxFan(h,n){const v=fxFanVals(h,n);return `--r:${v.r}deg;--y:${v.y}px;`;}
 function fxGap(n){const W=530,C=112;return n<2?0:Math.min(4,(W-C)/(n-1)-C);}
 function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
