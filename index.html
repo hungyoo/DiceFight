@@ -233,6 +233,10 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fslot:not(.idle):not(:disabled):hover{transform:translateY(calc(var(--y,0px) - 18px)) rotate(var(--r,0deg));z-index:7}
 .fslot:not(.idle):not(:disabled):hover .fcard{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px var(--gc)) drop-shadow(0 6px 8px #000b)}
 .fslot.on{z-index:6}
+ #fightStage.picking .fcenter{top:106px}#fightStage.picking .fcenter .fmsg{margin:0}#fightStage.picking .fcenter .fsub{margin:0}
+.fpick{position:absolute;left:150px;right:140px;bottom:178px;height:108px;display:flex;justify-content:center;align-items:flex-end;gap:6px;z-index:4;pointer-events:none}
+.fpick .fslot{transform:none;transform-origin:50% 50%}.fpick .fslot:hover{transform:translateY(-6px)}
+.fpick .fcard{width:76px;height:106px;--s:calc(76/458)}.fpick .ford{left:-6px;top:-8px}
 /* 選定或滑鼠移上去的牌升到最上層；但每張牌只有原本露出的那一段能點／觸發，避免蓋住右邊的牌 */
 button.fslot{pointer-events:none}.fhit{position:absolute;left:0;top:0;bottom:0;pointer-events:auto;z-index:7}
 .fslot.on .fcard{filter:drop-shadow(0 0 2px #ffd400) drop-shadow(0 0 8px #ffd400cc)}
@@ -255,7 +259,7 @@ button.fslot{pointer-events:none}.fhit{position:absolute;left:0;top:0;bottom:0;p
 .fgemi{left:355px;top:511px;width:64px;height:80px}
 .fgem.s{display:inline-block;width:7px;height:7px;margin-left:3px;transform:rotate(45deg);background:var(--gc);border:1px solid #fff}
 .fattr{display:inline-block;margin-left:6px;font-size:10px;font-weight:900;color:#141414;background:var(--gc);border-radius:4px;padding:0 5px;line-height:15px;vertical-align:1px}
-.finfo{position:absolute;left:130px;right:120px;bottom:198px;z-index:3;background:#000c;color:#eee;border-radius:8px;padding:4px 10px;font-size:11px;line-height:1.5;text-align:center}.finfo b{color:#ffd400}
+.finfo{position:absolute;left:130px;right:120px;bottom:300px;z-index:20;background:#000c;color:#eee;border-radius:8px;padding:4px 10px;font-size:11px;line-height:1.5;text-align:center}.finfo b{color:#ffd400}
 .freveal{display:grid;grid-template-columns:1fr 44px 1fr;gap:8px;align-items:center;background:linear-gradient(90deg,transparent,#000b 25%,#000b 75%,transparent);border-radius:10px;padding:6px 0;animation:pin .35s}
 #fightStage.ended .fcenter{width:760px}
 .fgrp.l{justify-items:end}.fgrp.r{justify-items:start}
@@ -589,8 +593,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.17.1';
+const VERSION='5.18.0';
 const CHANGELOG=[
+ {v:'5.18.0',date:'2026-12-15',prd:'專案 PRD',items:['點選的技能牌滑到上方出牌區，依點選順序由左往右排，剩下的手牌自動收攏；再點出牌區的牌就滑回手牌','卡片說明列永遠在最上層']},
  {v:'5.17.1',date:'2026-12-15',prd:'專案 PRD',items:['扇形修正：牌的中心排在同一個圓弧上、角度順著弧線，左右兩邊不再翹高，兩側最多傾斜 11 度']},
  {v:'5.17.0',date:'2026-12-15',prd:'專案 PRD',items:['手牌改為扇形排列：依位置旋轉，越往兩側越低；發牌動畫最後展開成扇形']},
  {v:'5.16.10',date:'2026-12-15',prd:'專案 PRD',items:['手牌區寬度減少 10%（590 → 530），維持置中']},
@@ -1324,11 +1329,16 @@ function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
   const gap=fxGap(p.hand.length);
   /* 不能接著打出的牌（點數不足、或防守時不符升冪）蓋上半透明黑色遮罩，並且不能點 */
   const canAdd=h=>{const nx=[...seq,h];return mode==='play'?evalPlay(g,0,nx).ok:evalBlock(g,0,nx).ok;};
-  const cards=p.hand.map((id,h)=>{const k=seq.indexOf(h),dis=k<0&&!canAdd(h);
-    return mode?`<button class="fslot${k>=0?' on':''}" style="${fxFan(h,p.hand.length)}margin-left:${h?gap:0}px" data-act="fxCard" data-h="${h}" aria-pressed="${k>=0}" ${dis?'disabled':''}><i class="fhit" style="width:${h<p.hand.length-1&&gap<0?112+gap:112}px"></i>${k>=0?`<span class="ford">${k+1}</span>`:''}${fxCardHTML(id)}</button>`:`<div class="fslot idle" style="${fxFan(h,p.hand.length)}margin-left:${h?gap:0}px">${fxCardHTML(id)}</div>`;}).join('');
+  /* 點選的牌滑到上方的出牌區，依點選順序由左往右排；剩下的手牌重新收攏成扇形。點出牌區的牌就放回手牌 */
+  let cards;
+  if(mode){const rest=p.hand.map((id,h)=>h).filter(h=>seq.indexOf(h)<0),rn=rest.length,rg=fxGap(rn);
+    cards=rest.map((h,j)=>{const id=p.hand[h],dis=!canAdd(h);
+      return `<button class="fslot" data-fk="c${h}" style="${fxFan(j,rn)}margin-left:${j?rg:0}px" data-act="fxCard" data-h="${h}" aria-pressed="false" ${dis?'disabled':''}><i class="fhit" style="width:${j<rn-1&&rg<0?112+rg:112}px"></i>${fxCardHTML(id)}</button>`;}).join('');
+    F.pickHTML=`<div class="fpick">${seq.map((h,k)=>`<button class="fslot picked" data-fk="c${h}" data-act="fxCard" data-h="${h}" aria-pressed="true"><i class="fhit" style="width:100%"></i><span class="ford">${k+1}</span>${fxCardHTML(p.hand[h])}</button>`).join('')}</div>`;}
+  else{F.pickHTML='';cards=p.hand.map((id,h)=>`<div class="fslot idle" style="${fxFan(h,p.hand.length)}margin-left:${h?gap:0}px">${fxCardHTML(id)}</div>`).join('');}
   if(ph==='ROUND_END'||ph==='GAME_OVER'){const gap=fxGap(p.hand.length);return `<div class="fhand${fxTight(p.hand.length)}">${p.hand.map((id,h)=>`<div class="fslot idle" style="${fxFan(h,p.hand.length)}margin-left:${h?gap:0}px">${fxCardHTML(id)}</div>`).join('')}</div>`;}
   const info=mode?`<div class="finfo${F.info?'':' empty'}" aria-live="polite">${F.info?fxInfo(F.info):''}</div>`:'';
-  return `${info}<div class="fhand${fxTight(p.hand.length)}">${cards||'<span class="fnone">沒有手牌</span>'}</div>`;}
+  return `${info}${F.pickHTML||''}<div class="fhand">${cards||(mode&&seq.length?'':'<span class="fnone">沒有手牌</span>')}</div>`;}
 function fxButtons(){const g=G,r=g.rep,ph=g.phase;let b='';
   if(F.anim)b='';
   else if(F.draw)b='';
@@ -1374,11 +1384,16 @@ function fxDealAnim(st){const D=F.draw,p=G.P[0],hand=st.querySelector('.fhand');
     const an=slot.animate(kf,{duration:T,fill:'both'});an.currentTime=Math.min(T,el);});}
 function renderFight(){if(!G||!$('#fightStage'))return;
   const st=$('#fightStage');st.classList.toggle('ended',(G.phase==='ROUND_END'&&!(G.rep&&G.rep.winner==null))||G.phase==='GAME_OVER'); /* 平手沒有結算卡，手牌留在原位 */
-  st.classList.toggle('kofade',!!F.ko);if(F.ko)st.style.setProperty('--kd',-Math.round(performance.now()-F.ko.t)+'ms');
+  st.classList.toggle('kofade',!!F.ko);st.classList.toggle('picking',!F.anim&&!F.draw&&!!G.rep&&((G.phase==='PLAY'&&G.rep.winner===0)||(G.phase==='BLOCK'&&G.rep.winner===1)));if(F.ko)st.style.setProperty('--kd',-Math.round(performance.now()-F.ko.t)+'ms');
+  const flip={};if(!F.draw)st.querySelectorAll('[data-fk]').forEach(e=>{const b=e.getBoundingClientRect();flip[e.dataset.fk]={x:b.left+b.width/2,y:b.top+b.height/2,w:e.offsetWidth};});
   $('#fightStage').innerHTML=`<div class="fbg"${BATTLE_BG?` style="background-image:url('${BATTLE_BG}')"`:''}></div>${fxStand()}${fxTop()}${fxCenter()}${fxHand()}${fxButtons()}${fxPanel()}${fxKoHTML()}`;
   if(G.rep&&G.rep.winner!=null&&!F.anim&&G.phase!=='CHOOSE')F.roleRound=G.round;
   /* 抽牌動畫：算出牌庫到每張新牌位置的水平距離 */
   if(F.draw)fxDealAnim(st);
+  else{const sc=st.getBoundingClientRect().width/844;
+    st.querySelectorAll('[data-fk]').forEach(e=>{const o=flip[e.dataset.fk];if(!o)return;const b=e.getBoundingClientRect(),dx=(o.x-(b.left+b.width/2))/sc,dy=(o.y-(b.top+b.height/2))/sc;
+      if(Math.abs(dx)<1&&Math.abs(dy)<1)return;const fin=getComputedStyle(e).transform,M=fin==='none'?'':fin,k=o.w/e.offsetWidth;
+      e.animate([{transform:`translate(${dx}px,${dy}px) scale(${k}) ${M}`},{transform:M||'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)'});});}
   renderOverlay();}
 
 /* ====== 背景音樂：16 位元復古風電子音樂（Web Audio 即時合成，不需音檔） ======
