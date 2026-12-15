@@ -232,6 +232,9 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fdraw{z-index:4}
 .fslot:not(.idle):not(:disabled):hover{transform:translateY(-18px)}
 .fslot:not(.idle):not(:disabled):hover .fcard{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px var(--gc)) drop-shadow(0 6px 8px #000b)}
+.fslot.on{z-index:6;pointer-events:none}
+/* 選定的牌在最上層，但只有原本露出的那一段可以點，避免蓋住右邊的牌 */
+.fhit{display:none}.fslot.on .fhit{display:block;position:absolute;left:0;top:0;bottom:0;pointer-events:auto;z-index:7}
 .fslot.on .fcard{filter:drop-shadow(0 0 2px #ffd400) drop-shadow(0 0 8px #ffd400cc)}
 .finfo.empty{display:none}.finfo.revi{position:static;margin:6px auto 0;max-width:620px}
 .frev{padding:0;border:0;background:none;cursor:pointer;font:inherit;transition:transform .15s;border-radius:8px}
@@ -586,8 +589,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.16.5';
+const VERSION='5.16.6';
 const CHANGELOG=[
+ {v:'5.16.6',date:'2026-12-15',prd:'專案 PRD',items:['選定的技能牌移到最上層，可以看到整張牌']},
  {v:'5.16.5',date:'2026-12-15',prd:'專案 PRD',items:['修正：第一次開遊戲發牌時卡圖還沒載入，只看到框或光暈。現在開遊戲就預先載入卡牌圖，第一次發牌前若還沒好會稍等']},
  {v:'5.16.4',date:'2026-12-15',prd:'專案 PRD',items:['發牌動畫放慢約 75%（各段時間 ×1.75）']},
  {v:'5.16.3',date:'2026-12-15',prd:'專案 PRD',items:['出牌／防守時，點數不足或不能接著打出的牌蓋上約 50% 的黑色遮罩並且不能點（取代原本的半透明）']},
@@ -1308,7 +1312,7 @@ function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
   /* 不能接著打出的牌（點數不足、或防守時不符升冪）蓋上半透明黑色遮罩，並且不能點 */
   const canAdd=h=>{const nx=[...seq,h];return mode==='play'?evalPlay(g,0,nx).ok:evalBlock(g,0,nx).ok;};
   const cards=p.hand.map((id,h)=>{const k=seq.indexOf(h),dis=k<0&&!canAdd(h);
-    return mode?`<button class="fslot${k>=0?' on':''}" style="margin-left:${h?gap:0}px" data-act="fxCard" data-h="${h}" aria-pressed="${k>=0}" ${dis?'disabled':''}>${k>=0?`<span class="ford">${k+1}</span>`:''}${fxCardHTML(id)}</button>`:`<div class="fslot idle" style="margin-left:${h?gap:0}px">${fxCardHTML(id)}</div>`;}).join('');
+    return mode?`<button class="fslot${k>=0?' on':''}" style="margin-left:${h?gap:0}px" data-act="fxCard" data-h="${h}" aria-pressed="${k>=0}" ${dis?'disabled':''}><i class="fhit" style="width:${h<p.hand.length-1&&gap<0?112+gap:112}px"></i>${k>=0?`<span class="ford">${k+1}</span>`:''}${fxCardHTML(id)}</button>`:`<div class="fslot idle" style="margin-left:${h?gap:0}px">${fxCardHTML(id)}</div>`;}).join('');
   if(ph==='ROUND_END'||ph==='GAME_OVER'){const gap=fxGap(p.hand.length);return `<div class="fhand${fxTight(p.hand.length)}">${p.hand.map((id,h)=>`<div class="fslot idle" style="margin-left:${h?gap:0}px">${fxCardHTML(id)}</div>`).join('')}</div>`;}
   const info=mode?`<div class="finfo${F.info?'':' empty'}" aria-live="polite">${F.info?fxInfo(F.info):''}</div>`:'';
   return `${info}<div class="fhand${fxTight(p.hand.length)}">${cards||'<span class="fnone">沒有手牌</span>'}</div>`;}
