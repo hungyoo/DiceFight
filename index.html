@@ -232,28 +232,30 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fdraw{animation:fdraw .36s cubic-bezier(.2,.8,.3,1) both;z-index:4}
 @keyframes fdraw{0%{transform:translate(var(--dx,-300px),30px) rotate(-10deg) scale(.7);opacity:0}12%{opacity:1}100%{transform:none;opacity:1}}
 .fslot:not(.idle):not(:disabled):hover{transform:translateY(-18px);z-index:5}
-.fslot:not(.idle):not(:disabled):hover .fcard{box-shadow:0 0 0 2px #fff,0 0 16px 4px var(--fc),0 8px 14px #000b}
-.fslot.on .fcard{box-shadow:0 0 0 2px #ffd400,0 0 12px 2px #ffd40088}
+.fslot:not(.idle):not(:disabled):hover .fcard{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px var(--gc)) drop-shadow(0 6px 8px #000b)}
+.fslot.on .fcard{filter:drop-shadow(0 0 2px #ffd400) drop-shadow(0 0 8px #ffd400cc)}
 .finfo.empty{display:none}.finfo.revi{position:static;margin:6px auto 0;max-width:620px}
 .frev{padding:0;border:0;background:none;cursor:pointer;font:inherit;transition:transform .15s;border-radius:8px}
 .frev:hover{transform:translateY(-6px)}.frev:hover .fmic,.frev.on .fmic{box-shadow:0 0 0 2px #fff,0 0 10px 3px var(--fc)}.finfo.rpsi{bottom:166px}.fslot:disabled{opacity:.35;cursor:not-allowed}.fslot.idle{cursor:default}
 .ford{position:absolute;top:-9px;left:24px;z-index:2;width:22px;height:22px;border-radius:50%;background:#ffd400;color:#141414;font-weight:900;font-size:13px;line-height:22px;border:2px solid #141414;text-align:center}
-.fcard{position:relative;width:84px;height:116px;border-radius:9px;border:3px solid var(--fc);background:#14111c;color:#fff;overflow:hidden;box-shadow:0 4px 10px #000b;text-align:left;box-sizing:border-box}
+.fcard{position:relative;width:92px;height:128px;--s:calc(92/458);border-radius:8px;color:#141414;text-align:left;box-sizing:border-box;filter:drop-shadow(0 4px 6px #000a)}
 .fcard.p1{--fc:#2fbf5b}.fcard.p2{--fc:#9b59ff}.fcard.p3{--fc:#ff3b5c}
-.fpts{position:absolute;top:2px;left:2px;z-index:2;width:22px;height:22px;background:var(--fc);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);font-weight:900;font-size:14px;line-height:22px;text-align:center;color:#fff}
-.fgem{position:absolute;top:6px;right:5px;z-index:3;width:10px;height:10px;transform:rotate(45deg);background:var(--gc);border:1.5px solid #fff;box-shadow:0 0 6px var(--gc)}
-.fgem.s{position:static;display:inline-block;width:7px;height:7px;border-width:1px;margin-left:3px;box-shadow:none}
-.fhand.tight .fslot .fgem{top:auto;bottom:22px;left:6px;right:auto}
-.fcard.mini .fgem{width:7px;height:7px;top:4px;right:3px}
+.fci{position:absolute;left:0;top:0;width:458px;height:640px;transform:scale(var(--s));transform-origin:0 0;pointer-events:none}
+.fci>*{position:absolute}
+.fart{left:17px;top:42px;width:424px;height:565px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--gc) 70%,#000) 0%,#0b0a10 75%);display:grid;place-items:center;overflow:hidden}
+.fart img{width:100%;height:100%;object-fit:cover}.ficon{font-size:190px;filter:drop-shadow(0 8px 10px #000)}
+.ffr{left:0;top:0;width:458px;height:640px}
+.fpts{left:30px;top:18px;width:90px;height:98px;display:grid;place-items:center;font-weight:900;font-size:76px;line-height:1;color:#141414}
+.fname{left:136px;top:14px;width:290px;height:52px;display:flex;align-items:center;justify-content:flex-end;font-weight:900;font-size:62px;line-height:1;white-space:nowrap;letter-spacing:0;color:#141414}
+.fnum{left:56px;width:64px;height:45px;display:grid;place-items:center;font-weight:900;font-size:58px;letter-spacing:-3px;line-height:1;color:#fff;text-shadow:0 3px 0 #0006}
+.fnum.fa{top:509px}.fnum.fd{top:561px}
+.fgemi{left:357px;top:504px;width:64px;height:80px}
+.fvname,.fgem{display:none}
+.fhand.tight .fslot:last-child .fvname,.fhand.tight .fslot:last-child .fgem{display:none}
+.fgem.s{display:inline-block;width:7px;height:7px;margin-left:3px;transform:rotate(45deg);background:var(--gc);border:1px solid #fff}
 .fattr{display:inline-block;margin-left:6px;font-size:10px;font-weight:900;color:#141414;background:var(--gc);border-radius:4px;padding:0 5px;line-height:15px;vertical-align:1px}
-.fname{position:absolute;top:4px;left:26px;right:16px;z-index:2;font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:clip;text-shadow:0 1px 2px #000}
-.fhand.tight .fslot .fname{writing-mode:vertical-rl;text-orientation:upright;top:28px;left:3px;right:auto;width:16px;font-size:11px;line-height:16px;letter-spacing:-1px;background:#14111ccc;border-radius:4px;padding:2px 0}
-.fhand.tight .fslot .fart{left:22px}
-.fart{position:absolute;inset:26px 4px 22px;border-radius:5px;background:radial-gradient(circle,var(--fc) 0%,#1b1622 85%);display:grid;place-items:center;overflow:hidden}
-.fart img{width:100%;height:100%;object-fit:cover}.ficon{font-size:30px;filter:drop-shadow(0 2px 2px #000)}
-.fstat{position:absolute;bottom:3px;left:4px;right:4px;display:flex;justify-content:space-between;font-size:11px;font-weight:800}
-.fcard.mini{width:52px;height:72px;border-width:2px}.fcard.mini .fname{font-size:9px;left:18px;top:2px}.fcard.mini .fpts{width:16px;height:16px;font-size:10px;line-height:16px}
-.fcard.mini .fart{inset:18px 3px 15px}.fcard.mini .ficon{font-size:18px}.fcard.mini .fstat{font-size:8px;bottom:1px}
+.fhand.tight .fslot .fvname{display:block;position:absolute;writing-mode:vertical-rl;text-orientation:upright;top:30px;left:2px;width:16px;font-size:11px;font-weight:800;line-height:16px;letter-spacing:-1px;color:#fff;background:#14111ccc;border-radius:4px;padding:2px 0;z-index:2}
+.fhand.tight .fslot .fgem{display:block;position:absolute;left:5px;bottom:46px;width:9px;height:9px;transform:rotate(45deg);background:var(--gc);border:1.5px solid #fff;z-index:2}
 .finfo{position:absolute;left:130px;right:120px;bottom:152px;z-index:3;background:#000c;color:#eee;border-radius:8px;padding:4px 10px;font-size:11px;line-height:1.5;text-align:center}.finfo b{color:#ffd400}
 .freveal{display:grid;grid-template-columns:1fr 44px 1fr;gap:8px;align-items:center;background:linear-gradient(90deg,transparent,#000b 25%,#000b 75%,transparent);border-radius:10px;padding:6px 0;animation:pin .35s}
 #fightStage.ended .fcenter{width:760px}
@@ -588,8 +590,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.14.3';
+const VERSION='5.15.0';
 const CHANGELOG=[
+ {v:'5.15.0',date:'2026-12-15',prd:'專案 PRD',items:['技能卡換成新版型（458×640）：共用邊框、招式圖、屬性寶石，點數／卡名／攻防數字由程式顯示','已放入側踢、架擋的招式圖；其他卡先用屬性色底與圖示']},
  {v:'5.14.3',date:'2026-12-14',prd:'專案 PRD',items:['刺拳的升冪技能改為「本回合點數預算 +1」（原本是傷害 +2）']},
  {v:'5.14.2',date:'2026-12-14',prd:'專案 PRD',items:['技能說明文字以技能卡表格為準（刺拳、重拳、過肩摔）']},
  {v:'5.14.1',date:'2026-12-14',prd:'專案 PRD',items:['移除出牌／減傷技能的名稱，卡片說明只寫「出牌技能」「減傷技能」加效果']},
@@ -1117,7 +1120,10 @@ function advOverlayHTML(){
 
 /* ====== 橫式戰鬥畫面（劇情戰鬥用）：第一階段猜拳 → 第二階段技能卡 ====== */
 /* 美術素材清單：檔案放進去後把名稱加到這裡，就會取代暫代圖 */
-const CARD_ART={}; /* 例：k01:'art/Card/Card_01_刺拳.webp' */
+/* 技能卡新版型（458×640）：邊框共用一張，招式圖 424×565 墊在邊框下；沒有招式圖的卡先用屬性色底＋圖示 */
+const CARD_ART={k06:'art/Card/Card_06.webp',k08:'art/Card/Card_08.webp'};
+const CARD_FRAME='art/UI/Battle/Battle_Card_Frame.webp';
+const CARD_GEM={str:'art/UI/Battle/Battle_Card_Gem_Str.webp',agi:'art/UI/Battle/Battle_Card_Gem_Agi.webp',tec:'art/UI/Battle/Battle_Card_Gem_Tec.webp'};
 const BATTLE_BG=null; /* 例：'art/Background/Battle_Void.webp' */
 const CARD_ICON={k01:'👊',k02:'👣',k03:'🌀',k04:'🦵',k05:'👊',k06:'🦵',k07:'🤼',k08:'🛡️',k09:'💥',k10:'🌪️',k11:'🤼',k12:'🗻'};
 const RPS_ORDER=['atk','grb','def'];
@@ -1182,10 +1188,14 @@ function fightAct(a,d){
   if(a==='fxPanel'){F.panel=F.panel===d.p?null:d.p;renderFight();return true;}
   return false;}
 /* ---------- 畫面 ---------- */
-function fxCardHTML(id,opt={}){const c=CARD[id],art=CARD_ART[id];
-  return `<div class="fcard p${c.pts}${opt.mini?' mini':''}"><span class="fpts">${c.pts}</span><span class="fname">${esc(c.name)}</span><i class="fgem" style="--gc:${ATTR[c.attr].color}" title="${ATTR[c.attr].name}"></i>
+function fxCardHTML(id,opt={}){const c=CARD[id],art=CARD_ART[id],at=ATTR[c.attr];
+  return `<div class="fcard p${c.pts}${opt.mini?' mini':''}" style="--gc:${at.color}"><div class="fci">
     <div class="fart">${art?`<img src="${art}" alt="">`:`<span class="ficon">${CARD_ICON[id]||'✦'}</span>`}</div>
-    <div class="fstat"><span title="傷害">⚔${c.dmg}</span><span title="減傷">🛡${c.block}</span></div></div>`;}
+    <img class="ffr" src="${CARD_FRAME}" alt="">
+    <span class="fpts">${c.pts}</span><span class="fname">${esc(c.name)}</span>
+    <span class="fnum fa" title="傷害">${c.dmg}</span><span class="fnum fd" title="減傷">${c.block}</span>
+    <img class="fgemi" src="${CARD_GEM[c.attr]}" alt="${at.name}" title="${at.name}"></div>
+    <span class="fvname">${esc(c.name)}</span><i class="fgem" title="${at.name}"></i></div>`;}
 function fxHex(src,alt,cls=''){return `<div class="fhex ${cls}"><img src="${src}" alt="${esc(alt)}"></div>`;}
 function fxRole(i){const r=G.rep;if(!r||r.winner==null||F.anim==='throw'||G.phase==='CHOOSE')return '';
   const fresh=F.roleRound!==G.round;return r.winner===i?`<span class="frole atk${fresh?' new':''}">攻擊</span>`:`<span class="frole def${fresh?' new':''}">防守</span>`;}
@@ -1269,8 +1279,8 @@ document.addEventListener('mouseover',e=>{const box=document.querySelector('#fig
   const id=sl?G.P[0].hand[+sl.dataset.h]:F.info;box.innerHTML=id?fxInfo(id):'';box.classList.toggle('empty',!id);});
 /* 手牌沒有上限：在固定的手牌區內等距排列，張數多時互相重疊（卡寬 84、手牌區寬約 590） */
 /* 手牌重疊到卡名會被下一張蓋住時，改用直排卡名，放在每張卡露出的左側 */
-const fxTight=n=>fxGap(n)<-14?' tight':'';
-function fxGap(n){const W=590,C=84;return n<2?0:Math.min(4,(W-C)/(n-1)-C);}
+const fxTight=n=>fxGap(n)<-6?' tight':'';
+function fxGap(n){const W=590,C=92;return n<2?0:Math.min(4,(W-C)/(n-1)-C);}
 function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
   if(F.anim&&!F.draw)return '';
   if(F.draw){const el=Math.round(performance.now()-F.draw.t);
