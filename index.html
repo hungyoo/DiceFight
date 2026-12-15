@@ -246,16 +246,12 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fart img{width:100%;height:100%;object-fit:cover}.ficon{font-size:190px;filter:drop-shadow(0 8px 10px #000)}
 .ffr{left:0;top:0;width:458px;height:640px}
 .fpts{left:30px;top:18px;width:90px;height:98px;display:grid;place-items:center;font-weight:900;font-size:76px;line-height:1;color:#141414}
-.fname{left:136px;top:14px;width:290px;height:52px;display:flex;align-items:center;justify-content:flex-end;font-weight:900;font-size:62px;line-height:1;white-space:nowrap;letter-spacing:0;color:#141414}
-.fnum{left:56px;width:64px;height:45px;display:grid;place-items:center;font-weight:900;font-size:58px;letter-spacing:-3px;line-height:1;color:#fff;text-shadow:0 3px 0 #0006}
-.fnum.fa{top:509px}.fnum.fd{top:561px}
-.fgemi{left:357px;top:504px;width:64px;height:80px}
-.fvname,.fgem{display:none}
-.fhand.tight .fslot:last-child .fvname,.fhand.tight .fslot:last-child .fgem{display:none}
+.fname{left:136px;top:14px;width:290px;height:52px;display:flex;align-items:center;justify-content:flex-end;font-weight:900;font-size:52px;line-height:1;white-space:nowrap;letter-spacing:0;color:#141414}
+.fnum{left:56px;width:64px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:58px;letter-spacing:-3px;line-height:1;color:#fff;text-shadow:0 3px 0 #0006}
+.fnum.fa{top:508px;height:45px}.fnum.fd{top:560px;height:46px}
+.fgemi{left:355px;top:511px;width:64px;height:80px}
 .fgem.s{display:inline-block;width:7px;height:7px;margin-left:3px;transform:rotate(45deg);background:var(--gc);border:1px solid #fff}
 .fattr{display:inline-block;margin-left:6px;font-size:10px;font-weight:900;color:#141414;background:var(--gc);border-radius:4px;padding:0 5px;line-height:15px;vertical-align:1px}
-.fhand.tight .fslot .fvname{display:block;position:absolute;writing-mode:vertical-rl;text-orientation:upright;top:30px;left:2px;width:16px;font-size:11px;font-weight:800;line-height:16px;letter-spacing:-1px;color:#fff;background:#14111ccc;border-radius:4px;padding:2px 0;z-index:2}
-.fhand.tight .fslot .fgem{display:block;position:absolute;left:5px;bottom:46px;width:9px;height:9px;transform:rotate(45deg);background:var(--gc);border:1.5px solid #fff;z-index:2}
 .finfo{position:absolute;left:130px;right:120px;bottom:152px;z-index:3;background:#000c;color:#eee;border-radius:8px;padding:4px 10px;font-size:11px;line-height:1.5;text-align:center}.finfo b{color:#ffd400}
 .freveal{display:grid;grid-template-columns:1fr 44px 1fr;gap:8px;align-items:center;background:linear-gradient(90deg,transparent,#000b 25%,#000b 75%,transparent);border-radius:10px;padding:6px 0;animation:pin .35s}
 #fightStage.ended .fcenter{width:760px}
@@ -590,8 +586,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.15.0';
+const VERSION='5.15.1';
 const CHANGELOG=[
+ {v:'5.15.1',date:'2026-12-15',prd:'專案 PRD',items:['技能卡名稱縮小一級；手牌重疊時不再另外顯示直排名稱','攻擊／防禦數字在紅／藍色塊中上下置中，屬性寶石置中在六角形內']},
  {v:'5.15.0',date:'2026-12-15',prd:'專案 PRD',items:['技能卡換成新版型（458×640）：共用邊框、招式圖、屬性寶石，點數／卡名／攻防數字由程式顯示','已放入側踢、架擋的招式圖；其他卡先用屬性色底與圖示']},
  {v:'5.14.3',date:'2026-12-14',prd:'專案 PRD',items:['刺拳的升冪技能改為「本回合點數預算 +1」（原本是傷害 +2）']},
  {v:'5.14.2',date:'2026-12-14',prd:'專案 PRD',items:['技能說明文字以技能卡表格為準（刺拳、重拳、過肩摔）']},
@@ -1194,8 +1191,7 @@ function fxCardHTML(id,opt={}){const c=CARD[id],art=CARD_ART[id],at=ATTR[c.attr]
     <img class="ffr" src="${CARD_FRAME}" alt="">
     <span class="fpts">${c.pts}</span><span class="fname">${esc(c.name)}</span>
     <span class="fnum fa" title="傷害">${c.dmg}</span><span class="fnum fd" title="減傷">${c.block}</span>
-    <img class="fgemi" src="${CARD_GEM[c.attr]}" alt="${at.name}" title="${at.name}"></div>
-    <span class="fvname">${esc(c.name)}</span><i class="fgem" title="${at.name}"></i></div>`;}
+    <img class="fgemi" src="${CARD_GEM[c.attr]}" alt="${at.name}" title="${at.name}"></div></div>`;}
 function fxHex(src,alt,cls=''){return `<div class="fhex ${cls}"><img src="${src}" alt="${esc(alt)}"></div>`;}
 function fxRole(i){const r=G.rep;if(!r||r.winner==null||F.anim==='throw'||G.phase==='CHOOSE')return '';
   const fresh=F.roleRound!==G.round;return r.winner===i?`<span class="frole atk${fresh?' new':''}">攻擊</span>`:`<span class="frole def${fresh?' new':''}">防守</span>`;}
