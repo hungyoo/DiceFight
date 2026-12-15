@@ -230,11 +230,11 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .fslot.on{transform:translateY(-10px)}
 .fhand.drawing .fslot:not(.fdraw){transition:none}
 .fdraw{z-index:4}
-.fslot:not(.idle):not(:disabled):hover{transform:translateY(-18px)}
+.fslot:not(.idle):not(:disabled):hover{transform:translateY(-18px);z-index:7}
 .fslot:not(.idle):not(:disabled):hover .fcard{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px var(--gc)) drop-shadow(0 6px 8px #000b)}
-.fslot.on{z-index:6;pointer-events:none}
-/* 選定的牌在最上層，但只有原本露出的那一段可以點，避免蓋住右邊的牌 */
-.fhit{display:none}.fslot.on .fhit{display:block;position:absolute;left:0;top:0;bottom:0;pointer-events:auto;z-index:7}
+.fslot.on{z-index:6}
+/* 選定或滑鼠移上去的牌升到最上層；但每張牌只有原本露出的那一段能點／觸發，避免蓋住右邊的牌 */
+button.fslot{pointer-events:none}.fhit{position:absolute;left:0;top:0;bottom:0;pointer-events:auto;z-index:7}
 .fslot.on .fcard{filter:drop-shadow(0 0 2px #ffd400) drop-shadow(0 0 8px #ffd400cc)}
 .finfo.empty{display:none}.finfo.revi{position:static;margin:6px auto 0;max-width:620px}
 .frev{padding:0;border:0;background:none;cursor:pointer;font:inherit;transition:transform .15s;border-radius:8px}
@@ -589,8 +589,10 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.16.6';
+const VERSION='5.16.8';
 const CHANGELOG=[
+ {v:'5.16.8',date:'2026-12-15',prd:'專案 PRD',items:['滑鼠移到技能牌上時也升到最上層；每張牌只有原本露出的那一段會觸發，移到右邊的牌就換那張浮起']},
+ {v:'5.16.7',date:'2026-12-15',prd:'專案 PRD',items:['平手畫面修正：手牌不再沉到畫面下方，點數框顯示「?」，說明改為「姿態和點數都相同，這回合雙方都不出牌」']},
  {v:'5.16.6',date:'2026-12-15',prd:'專案 PRD',items:['選定的技能牌移到最上層，可以看到整張牌']},
  {v:'5.16.5',date:'2026-12-15',prd:'專案 PRD',items:['修正：第一次開遊戲發牌時卡圖還沒載入，只看到框或光暈。現在開遊戲就預先載入卡牌圖，第一次發牌前若還沒好會稍等']},
  {v:'5.16.4',date:'2026-12-15',prd:'專案 PRD',items:['發牌動畫放慢約 75%（各段時間 ×1.75）']},
@@ -1278,7 +1280,7 @@ function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=fxTut();let h='';
     h=`${first?'<p class="fmsg">防守：對手已蓋牌，選擇減傷牌</p>':''}<p class="fsub">${seq.length&&ev.ok?`減傷 <b>${ev.block}</b>`:!first?'':'可出 1 張，或依升冪（1→2、2→3、1→2→3）出多張，減傷累加'}</p>${!ev.ok&&seq.length?`<p class="fwarn">${esc(ev.reason)}</p>`:''}`;}
   else if(ph==='RESOLVE'&&r.winner===1)h=`<p class="fmsg">防守：沒有點數 ≤ ${r.roll[0].budget} 的牌，無法減傷</p><p class="fsub">按「行動」承受這一擊</p>`;
   else if(ph==='ROUND_END'||ph==='GAME_OVER'){
-    if(r.winner==null)h=`<p class="fmsg big">平手</p><p class="fsub">雙方都沒有出牌</p>`;
+    if(r.winner==null)h=`<p class="fmsg big">平手</p><p class="fsub">姿態和點數都相同，這回合雙方都不出牌</p>`;
     else{const atk=r.play?r.play.ids:[],blk=r.block?r.block.ids:[],W=r.winner;
       const grp=(i)=>{const isAtk=W===i,ids=isAtk?atk:blk,md=isAtk?'atk':'def',val=isAtk?`⚔ ${r.play?r.play.dmg:0}`:`🛡 ${r.block?r.block.value:0}`;
         return `<div class="fgrp ${i?'r':'l'}"><div class="flab">${i===0?'赤羽':esc(G.P[1].label)}　<b>${val}</b></div><div class="frow" style="--cols:${Math.max(1,Math.min(4,ids.length))}">${ids.length?ids.map(id=>`<button class="frev${F.rev&&F.rev.id===id&&F.rev.m===md?' on':''}" data-act="fxRev" data-id="${id}" data-m="${md}" aria-label="${esc(CARD[id].name)} 詳細資訊"><span class="fmic p${CARD[id].pts}"><span class="fmt"><b>${CARD[id].pts}</b>${esc(CARD[id].name)}</span><span class="fma">${CARD_ART[id]?`<img src="${CARD_ART[id]}" alt="">`:`<em>${CARD_ICON[id]||'✦'}</em>`}</span></span></button>`).join(''):'<span class="fnone">沒有出牌</span>'}</div><span class="frtag ${md}">${isAtk?'攻擊方':'防守方'}</span></div>`;};
@@ -1324,7 +1326,7 @@ function fxButtons(){const g=G,r=g.rep,ph=g.phase;let b='';
   else if(ph==='BLOCK'&&r.winner===1){const ev=evalBlock(g,0,seq);b=`<button class="fbtn go" data-act="fxAct" ${!seq.length||ev.ok?'':'disabled'}>行動</button>`;}
   else if(ph==='RESOLVE'&&r.winner===1)b=`<button class="fbtn go" data-act="fxAct">行動</button>`;
   else if(ph==='ROUND_END')b=`<button class="fbtn go" data-act="fxNext">下一回合</button>`;
-  const bud=r&&r.roll&&ph!=='CHOOSE'&&F.anim!=='throw'?r.roll[0].budget:null;
+  const bud=r&&r.roll&&ph!=='CHOOSE'&&F.anim!=='throw'&&r.winner!=null?r.roll[0].budget:null;
   const pev=bud!=null&&ph==='PLAY'?evalPlay(g,0,seq):null;
   const used=bud!=null?(pev?pev.spent:ph==='BLOCK'?evalBlock(g,0,seq).spent:0):null;
   const total=pev?pev.budget:bud,extra=total!=null&&bud!=null?total-bud:0;
@@ -1360,7 +1362,7 @@ function fxDealAnim(st){const D=F.draw,p=G.P[0],hand=st.querySelector('.fhand');
           {offset:spread0,transform:`translate(${toStack}px,0) ${pile(k)}`,opacity:1,easing:'cubic-bezier(.2,.8,.3,1)'},{offset:spread1,transform:'none',opacity:1},{offset:1,transform:'none',opacity:1}];}
     const an=slot.animate(kf,{duration:T,fill:'both'});an.currentTime=Math.min(T,el);});}
 function renderFight(){if(!G||!$('#fightStage'))return;
-  const st=$('#fightStage');st.classList.toggle('ended',G.phase==='ROUND_END'||G.phase==='GAME_OVER');
+  const st=$('#fightStage');st.classList.toggle('ended',(G.phase==='ROUND_END'&&!(G.rep&&G.rep.winner==null))||G.phase==='GAME_OVER'); /* 平手沒有結算卡，手牌留在原位 */
   st.classList.toggle('kofade',!!F.ko);if(F.ko)st.style.setProperty('--kd',-Math.round(performance.now()-F.ko.t)+'ms');
   $('#fightStage').innerHTML=`<div class="fbg"${BATTLE_BG?` style="background-image:url('${BATTLE_BG}')"`:''}></div>${fxStand()}${fxTop()}${fxCenter()}${fxHand()}${fxButtons()}${fxPanel()}${fxKoHTML()}`;
   if(G.rep&&G.rep.winner!=null&&!F.anim&&G.phase!=='CHOOSE')F.roleRound=G.round;
@@ -1546,7 +1548,7 @@ function renderHub(){
 function fitStage(){const sc=Math.min(innerWidth/844,innerHeight/475);document.querySelectorAll('.stage').forEach(e=>e.style.transform=`translate(-50%,-50%) scale(${sc})`);}
 addEventListener('resize',fitStage);
 window.__story=()=>story&&{id:lineOf(story.i).id,typing:stUI.typing!==null}; /* 測試用 */
-window.__G=()=>G;window.__rf=()=>renderFight(); /* 測試用 */
+window.__G=()=>G;window.__rf=()=>renderFight();window.__F=()=>F;window.__DICE=()=>DICE; /* 測試用 */
 function storyAct(a,d){
   if(a==='stNew'){story=newStory();stUI={typing:null,shown:0,auto:false,log:false,card:false,end:false,lastI:-1};saveStory();show('story');typeLine();return true;}
   if(a==='stCont'){story=loadStory();stUI={typing:null,shown:0,auto:false,log:false,card:false,end:false,lastI:-1};show('story');typeLine();return true;}
