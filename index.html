@@ -586,8 +586,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.16.0';
+const VERSION='5.16.1';
 const CHANGELOG=[
+ {v:'5.16.1',date:'2026-12-15',prd:'專案 PRD',items:['發牌動畫速度降為一半（收攏、發牌、展開的時間都加倍）']},
  {v:'5.16.0',date:'2026-12-15',prd:'專案 PRD',items:['發牌動畫改為三段：手牌先收攏成一疊 → 新牌一張張從牌庫飛到牌堆上 → 一起展開到排好的位置']},
  {v:'5.15.7',date:'2026-12-15',prd:'專案 PRD',items:['戰鬥結果的小卡拿掉屬性寶石標示']},
  {v:'5.15.6',date:'2026-12-15',prd:'專案 PRD',items:['技能點數數字依點數上色：1 綠、2 紫、3 紅']},
@@ -1136,7 +1137,7 @@ const fxWait=(ms,f)=>{clearTimeout(F.timer);F.timer=setTimeout(f,FAST?0:ms);};
 function fightStart(){F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null};seq=[];fxPrep();show('fight');}
 function fxPrep(){const g=G;if(g&&g.phase==='CHOOSE'){F.aiPick=aiChoose(g,1);choice=[null,F.aiPick];chooser=0;F.sel=null;F.anim=null;seq=[];}}
 /* 發牌三段：手牌先收攏成一疊 → 新牌一張張從牌庫飛到牌堆上 → 一起展開到排序後的位置 */
-const DEAL_FLY=360,DEAL_GAP=DEAL_FLY,DEAL_GATHER=280,DEAL_HOLD=120,DEAL_SPREAD=340;
+const DEAL_FLY=720,DEAL_GAP=DEAL_FLY,DEAL_GATHER=560,DEAL_HOLD=240,DEAL_SPREAD=680; /* 速度為原本的一半 */
 function fxDrawStart(){const p=G&&G.P[0];if(!p||!p.newIdx||!p.newIdx.length||FAST){F.draw=null;return false;}
   /* 一張一張發：每張間隔 DEAL_GAP，飛行 DEAL_FLY */
   const n=p.newIdx.length,spread=DEAL_GATHER+n*DEAL_GAP+DEAL_HOLD;
