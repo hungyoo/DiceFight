@@ -350,6 +350,18 @@ button.fslot{pointer-events:none}.fhit{position:absolute;left:0;top:0;bottom:0;p
 .frps.big:not(.flip) .back,.frps.big.done .back{display:none!important}.frps.big.flip .back{animation:fback .9s forwards}@keyframes fback{0%,45%{opacity:1}50%,100%{opacity:0}}
 .frps.win{filter:drop-shadow(0 0 10px #ffd400)}
 #fightStage .ftut{top:112px}
+/* 進場動畫（--it 是已經過的時間，重繪時從同一個時間點接著播） */
+#fightStage.intro .sk:not(.skb),#fightStage.intro .skimg:not(.skbot){animation:inTop .55s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--it,0ms)}
+#fightStage.intro .skbot,#fightStage.intro .skb{animation:inBot .55s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--it,0ms)}
+#fightStage.intro .fstand{animation:inL .55s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--it,0ms) + 550ms)}
+#fightStage.intro .fmon{animation:inR .55s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--it,0ms) + 550ms)}
+#fightStage.intro .fhand.rps .frps{animation:inCard .4s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--it,0ms) + 1150ms)}
+#fightStage.intro .fhand.rps .frps:nth-child(2){animation-delay:calc(var(--it,0ms) + 1250ms)}#fightStage.intro .fhand.rps .frps:nth-child(3){animation-delay:calc(var(--it,0ms) + 1350ms)}
+#fightStage.intro .fcenter,#fightStage.intro .ftut{animation:inFade .3s both;animation-delay:calc(var(--it,0ms) + 1500ms)}
+#fightStage.intro{pointer-events:none}
+@keyframes inTop{from{transform:translateY(-110%)}}@keyframes inBot{from{transform:translateY(110%)}}
+@keyframes inL{from{transform:translateX(-120%);opacity:0}}@keyframes inR{from{transform:translateX(120%);opacity:0}}
+@keyframes inCard{from{transform:translateY(60px) scale(.8);opacity:0}}@keyframes inFade{from{opacity:0}}
 </style>
 <section id="s-fight" class="screen stagewrap hide"><div class="stage" id="fightStage"></div><p class="rotate">建議將手機橫放遊玩</p></section>
 <section id="s-hub" class="screen stagewrap hide"><div class="stage" id="hubStage"></div><p class="rotate">建議將手機橫放遊玩</p></section>
@@ -642,8 +654,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.20.3';
+const VERSION='5.21.0';
 const CHANGELOG=[
+ {v:'5.21.0',date:'2026-12-16',prd:'專案 PRD',items:['進入戰鬥的進場動畫：上底板降下、下底板升起 → 兩邊角色從左右滑入 → 猜拳卡依序出現（約 1.9 秒）']},
  {v:'5.20.3',date:'2026-12-16',prd:'專案 PRD',items:['血條扣掉的部分底色改為紫色']},
  {v:'5.20.2',date:'2026-12-16',prd:'專案 PRD',items:['血條扣血方向：左側角色從左邊開始扣，右側角色從右邊開始扣']},
  {v:'5.20.1',date:'2026-12-16',prd:'專案 PRD',items:['戰鬥介面素材換成去背 PNG 版本','拿掉猜拳時的「看手牌」按鈕；靜音改到設定選單裡']},
@@ -1217,7 +1230,10 @@ const CARD_ICON={k01:'👊',k02:'👣',k03:'🌀',k04:'🦵',k05:'👊',k06:'�
 const RPS_ORDER=['atk','grb','def'];
 let F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null};
 const fxWait=(ms,f)=>{clearTimeout(F.timer);F.timer=setTimeout(f,FAST?0:ms);};
-function fightStart(){F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null,obsG:OBS_MAX,obsRound:null,obsOn:null};seq=[];fxPrep();show('fight');}
+function fightStart(){F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null,obsG:OBS_MAX,obsRound:null,obsOn:null,intro:FAST?null:performance.now()};seq=[];fxPrep();show('fight');
+  if(F.intro){const f=F;setTimeout(()=>{if(F===f){F.intro=null;renderFight();}},INTRO_MS);}}
+/* 進場動畫：上底板降下、下底板升起 → 兩邊角色左右滑入 → 猜拳卡出現 */
+const INTRO_MS=1900;
 /* 主角輔助技能「觀察」：計量表開場全滿，用一次歸零，每過一回合回復 1/4（4 回合回滿）；只能在猜拳階段使用 */
 const OBS_MAX=4;
 function fxObsTick(g){if(F.obsRound===g.round)return;if(F.obsRound!=null)F.obsG=Math.min(OBS_MAX,F.obsG+1);F.obsRound=g.round;}
@@ -1490,7 +1506,7 @@ addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.
 addEventListener('pointerup',()=>{clearTimeout(F.obsLT);if(F.tip==='obsInfo'){setTimeout(()=>{if(F.tip==='obsInfo'){F.tip=null;renderFight();}},2500);}});
 function renderFight(){if(!G||!$('#fightStage'))return;
   const st=$('#fightStage');st.classList.toggle('ended',(G.phase==='ROUND_END'&&!(G.rep&&G.rep.winner==null))||G.phase==='GAME_OVER'); /* 平手沒有結算卡，手牌留在原位 */
-  st.classList.toggle('kofade',!!F.ko);st.classList.toggle('picking',!F.anim&&!F.draw&&!!G.rep&&((G.phase==='PLAY'&&G.rep.winner===0)||(G.phase==='BLOCK'&&G.rep.winner===1)));if(F.ko)st.style.setProperty('--kd',-Math.round(performance.now()-F.ko.t)+'ms');
+  st.classList.toggle('intro',!!F.intro);if(F.intro)st.style.setProperty('--it',-Math.round(performance.now()-F.intro)+'ms');st.classList.toggle('kofade',!!F.ko);st.classList.toggle('picking',!F.anim&&!F.draw&&!!G.rep&&((G.phase==='PLAY'&&G.rep.winner===0)||(G.phase==='BLOCK'&&G.rep.winner===1)));if(F.ko)st.style.setProperty('--kd',-Math.round(performance.now()-F.ko.t)+'ms');
   const flip={};if(!F.draw)st.querySelectorAll('[data-fk]').forEach(e=>{const b=e.getBoundingClientRect();flip[e.dataset.fk]={x:b.left+b.width/2,y:b.top+b.height/2,w:e.offsetWidth};});
   $('#fightStage').innerHTML=`<div class="fbg"${BATTLE_BG?` style="background-image:url('${BATTLE_BG}')"`:''}></div>${fxStand()}<img class="skimg skbot" src="${UIB}Frame_Bottom.webp" alt="" style="${Q(0,924,2561,513)}">${fxTop()}${fxCenter()}${fxHand()}${fxButtons()}${fxPanel()}${fxKoHTML()}`;
   if(G.rep&&G.rep.winner!=null&&!F.anim&&G.phase!=='CHOOSE')F.roleRound=G.round;
