@@ -312,8 +312,8 @@ button.fslot{pointer-events:none}.fhit{position:absolute;left:0;top:0;bottom:0;p
 .sk>*{position:absolute;box-sizing:border-box}.skimg{position:absolute;pointer-events:none;z-index:2}.skbot{z-index:1}
 .sk{position:absolute;inset:0;z-index:3;pointer-events:none}.sk button,.sk [data-act],.sk .skbud,.sk .skpile{pointer-events:auto}
 .skpor{z-index:1;overflow:hidden;background:#1d1626}.skpor img,.skpor .ftr{width:100%!important;height:100%!important;object-fit:cover;display:block}
-.skhp{z-index:1;background:#fff;overflow:hidden}.skhp i{position:absolute;left:0;top:0;bottom:0;background:#9b2335;transition:width .5s}
-.skhp.r i{left:auto;right:0;background:#0596e0}.skhp b{position:absolute;z-index:3;bottom:2px;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 0 #000,0 0 3px #000;left:18%}.skhp.r b{left:auto;right:18%}
+.skhp{z-index:1;background:#fff;overflow:hidden}.skhp i{position:absolute;right:0;top:0;bottom:0;background:#9b2335;transition:width .5s}
+.skhp.r i{right:auto;left:0;background:#0596e0}.skhp b{position:absolute;z-index:3;bottom:2px;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 0 #000,0 0 3px #000;left:18%}.skhp.r b{left:auto;right:18%}
 .skgauge{z-index:3;overflow:hidden}.skgauge i{position:absolute;right:0;top:0;bottom:0;background:#141118;transition:width .6s}
 .skname{z-index:3;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;text-shadow:0 1px 2px #000}.skname.r{justify-content:flex-end}
 .sknum{z-index:3;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
@@ -642,8 +642,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.20.1';
+const VERSION='5.20.2';
 const CHANGELOG=[
+ {v:'5.20.2',date:'2026-12-16',prd:'專案 PRD',items:['血條扣血方向：左側角色從左邊開始扣，右側角色從右邊開始扣']},
  {v:'5.20.1',date:'2026-12-16',prd:'專案 PRD',items:['戰鬥介面素材換成去背 PNG 版本','拿掉猜拳時的「看手牌」按鈕；靜音改到設定選單裡']},
  {v:'5.20.0',date:'2026-12-16',prd:'專案 PRD',items:['戰鬥介面換成使用者繪製的素材：上方血條框、中央猜拳結果與 ATTACK/DEFEND、下方裝飾、點數框、牌庫棄牌、行動／清除／設定／戰鬥歷程按鈕、猜拳卡','觀察技能放進六角框，黃色條是計量表，全滿時 GO! 滑出；關卡技能顯示在左側黑色標籤']},
  {v:'5.19.0',date:'2026-12-16',prd:'專案 PRD',items:['主角輔助技能「觀察」改為計量表：開場全滿，用一次歸零，每回合回復一格、4 回合回滿；全滿時顯示 GO!','觀察只能在猜拳階段使用，效果是看穿出拳策略與這回合怪物要出的拳；長按顯示說明']},
