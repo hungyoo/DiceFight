@@ -286,7 +286,12 @@ button.fslot{pointer-events:none}.fhit{position:absolute;left:0;top:0;bottom:0;p
 .fside{position:absolute;left:12px;top:92px;display:grid;gap:8px;z-index:3}
 .fobs{position:absolute;left:84px;bottom:8px;z-index:3;width:48px;height:48px;border-radius:10px;background:#2a2036;border:2px solid #b9a6ff;color:#fff;cursor:pointer;display:grid;place-items:center;padding:0;font:inherit;min-height:0}
 .fobs span{font-size:20px;line-height:1}.fobs small{font-size:10px;font-weight:800;margin-top:-6px}
-.fobs:hover{box-shadow:0 0 12px #b9a6ff}.fobs[aria-pressed=true]{background:#ffd400;color:#141414;border-color:#141414}
+.fobs{background:radial-gradient(circle,#2a2036 58%,transparent 60%),conic-gradient(#b9a6ff calc(var(--g)*360deg),#3a3348 0);border:2px solid #14111c}
+.fobs[aria-disabled=true]{cursor:default}.fobs[aria-disabled=true] span{filter:grayscale(.8) brightness(.7)}
+.fobs.full{border-color:#ffd400;box-shadow:0 0 12px #ffd40099}.fobs.full:hover{box-shadow:0 0 16px #ffd400}
+.fobs.on{background:#ffd400;color:#141414}
+.fgo{position:absolute;right:-26px;top:-10px;font-style:normal;font-weight:900;font-size:13px;color:#fff;background:#7a2a9a;padding:1px 6px;border-radius:4px;transform:skewX(-12deg);animation:fgo 1s ease-in-out infinite alternate}
+@keyframes fgo{to{transform:skewX(-12deg) scale(1.12)}}.obsfist{font-size:18px}
 .ftip.obs{top:auto;bottom:62px;left:12px;width:300px}.ftip .now{color:#ffd400}
 .ficn.peek{font-size:12px;font-weight:800;white-space:nowrap;width:auto;min-width:38px;padding:0 6px}.ficn[aria-pressed=true]{background:#ffd400;color:#141414}
 .ficn{width:38px;height:38px;border-radius:9px;background:#1b1622cc;border:2px solid #ffffff55;color:#fff;font-size:18px;cursor:pointer}
@@ -594,8 +599,9 @@ const ATTR={str:{name:'力量',color:'#ff3b3b'},agi:{name:'敏捷',color:'#ffd40
 function ascText(c){return c.asc==='none'?'無':c.asc==='draw'?`下回合多抽 ${c.av} 張`:ASC[c.asc]+c.av;}
 
 /* ====== 版本 ====== */
-const VERSION='5.18.3';
+const VERSION='5.19.0';
 const CHANGELOG=[
+ {v:'5.19.0',date:'2026-12-16',prd:'專案 PRD',items:['主角輔助技能「觀察」改為計量表：開場全滿，用一次歸零，每回合回復一格、4 回合回滿；全滿時顯示 GO!','觀察只能在猜拳階段使用，效果是看穿出拳策略與這回合怪物要出的拳；長按顯示說明']},
  {v:'5.18.3',date:'2026-12-15',prd:'專案 PRD',items:['劇情第二場戰鬥之後（魔王戰起）不再顯示操作教學文字']},
  {v:'5.18.2',date:'2026-12-15',prd:'專案 PRD',items:['平手時不發牌：顯示「平手」約 1.6 秒後直接進入下一回合，不用按「下一回合」']},
  {v:'5.18.1',date:'2026-12-15',prd:'專案 PRD',items:['修正：點牌移位後卡片會跳一下（游標下換成另一張牌而觸發浮起）；點牌後要等游標再移動才浮起','卡片說明列移到手牌與出牌區中間']},
@@ -1164,8 +1170,11 @@ const CARD_ICON={k01:'👊',k02:'👣',k03:'🌀',k04:'🦵',k05:'👊',k06:'�
 const RPS_ORDER=['atk','grb','def'];
 let F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null};
 const fxWait=(ms,f)=>{clearTimeout(F.timer);F.timer=setTimeout(f,FAST?0:ms);};
-function fightStart(){F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null};seq=[];fxPrep();show('fight');}
-function fxPrep(){const g=G;if(g&&g.phase==='CHOOSE'){F.aiPick=aiChoose(g,1);choice=[null,F.aiPick];chooser=0;F.sel=null;F.anim=null;seq=[];}}
+function fightStart(){F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null,obsG:OBS_MAX,obsRound:null,obsOn:null};seq=[];fxPrep();show('fight');}
+/* 主角輔助技能「觀察」：計量表開場全滿，用一次歸零，每過一回合回復 1/4（4 回合回滿）；只能在猜拳階段使用 */
+const OBS_MAX=4;
+function fxObsTick(g){if(F.obsRound===g.round)return;if(F.obsRound!=null)F.obsG=Math.min(OBS_MAX,F.obsG+1);F.obsRound=g.round;}
+function fxPrep(){const g=G;if(g&&g.phase==='CHOOSE'){fxObsTick(g);F.aiPick=aiChoose(g,1);choice=[null,F.aiPick];chooser=0;F.sel=null;F.anim=null;seq=[];}}
 /* 發牌三段：手牌先收攏成一疊 → 新牌一張張從牌庫飛到牌堆上 → 一起展開到排序後的位置 */
 const DEAL_FLY=315,DEAL_GAP=210,DEAL_GATHER=245,DEAL_HOLD=105,DEAL_SPREAD=300; /* 每張飛 0.315 秒；前一張飛到約 2/3 就發下一張 */
 function fxDrawStart(){const p=G&&G.P[0];if(!p||!p.newIdx||!p.newIdx.length||FAST){F.draw=null;return false;}
@@ -1214,6 +1223,10 @@ function fightAct(a,d){
   if(a==='fxKo'){fxKoNext();return true;}
   if(a==='fxTutX'){F.say=null;F.tutOff=true;clearTimeout(F.tutTimer);renderFight();return true;}
   if(a==='fxRev'){F.rev=F.rev&&F.rev.id===d.id&&F.rev.m===d.m?null:{id:d.id,m:d.m};renderFight();return true;}
+  if(a==='fxObs'){const g=G;if(F.obsLong){F.obsLong=false;return true;}
+    if(F.obsOn===g.round){F.tip=F.tip==='obs'?null:'obs';renderFight();return true;}
+    if(g.phase!=='CHOOSE'||F.anim||F.obsG<OBS_MAX)return true;
+    F.obsG=0;F.obsOn=g.round;F.tip='obs';renderFight();return true;}
   if(a==='fxTip'){F.tip=F.tip===d.k?null:d.k;renderFight();return true;}
   F.tip=null;
   if(a==='fxRps'&&G.phase==='CHOOSE'&&!F.anim){F.sel=d.s;renderFight();return true;}
@@ -1253,10 +1266,12 @@ function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story;
     <div class="ftop r"><div class="fhex r">${monsterArt(m.char,false)}</div><div class="fnm r"><span class="fbase" title="基礎攻擊／基礎防禦（有出牌的回合加一次）">⚔${baseAtk(m)} 🛡${baseDef(m)}</span>${esc(mc.name)}</div>${bar(m,1)}${pop(1)}<div class="ftags r">${mc.id==='m_cloud'?'':`<button class="ftrait m" data-act="fxTip" data-k="mon">${esc(mc.trait)}</button>`}</div>${fxTipHTML(1)}</div>`;}
 document.addEventListener('click',e=>{if(F.tip&&!e.target.closest('[data-act]')&&e.target.closest('#fightStage')){F.tip=null;renderFight();}});
 /* 主角技能「觀察」：看穿怪物的出拳策略 */
-function fxObsHTML(){if(F.tip!=='obs')return '';const m=G.P[1],mc=CHAR[m.char];
+function fxObsHTML(){if(F.tip!=='obs'||F.obsOn!==G.round)return '';const m=G.P[1],mc=CHAR[m.char];
   const now={m_cloud:'',m_shade:`這回合牠是${G.round%2===1?'分裂形態，可能出 ✌️':'聚合形態，可能出 ✊'}。`,
     m_lord:m.hp>m.maxHp*2/3?'目前 HP 還在 2/3 以上，出拳隨機。':'HP 已降到 2/3 以下，小心牠針對你上一回合的拳。'}[m.char]||'';
-  return `<div class="ftip obs" role="tooltip"><b>主角技能「觀察」</b>${esc(mc.name)}的出拳策略：${esc(OBS_TEXT[m.char]||mc.desc)}${now?`<br><span class="now">${esc(now)}</span>`:''}</div>`;}
+  const pick=F.obsOn===G.round&&F.aiPick?`<br><span class="now">看穿了！這回合牠會出 <b class="obsfist">${ICON[F.aiPick.stance]}</b></span>`:'';
+  return `<div class="ftip obs" role="tooltip"><b>主角技能「觀察」</b>${esc(mc.name)}的出拳策略：${esc(OBS_TEXT[m.char]||mc.desc)}${now?`<br><span class="now">${esc(now)}</span>`:''}${pick}</div>`;}
+function fxObsInfoHTML(){if(F.tip!=='obsInfo')return '';return `<div class="ftip obs" role="tooltip"><b>主角技能「觀察」</b>看穿怪物的出拳策略，以及這回合牠要出的拳。計量表全滿時，在猜拳階段可以使用；用掉後每回合回復一格，4 回合回滿。</div>`;}
 const OBS_TEXT={m_cloud:'大多出 ✊（約 80%），偶爾亂出。',m_shade:'每回合交替：分裂時出 ✌️、聚合時出 ✊（約 80% 照規律）。',m_lord:'HP 在 2/3 以上時隨機出拳；降到 2/3 以下後，改出能克制你上一回合的拳。'};
 function fxTipHTML(side){const k=F.tip;if(!k||k==='obs'||(side===1)!==(k==='mon'))return '';
   const mc=CHAR[G.P[1].char];
@@ -1361,7 +1376,7 @@ function fxButtons(){const g=G,r=g.rep,ph=g.phase;let b='';
   const total=pev?pev.budget:bud,extra=total!=null&&bud!=null?total-bud:0;
   return `<div class="fbud" title="點數：已用 / 預算"><small>點數</small><b>${bud==null?'?':`${used}/${total}`}</b>${extra>0?`<span class="fbx">升冪 +${extra}</span>`:''}</div>
     <div class="fpile"><span>牌庫 ${g.P[0].drawPile.length}</span><span>棄牌 ${g.P[0].discard.length}</span></div>
-    <button class="fobs" data-act="fxTip" data-k="obs" aria-pressed="${F.tip==='obs'}" aria-label="主角技能：觀察"><span>👁</span><small>觀察</small></button>${fxObsHTML()}
+    <button class="fobs${F.obsG>=OBS_MAX?' full':''}${F.obsOn===G.round?' on':''}" style="--g:${F.obsG/OBS_MAX}" data-act="fxObs" ${G.phase==='CHOOSE'&&F.obsG>=OBS_MAX&&!F.anim||F.obsOn===G.round?'':'aria-disabled="true"'} aria-label="主角技能：觀察（長按看說明）"><span>👁</span><small>觀察</small>${F.obsG>=OBS_MAX&&F.obsOn!==G.round?'<em class="fgo">GO!</em>':''}</button>${fxObsHTML()}${fxObsInfoHTML()}
     <div class="fside"><button class="ficn" data-act="fxPanel" data-p="menu" aria-label="選單">⚙</button>${muteBtn('ficn')}${ph==='CHOOSE'&&!F.anim?`<button class="ficn peek" data-act="fxPeek" aria-pressed="${F.peek}">${F.peek?'收起':'手牌'}</button>`:''}</div>
     <div class="fact">${b}${seq.length&&(ph==='PLAY'||ph==='BLOCK')?`<button class="fbtn sm" data-act="fxClear">清除</button>`:''}<button class="fbtn hist" data-act="fxPanel" data-p="hist">戰鬥歷程</button></div>`;}
 function fxPanel(){if(!F.panel)return '';
@@ -1392,6 +1407,9 @@ function fxDealAnim(st){const D=F.draw,p=G.P[0],hand=st.querySelector('.fhand');
     const an=slot.animate(kf,{duration:T,fill:'both'});an.currentTime=Math.min(T,el);});}
 /* 點牌後牌會移位，游標下面換成別張牌；在游標再移動前不觸發浮起，避免動畫結束時「跳一下」 */
 function fxNoHover(){const st=$('#fightStage');if(!st)return;st.classList.add('nohover');const off=e=>{if(Math.abs(e.movementX)+Math.abs(e.movementY)<2)return;st.classList.remove('nohover');removeEventListener('pointermove',off);};removeEventListener('pointermove',fxNoHover.off||(()=>{}));fxNoHover.off=off;addEventListener('pointermove',off);}
+/* 觀察按鈕長按 0.5 秒顯示說明 */
+addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.fobs');if(!b)return;clearTimeout(F.obsLT);F.obsLT=setTimeout(()=>{F.obsLong=true;F.tip='obsInfo';renderFight();},500);});
+addEventListener('pointerup',()=>{clearTimeout(F.obsLT);if(F.tip==='obsInfo'){setTimeout(()=>{if(F.tip==='obsInfo'){F.tip=null;renderFight();}},2500);}});
 function renderFight(){if(!G||!$('#fightStage'))return;
   const st=$('#fightStage');st.classList.toggle('ended',(G.phase==='ROUND_END'&&!(G.rep&&G.rep.winner==null))||G.phase==='GAME_OVER'); /* 平手沒有結算卡，手牌留在原位 */
   st.classList.toggle('kofade',!!F.ko);st.classList.toggle('picking',!F.anim&&!F.draw&&!!G.rep&&((G.phase==='PLAY'&&G.rep.winner===0)||(G.phase==='BLOCK'&&G.rep.winner===1)));if(F.ko)st.style.setProperty('--kd',-Math.round(performance.now()-F.ko.t)+'ms');
