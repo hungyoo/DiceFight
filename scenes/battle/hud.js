@@ -48,8 +48,11 @@ function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story,r=G.rep;
     <img class="skimg" src="${UIB}Stance_Bracket.webp" alt="" style="${Q(1199,128,77,77)};z-index:3"><img class="skimg" src="${UIB}Stance_Bracket.webp" alt="" style="${Q(1283,132,77,77)};z-index:3">
     <b class="skdie${fresh?' new':''}" style="${Q(1199,122,66,77)}">${known?r.roll[0].die:'?'}</b><b class="skdie${fresh?' new':''}" style="${Q(1283,126,66,77)}">${known?r.roll[1].die:'?'}</b>
     ${tag(0,(w=>Q(1287-w,211,w,81))(r&&r.winner===0?265:283))}${tag(1,Q(1281,210,r&&r.winner===1?265:283,81))}
-    ${pop(0)}${pop(1)}${fxHeroInfoHTML()}${fxObsHTML()}${fxTipHTML()}</div>`;}
+    ${pop(0)}${pop(1)}${fxHsk()}${fxTipHTML()}</div>`;}
 document.addEventListener('click',e=>{if(F.tip&&!e.target.closest('[data-act]')&&e.target.closest('#fightStage')){F.tip=null;renderFight();}});
+/* 主角技能框只在第一次出現時播放彈出動畫；之後點猜拳卡等重畫時不再重播（避免抖動） */
+function fxHsk(){const info=fxHeroInfoHTML(),obs=info?'':fxObsHTML(),key=info?'info':obs?'obs'+G.round:null;
+  const pop=key&&key!==F.hskLast;F.hskLast=key;const h=info||obs;return pop?h.replace('class="ftip obs hsk','class="ftip obs hsk pop'):h;}
 /* 主角技能：點一下顯示名稱、概述與「發動」按鈕 */
 function fxHeroInfoHTML(){if(F.tip!=='hero')return '';const can=heroCanUse(G),act=heroActive(G);
   const why=act?`發動中，還剩 ${heroLeft(G)} 回合`:F.obsG<OBS_MAX?`計量表回復中（${F.obsG}/${OBS_MAX}）`:can?'':`${HERO.use.map(u=>HERO_USE_TEXT[u]).join('、')}才能發動`;
