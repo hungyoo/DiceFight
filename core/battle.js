@@ -57,10 +57,11 @@ function stepChoose(g,choices){
     if(P.drew!==g.round){draw(g,P,CONFIG.DRAW_PER_ROUND+(P.pendingDraw||0));P.pendingDraw=0;P.drew=g.round;}});
   g.rep={roll:g.P.map((p,i)=>{p.cur=p.next;p.next={point:0,blockMinus:0};let die=DICE.d6();
     if(p.fx.reroll||p.passive.includes('reroll')){const d2=DICE.d6();p.rr=[die,d2];lines.push(`${p.label} 輔助技能「重擲」：點數骰 ${die} 與 ${d2}，取 ${Math.max(die,d2)}`);die=Math.max(die,d2);}else p.rr=null;
-    const point=Math.max(1,die+p.cur.point);
-    if(p.cur.point)lines.push(`${p.label} 上回合技能影響：點數骰 ${die} ${p.cur.point>0?'+':'−'} ${Math.abs(p.cur.point)} = ${point}`);
+    const point=die;/* 比點只看骰子本身；卡牌效果只加在行動點數（出牌預算） */
+    const act=Math.max(1,die+p.cur.point);
+    if(p.cur.point)lines.push(`${p.label} 上回合技能影響：行動點數 ${die} ${p.cur.point>0?'+':'−'} ${Math.abs(p.cur.point)} = ${act}`);
     if(p.cur.blockMinus)lines.push(`${p.label} 上回合技能影響：本回合減傷合計 −${p.cur.blockMinus}`);
-    let budget=budgetOf(p,point);
+    let budget=budgetOf(p,act);
     p.fx={};
     const rr=p.rr;p.rr=null;return{stance:choices[i].stance,die,point,mod:p.cur.point,budget,sw:choices[i].sw,rr};}),lines};
   g.phase='ROLLED';return true;
@@ -200,8 +201,8 @@ function stepResolve(g){
   const hurt=(p,v,id,n)=>{p.hp=Math.max(0,p.hp-v);taken[p.idx]+=v;sk(`${p.label === W.label?L.label:W.label}「${CARD[id].name}」${n}：${p.label} 受到 ${v} 點傷害`);};
   /* 出牌技能（結算效果） */
   pids.forEach(id=>{
-    if(id==='k03'){W.next.point+=1;sk(`${W.label}「蓄氣」出牌技能：下回合點數骰 +1`);}
-    if(id==='k04'&&dealt>0){L.next.point-=1;sk(`${W.label}「掃腿」出牌技能：${L.label} 下回合點數骰 −1`);}
+    if(id==='k03'){W.next.point+=1;sk(`${W.label}「蓄氣」出牌技能：下回合行動點數 +1`);}
+    if(id==='k04'&&dealt>0){L.next.point-=1;sk(`${W.label}「掃腿」出牌技能：${L.label} 下回合行動點數 −1`);}
     if(id==='k08')heal(W,2,id,'出牌技能');
     if(id==='k11'&&dealt>0&&L.hand.length){const h=Math.floor(DICE.rand()*L.hand.length);const c=L.hand.splice(h,1)[0];L.discard.push(c);sk(`${W.label}「過肩摔」出牌技能：${L.label} 隨機棄掉「${CARD[c].name}」`);}
     if(id==='k12'){L.next.blockMinus+=3;sk(`${W.label}「鐵山靠」出牌技能：${L.label} 下回合減傷合計 −3`);}});
@@ -209,7 +210,7 @@ function stepResolve(g){
   bids.forEach(id=>{
     if(id==='k03')heal(L,2,id,'減傷技能');
     if(id==='k06'){L.pendingDraw=(L.pendingDraw||0)+1;sk(`${L.label}「側踢」減傷技能：下回合多抽 1 張`);}
-    if(id==='k07'){W.next.point-=1;sk(`${L.label}「抱摔」減傷技能：${W.label} 下回合點數骰 −1`);}
+    if(id==='k07'){W.next.point-=1;sk(`${L.label}「抱摔」減傷技能：${W.label} 下回合行動點數 −1`);}
     if(id==='k08')hurt(W,2,id,'減傷技能');
     if(id==='k09')hurt(W,4,id,'減傷技能');
     if(id==='k10'){L.pendingDraw=(L.pendingDraw||0)+1;sk(`${L.label}「迴旋踢」減傷技能：下回合多抽 1 張`);}
