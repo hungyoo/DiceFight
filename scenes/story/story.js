@@ -37,7 +37,7 @@ function renderStory(){
   const log=stUI.log?`<div class="stlog"><div class="stbar"><button data-act="stLog">關閉紀錄</button></div>${SL().slice(0,story.i+1).map(r=>`<p><b>${esc(r[3]==='旁白'?'':r[3])}</b>${esc(r[6])}</p>`).join('')}</div>`:'';
   box.innerHTML=`${bgHTML(L.bg)}${mon}${por}
     <div class="sttitle">${esc(L.scene)}</div>
-    <div class="stbar">${muteBtn('stm')}<button data-act="stAuto" aria-pressed="${stUI.auto}">自動</button><button data-act="stSkip">快轉</button><button data-act="stLog">紀錄</button><button data-act="stHub">選單</button></div>
+    <div class="stbar stbtns"><button class="sbtn" data-act="stAuto" aria-pressed="${stUI.auto}" aria-label="自動播放" title="自動播放" style="left:603.4px;top:12.5px;width:49.4px;height:34.9px"><img src="art/UI/Story/Story_Btn_Auto.webp" alt=""></button><button class="sbtn" data-act="stSkip" aria-label="快轉" title="快轉" style="left:657.1px;top:15.2px;width:54.7px;height:28.7px"><img src="art/UI/Story/Story_Btn_Skip.webp" alt=""></button><button class="sbtn" data-act="stLog" aria-label="對話紀錄" title="對話紀錄" style="left:717.4px;top:14.5px;width:54.7px;height:29.0px"><img src="art/UI/Story/Story_Btn_Log.webp" alt=""></button><button class="sbtn" data-act="stMenu" aria-label="選單" title="選單" style="left:776.4px;top:10.9px;width:49.8px;height:34.9px"><img src="art/UI/Story/Story_Btn_Settings.webp" alt=""></button></div>${stUI.menu?`<div class="stmenu" data-act="stMenu"><div class="stmbox" data-act="stNop"><h3>選單</h3><button data-act="stMute">${MUSIC.muted?'🔇 音樂與音效：關（點一下開啟）':'🔊 音樂與音效：開（點一下關閉）'}</button><button data-act="stHub">回到主畫面</button><button data-act="stMenu">關閉</button></div></div>`:''}
     <div class="tbox${nar?' nar':''}" data-act="stTap" role="button" tabindex="0" aria-label="下一句">${sp?`<span class="tname" style="--nc:${sp.color}"><i></i><b>${esc(sp.name)}</b></span>`:''}<div class="ttext">${esc(shown)}</div>${stUI.typing===null?`<span class="tnext${mid?' fight':''}">${mid?'<em>⚔ 點一下進入戰鬥</em>':''}<img src="art/UI/Story/Story_Next.webp" alt=""></span>`:''}</div>${card}${log}`;
   stUI.lastI=story.i;
 }
@@ -91,7 +91,10 @@ function storyAct(a,d){
   if(a==='stAuto'){stUI.auto=!stUI.auto;renderStory();if(stUI.auto)autoNext();return true;}
   if(a==='stSkip'){storySkip();return true;}
   if(a==='stLog'){stUI.log=!stUI.log;renderStory();return true;}
-  if(a==='stHub'){clearInterval(stUI.typing);stUI.auto=false;stUI.end=false;G=null;renderOverlay();show('hub');return true;}
+  if(a==='stMenu'){stUI.menu=!stUI.menu;renderStory();return true;}
+  if(a==='stNop')return true;
+  if(a==='stMute'){MUSIC.toggle();renderStory();return true;}
+  if(a==='stHub'){stUI.menu=false;clearInterval(stUI.typing);stUI.auto=false;stUI.end=false;G=null;renderOverlay();show('hub');return true;}
   if(a==='stFight'){startStoryBattle();return true;}
   if(a==='stRetry'&&G&&G.story){story.hp=story.hpBefore;G=null;renderOverlay();startStoryBattle();return true;}
   if(a==='stPick'&&G&&G.story){story.owned.push(d.k);story.hp=Math.min(STORY_HP,G.P[0].hp+STORY_HEAL);story.reward=null;story.i++;saveStory();G=null;renderOverlay();show('story');typeLine();return true;}
