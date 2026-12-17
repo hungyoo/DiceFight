@@ -204,3 +204,7 @@ button.fslot{pointer-events:none}.fhit{position:absolute;left:0;top:0;bottom:0;p
 #fightStage .frps.big .rpsimg{filter:none}
 #fightStage .frps.big .back{width:auto;height:auto;box-sizing:border-box;border-radius:5px;border:2px solid #fff;box-shadow:inset 0 0 0 2px #000;background:#0d0b10;font-size:28px}
 #fightStage .frps.big.win{filter:drop-shadow(0 0 8px #ffd400)}
+
+/* 被動技能說明框 */
+.ftip.sktip{right:auto;width:230px;z-index:8}.ftip.sktip[style*="right:"]{left:auto}
+.sktrait.on,.skstage.on{filter:brightness(1.25) drop-shadow(0 0 4px #ffd400)}

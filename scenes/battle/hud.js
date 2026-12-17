@@ -33,9 +33,9 @@ function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story,r=G.rep;
     <div class="skname" style="${Q(272,44,460,66)}">赤羽</div><div class="skname r" style="${Q(1835,44,460,66)}">${esc(mc.name)}</div>
     <span class="sknum" title="基礎攻擊" style="${Q(812,40,72,60)}">${two(baseAtk(p))}</span><span class="sknum" title="基礎防禦" style="${Q(916,40,72,60)}">${two(baseDef(p))}</span>
     <span class="sknum" title="基礎攻擊" style="${Q(1648,42,72,60)}">${two(baseAtk(m))}</span><span class="sknum" title="基礎防禦" style="${Q(1753,42,72,60)}">${two(baseDef(m))}</span>
-    <button class="sktrait" data-act="fxTip" data-k="me" style="${Q(262,208,190,54)}">豪腕</button>
-    ${mc.id==='m_cloud'?'':`<button class="sktrait r" data-act="fxTip" data-k="mon" style="${Q(2130,210,165,54)}">${esc(mc.trait)}</button>`}
-    ${R?R.owned.map((k,j)=>`<button class="skstage" data-act="fxTip" data-k="${k}" style="${Q(0,282+j*74,265,81)}">${esc(SKILL[k].name)}</button>`).join(''):''}
+    <button class="sktrait${F.tip==='me'?' on':''}" data-act="fxTip" data-k="me" style="${Q(262,208,190,54)}">豪腕</button>
+    ${mc.id==='m_cloud'?'':`<button class="sktrait r${F.tip==='mon'?' on':''}" data-act="fxTip" data-k="mon" style="${Q(2130,210,165,54)}">${esc(mc.trait)}</button>`}
+    ${R?R.owned.map((k,j)=>`<button class="skstage${F.tip===k?' on':''}" data-act="fxTip" data-k="${k}" style="${Q(0,282+j*74,265,81)}">${esc(SKILL[k].name)}</button>`).join(''):''}
     <button class="fobs skobs${full?' full':''}${F.obsOn===G.round?' on':''}" data-act="fxObs" ${canObs||F.obsOn===G.round?'':'aria-disabled="true"'} aria-label="主角技能：觀察（長按看說明）" style="${Q(450,195,181,129)}"><span>👁</span></button>
     <img class="skgo${full?' show':''}" src="${UIB}Skill_Go.webp" alt="" data-act="fxObs" style="${Q(610,192,401,113)}">
     <div class="skround" style="${Q(1196,44,170,80)}"><small>ROUND</small><b>${G.round}</b></div>
@@ -43,7 +43,7 @@ function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story,r=G.rep;
     <img class="skimg" src="${UIB}Stance_Bracket.webp" alt="" style="${Q(1199,128,77,77)};z-index:3"><img class="skimg" src="${UIB}Stance_Bracket.webp" alt="" style="${Q(1283,132,77,77)};z-index:3">
     <b class="skdie${fresh?' new':''}" style="${Q(1199,122,66,77)}">${known?r.roll[0].die:'?'}</b><b class="skdie${fresh?' new':''}" style="${Q(1283,126,66,77)}">${known?r.roll[1].die:'?'}</b>
     ${tag(0,(w=>Q(1287-w,211,w,81))(r&&r.winner===0?265:283))}${tag(1,Q(1281,210,r&&r.winner===1?265:283,81))}
-    ${pop(0)}${pop(1)}${fxObsHTML()}${fxObsInfoHTML()}</div>`;}
+    ${pop(0)}${pop(1)}${fxObsHTML()}${fxObsInfoHTML()}${fxTipHTML()}</div>`;}
 document.addEventListener('click',e=>{if(F.tip&&!e.target.closest('[data-act]')&&e.target.closest('#fightStage')){F.tip=null;renderFight();}});
 /* 主角技能「觀察」：看穿怪物的出拳策略 */
 function fxObsHTML(){if(F.tip!=='obs'||F.obsOn!==G.round)return '';const m=G.P[1],mc=CHAR[m.char];
@@ -52,10 +52,13 @@ function fxObsHTML(){if(F.tip!=='obs'||F.obsOn!==G.round)return '';const m=G.P[1
   const pick=F.obsOn===G.round&&F.aiPick?`<br><span class="now">看穿了！這回合牠會出 <b class="obsfist">${ICON[F.aiPick.stance]}</b></span>`:'';
   return `<div class="ftip obs" role="tooltip"><b>主角技能「觀察」</b>${esc(mc.name)}的出拳策略：${esc(OBS_TEXT[m.char]||mc.desc)}${now?`<br><span class="now">${esc(now)}</span>`:''}${pick}</div>`;}
 function fxObsInfoHTML(){if(F.tip!=='obsInfo')return '';return `<div class="ftip obs" role="tooltip"><b>主角技能「觀察」</b>看穿怪物的出拳策略，以及這回合牠要出的拳。計量表全滿時，在猜拳階段可以使用；用掉後每回合回復一格，4 回合回滿。</div>`;}
-function fxTipHTML(side){const k=F.tip;if(!k||k==='obs'||(side===1)!==(k==='mon'))return '';
-  const mc=CHAR[G.P[1].char];
+/* 被動技能說明：點特性或輔助技能標籤後，在標籤旁邊顯示說明，再點一次或點空白處收起 */
+function fxTipHTML(){const k=F.tip;if(!k||k==='obs'||k==='obsInfo')return '';
+  const mc=CHAR[G.P[1].char],R=story,j=R?R.owned.indexOf(k):-1;
+  if(k!=='me'&&k!=='mon'&&!SKILL[k])return '';
   const [t,d]=k==='me'?['特性「豪腕」',CHAR.akabane.desc]:k==='mon'?[`特性「${mc.trait}」`,monTraitText(mc)]:[`輔助技能「${SKILL[k].name}」`,SKILL[k].desc+'（本關持續生效）'];
-  return `<div class="ftip${side?' r':''}" role="tooltip"><b>${esc(t)}</b>${esc(d)}</div>`;}
+  const pos=k==='me'?`left:${(262*SK).toFixed(1)}px;top:${(272*SK).toFixed(1)}px`:k==='mon'?`right:${((2561-2295)*SK).toFixed(1)}px;top:${(274*SK).toFixed(1)}px`:`left:${(275*SK).toFixed(1)}px;top:${((282+Math.max(0,j)*74)*SK).toFixed(1)}px`;
+  return `<div class="ftip sktip" role="tooltip" style="${pos}"><b>${esc(t)}</b>${esc(d)}</div>`;}
 function fxStand(){const r=G.rep,end=G.phase==='ROUND_END'||G.phase==='GAME_OVER';
   const pose=end&&r.damage?(r.damage[0]>0?'嚴肅':r.damage[1]>0?'笑':'普通'):'普通';
   const ko=i=>G.phase==='GAME_OVER'&&G.P[i].hp<=0?' ko':'';
