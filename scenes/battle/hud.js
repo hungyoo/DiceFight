@@ -23,7 +23,7 @@ function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story,r=G.rep;
   const fresh=known&&F.stanceRound!==G.round;if(known)F.stanceRound=G.round;
   const ico=(i,box)=>known?`<img class="skico${fresh?' new':''}" src="${UIB}Stance_${RPS_IMG[r.roll[i].stance]}.webp" alt="${TYPES[r.roll[i].stance].name}" style="${box}">`:'';
   const tag=(i,box)=>known&&r.winner!=null?`<img class="sktag${fresh?' new':''}" src="${UIB}Tag_${r.winner===i?'Attack':'Defend'}.webp" alt="${r.winner===i?'攻擊':'防守'}" style="${box};--td:250ms">`:'';
-  const g=F.obsG/OBS_MAX,full=F.obsG>=OBS_MAX&&F.obsOn!==G.round,canObs=heroCanUse(G);
+  const g=F.obsG/OBS_MAX,full=F.obsG>=OBS_MAX&&!heroActive(G),canObs=heroCanUse(G);
   /* GO 標籤：關卡開始（上方底板降下後）與計量表回滿時，以六角形右側尖角為圓心由下往上旋轉出現；用掉時反方向轉回去 */
   if(full&&!F.goOn){F.goOn=true;F.goT=F.intro?F.intro+GO_DELAY:performance.now();}
   if(!full&&F.goOn){F.goOn=false;F.goHT=performance.now();}/* 用掉時反方向轉回去收起 */
@@ -41,24 +41,27 @@ function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story,r=G.rep;
     <button class="sktrait${F.tip==='me'?' on':''}" data-act="fxTip" data-k="me" style="${Q(262,208,190,54)}">豪腕</button>
     ${mc.id==='m_cloud'?'':`<button class="sktrait r${F.tip==='mon'?' on':''}" data-act="fxTip" data-k="mon" style="${Q(2130,210,165,54)}">${esc(mc.trait)}</button>`}
     ${R?R.owned.map((k,j)=>`<button class="skstage${F.tip===k?' on':''}" data-act="fxTip" data-k="${k}" style="${Q(0,282+j*74,265,81)}">${esc(SKILL[k].name)}</button>`).join(''):''}
-    <button class="fobs skobs${full?' full':''}${F.obsOn===G.round?' on':''}" data-act="fxObs" ${canObs||F.obsOn===G.round?'':'aria-disabled="true"'} aria-label="主角技能：${HERO.name}（長按看說明）" style="${Q(450,195,181,129)}"><span>${HERO.icon}</span></button>
+    <button class="fobs skobs${full?' full':''}${heroActive(G)?' on':''}" data-act="fxObs" ${canObs||heroActive(G)?'':'aria-disabled="true"'} aria-label="主角技能：${HERO.name}（點一下看說明）" style="${Q(450,195,181,129)}"><span>${HERO.icon}</span></button>
     <img class="skgo${full?' show':''}${goPop}${Q(610,192,401,113)}" src="${UIB}Skill_Go.webp" alt="" data-act="fxObs">
     <div class="skround" style="${Q(1196,44,170,80)}"><small>ROUND</small><b>${G.round}</b></div>
     ${ico(0,Q(1038,43,169,169))}${ico(1,Q(1350,39,169,169))}
     <img class="skimg" src="${UIB}Stance_Bracket.webp" alt="" style="${Q(1199,128,77,77)};z-index:3"><img class="skimg" src="${UIB}Stance_Bracket.webp" alt="" style="${Q(1283,132,77,77)};z-index:3">
     <b class="skdie${fresh?' new':''}" style="${Q(1199,122,66,77)}">${known?r.roll[0].die:'?'}</b><b class="skdie${fresh?' new':''}" style="${Q(1283,126,66,77)}">${known?r.roll[1].die:'?'}</b>
     ${tag(0,(w=>Q(1287-w,211,w,81))(r&&r.winner===0?265:283))}${tag(1,Q(1281,210,r&&r.winner===1?265:283,81))}
-    ${pop(0)}${pop(1)}${fxObsHTML()}${fxObsInfoHTML()}${fxTipHTML()}</div>`;}
+    ${pop(0)}${pop(1)}${fxHeroInfoHTML()}${fxObsHTML()}${fxTipHTML()}</div>`;}
 document.addEventListener('click',e=>{if(F.tip&&!e.target.closest('[data-act]')&&e.target.closest('#fightStage')){F.tip=null;renderFight();}});
-/* 主角技能「觀察」：看穿怪物的出拳策略 */
-function fxObsHTML(){if(F.tip!=='obs'||F.obsOn!==G.round)return '';const m=G.P[1],mc=CHAR[m.char];
-  const now={m_cloud:'',m_shade:`這回合牠是${G.round%2===1?'分裂形態，可能出 ✌️':'聚合形態，可能出 ✊'}。`,
-    m_lord:m.hp>m.maxHp*2/3?'目前 HP 還在 2/3 以上，出拳隨機。':'HP 已降到 2/3 以下，小心牠針對你上一回合的拳。'}[m.char]||'';
-  const pick=F.obsOn===G.round&&F.aiPick?`<br><span class="now">看穿了！這回合牠會出 <b class="obsfist">${ICON[F.aiPick.stance]}</b></span>`:'';
-  return `<div class="ftip obs" role="tooltip"><b>主角技能「${esc(HERO.name)}」</b>${esc(mc.name)}的出拳策略：${esc(OBS_TEXT[m.char]||mc.desc)}${now?`<br><span class="now">${esc(now)}</span>`:''}${pick}</div>`;}
-function fxObsInfoHTML(){if(F.tip!=='obsInfo')return '';return `<div class="ftip obs" role="tooltip"><b>主角技能「${esc(HERO.name)}」</b>${esc(HERO.desc)}<br><span class="now">可使用時機：${HERO.use.map(u=>HERO_USE_TEXT[u]).join('、')}</span><br>計量表全滿時才能使用；用掉後每回合回復一格，${HERO.charge} 回合回滿。</div>`;}
+/* 主角技能：點一下顯示名稱、概述與「發動」按鈕 */
+function fxHeroInfoHTML(){if(F.tip!=='hero')return '';const can=heroCanUse(G),act=heroActive(G);
+  const why=act?`發動中，還剩 ${heroLeft(G)} 回合`:F.obsG<OBS_MAX?`計量表回復中（${F.obsG}/${OBS_MAX}）`:can?'':`${HERO.use.map(u=>HERO_USE_TEXT[u]).join('、')}才能發動`;
+  return `<div class="ftip obs hsk" role="dialog" aria-label="主角技能說明"><b>${esc(HERO.name)}</b><p>${esc(HERO.summary)}</p>
+    <div class="hfoot"><small>${esc(why)}</small><button class="hcast" data-act="fxHeroCast" ${can?'':'disabled'}>發動</button></div></div>`;}
+/* 觀察發動中：每回合猜拳階段顯示對手這回合會出的拳，右下角是剩餘回合；點一下收起 */
+function fxObsHTML(){if(F.tip==='hero'||!heroActive(G)||G.phase!=='CHOOSE'||F.anim||F.obsHide===G.round||!F.aiPick)return '';
+  const s=F.aiPick.stance;
+  return `<div class="ftip obs hsk" role="status" data-act="fxObsX"><b>${esc(HERO.name)}</b><p>這回合牠會出「${TYPES[s].name}」 <span class="obsfist">${ICON[s]}</span></p>
+    <div class="hfoot"><small></small><span class="hleft">剩 ${heroLeft(G)} 回合</span></div></div>`;}
 /* 被動技能說明：點特性或輔助技能標籤後，在標籤旁邊顯示說明，再點一次或點空白處收起 */
-function fxTipHTML(){const k=F.tip;if(!k||k==='obs'||k==='obsInfo')return '';
+function fxTipHTML(){const k=F.tip;if(!k||k==='hero')return '';
   const mc=CHAR[G.P[1].char],R=story,j=R?R.owned.indexOf(k):-1;
   if(k!=='me'&&k!=='mon'&&!SKILL[k])return '';
   const [t,d]=k==='me'?['特性「豪腕」',CHAR.akabane.desc]:k==='mon'?[`特性「${mc.trait}」`,monTraitText(mc)]:[`輔助技能「${SKILL[k].name}」`,SKILL[k].desc+'（本關持續生效）'];
@@ -141,6 +144,3 @@ function fxPanel(){if(!F.panel)return '';
   return `<div class="fpanel"><div class="fpbox"><div class="fphead"><h3>戰鬥歷程</h3><button class="fbtn sm" data-act="fxPanel" data-p="hist">關閉</button></div>
     <p class="fsub">猜拳歷程（上：赤羽／下：${esc(G.P[1].label)}，黃底為進攻方）</p>${strip||'<p class="fsub">還沒有紀錄。</p>'}
     <div class="flog">${G.log.filter(e=>typeof e==='object').map(e=>roundHTML(e,labels,false)).join('')}</div></div></div>`;}
-/* 觀察按鈕長按 0.5 秒顯示說明 */
-addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.fobs');if(!b)return;clearTimeout(F.obsLT);F.obsLT=setTimeout(()=>{F.obsLong=true;F.tip='obsInfo';renderFight();},500);});
-addEventListener('pointerup',()=>{clearTimeout(F.obsLT);if(F.obsLong)setTimeout(()=>{F.obsLong=false;},350);/* 長按放開後的那一下點擊不算施放，之後的點擊照常 */if(F.tip==='obsInfo'){setTimeout(()=>{if(F.tip==='obsInfo'){F.tip=null;renderFight();}},2500);}});
