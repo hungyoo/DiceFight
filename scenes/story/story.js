@@ -6,7 +6,10 @@ const newStory=()=>({i:0,hp:STORY_HP,owned:[],uses:{},char:'akabane',cleared:(lo
 const SL=()=>STORY.prologue;
 const lineOf=i=>{const r=SL()[i];return r&&{id:r[0],scene:r[1],bg:r[2],who:r[3],face:r[4],pos:r[5],text:r[6],jump:r[7],pose:r[8]};};
 const BG_KEY={'日常街道（傍晚）':'street','街道轉角（傍晚）':'corner','未知空間':'unknown','黑暗虛無空間':'void','黑暗虛無空間深處':'deep','未知空間／出口':'exit'};
+/* 場景背景圖（使用者繪製）：沒有圖的場景沿用程式畫的背景 */
+const STORY_BG_IMG={street:'Street',corner:'Corner',unknown:'Unknown',void:'Void',exit:'Exit'};
 function bgHTML(name){const k=BG_KEY[name]||'void';
+  if(STORY_BG_IMG[k])return `<div class="bg bg-${k} bg-img" style="background-image:url('art/UI/Story/Story_BG_${STORY_BG_IMG[k]}.webp')"></div>`;
   const city=`<svg class="city" viewBox="0 0 844 180" preserveAspectRatio="none"><path fill="#1a1320" d="M0 180V70h60V40h50v60h40V20h70v80h30V60h60v40h50V30h80v90h40V50h60v70h50V10h70v110h40V60h60v120Z"/><g fill="#ffd27a" opacity=".7"><rect x="180" y="40" width="8" height="10"/><rect x="200" y="60" width="8" height="10"/><rect x="420" y="50" width="8" height="10"/><rect x="440" y="70" width="8" height="10"/><rect x="700" y="30" width="8" height="10"/><rect x="720" y="60" width="8" height="10"/></g></svg>`;
   const motes=n=>Array.from({length:n},(_,k)=>`<span class="mote" style="left:${(k*137)%844}px;top:${(k*71)%300+20}px;animation-delay:${(k%6)*.7}s"></span>`).join('');
   const inner=k==='street'||k==='corner'?city:k==='unknown'?Array.from({length:22},(_,j)=>`<i style="left:${(j*41)%844}px;height:${60+(j*13)%90}px;animation-delay:${(j%7)*.15}s"></i>`).join(''):motes(k==='exit'?6:18);
@@ -31,9 +34,9 @@ function renderStory(){
     card=`<div class="bcard"><div>${monsterArt(mid,true)}<div><span class="tag">戰鬥 ${n} / 3${m.cls==='魔王'?'・魔王戰':''}</span><h3>${esc(m.name)}</h3><p>HP ${m.hp}　｜　赤羽 HP ${story.hp} / ${STORY_HP}</p><p>赤羽：「${esc(STORY_TIPS[mid]||'')}」</p>${story.owned.length?`<p>輔助技能：${story.owned.map(k=>esc(SKILL[k].name)).join('、')}</p>`:''}<button class="go" data-act="stFight">開始戰鬥</button></div></div></div>`;}
   const log=stUI.log?`<div class="stlog"><div class="stbar"><button data-act="stLog">關閉紀錄</button></div>${SL().slice(0,story.i+1).map(r=>`<p><b>${esc(r[3]==='旁白'?'':r[3])}</b>${esc(r[6])}</p>`).join('')}</div>`:'';
   box.innerHTML=`${bgHTML(L.bg)}${mon}${por}
-    <div class="sttitle">序章「裂隙之境」・${esc(L.scene)}</div>
+    <div class="sttitle">${esc(L.scene)}</div>
     <div class="stbar">${muteBtn('stm')}<button data-act="stAuto" aria-pressed="${stUI.auto}">自動</button><button data-act="stSkip">快轉</button><button data-act="stLog">紀錄</button><button data-act="stHub">選單</button></div>
-    <div class="tbox${nar?' nar':''}" data-act="stTap" role="button" tabindex="0" aria-label="下一句">${sp?`<span class="tname" style="--nc:${sp.color}">${esc(sp.name)}</span>`:''}<div class="ttext">${esc(shown)}</div>${stUI.typing===null?`<span class="tnext">${mid?'⚔ 點一下進入戰鬥':'▼'}</span>`:''}</div>${card}${log}`;
+    <div class="tbox${nar?' nar':''}" data-act="stTap" role="button" tabindex="0" aria-label="下一句">${sp?`<span class="tname" style="--nc:${sp.color}"><i></i><b>${esc(sp.name)}</b></span>`:''}<div class="ttext">${esc(shown)}</div>${stUI.typing===null?`<span class="tnext${mid?' fight':''}">${mid?'<em>⚔ 點一下進入戰鬥</em>':''}<img src="art/UI/Story/Story_Next.webp" alt=""></span>`:''}</div>${card}${log}`;
   stUI.lastI=story.i;
 }
 function typeLine(){

@@ -77,3 +77,22 @@
 .tutor{display:flex;gap:10px;align-items:center;background:#2a2036;color:#fff;border-radius:12px;padding:8px 12px;margin:0 0 10px;text-align:left;border:2px solid #c77dff}
 .tutor img{width:46px;height:46px;object-fit:cover;object-position:top;border-radius:50%;background:#6b3fa0;flex:none}
 .tutor p{margin:0;font-size:14px;line-height:1.5}.tutor b{color:#ffd400}
+
+/* ===== 對話介面（使用者繪製，設計座標 2561×1440，1 設計 px = 844/2561） ===== */
+.bg-img{background:#000 center/cover no-repeat}
+#storyStage .tbox{left:10.9px;top:339.8px;right:auto;bottom:auto;width:819.6px;height:128.2px;min-height:0;padding:36px 58px 0 34px;
+  background:url(../../art/UI/Story/Story_TextBox.webp) 0 0/100% 100% no-repeat;border:0;border-radius:0;color:#1d1726}
+#storyStage .tbox.nar{background:url(../../art/UI/Story/Story_TextBox.webp) 0 0/100% 100% no-repeat}
+#storyStage .ttext{font-size:16px;line-height:1.6;min-height:0;color:#1d1726;font-weight:600}
+#storyStage .tbox.nar .ttext{color:#3a3245;font-weight:500}
+/* 名字牌：外框圖＋依角色上色的內底（遮罩） */
+#storyStage .tname{left:29.3px;top:-13.5px;width:125.6px;height:39.9px;padding:0;border:0;border-radius:0;background:none;display:grid;place-items:center}
+#storyStage .tname i{position:absolute;inset:0;background:var(--nc,#6b3fa0);clip-path:polygon(89.5% 37.2%,83.2% 21.5%,15.5% 23.1%,6.3% 68.6%,6.3% 73.6%,14.2% 80.2%,83.2% 80.2%,89.5% 42.1%)}
+#storyStage .tname:after{content:"";position:absolute;inset:0;background:url(../../art/UI/Story/Story_NameTag.webp) 0 0/100% 100% no-repeat}
+#storyStage .tname b{position:relative;z-index:1;font-size:15px;line-height:1;font-weight:900;color:#fff;letter-spacing:.08em;transform:translate(-3px,1px);text-shadow:0 1px 0 #0006}
+/* 下一句提示 */
+#storyStage .tnext{left:765.9px;top:90px;right:auto;bottom:auto;width:22.7px;height:21.4px;color:#1d1726;animation:nextBob 1s ease-in-out infinite}
+#storyStage .tnext img{width:100%;height:100%;display:block}
+#storyStage .tnext.fight em{position:absolute;right:30px;top:1px;white-space:nowrap;font-style:normal;font-weight:900;font-size:14px;color:#8a1f2c}
+@keyframes nextBob{50%{transform:translateY(3px);opacity:.75}}
+#storyStage .sttitle{font-size:13px;color:#ffffffcc;text-shadow:0 1px 3px #000}
