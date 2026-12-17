@@ -1,8 +1,9 @@
 /* DICE FIGHT 資料檔：版本號與更新紀錄
    這裡只放資料，規則與畫面程式不寫在這裡。 */
 /* ====== 版本 ====== */
-const VERSION='5.24.5';
+const VERSION='5.24.6';
 const CHANGELOG=[
+  {v:'5.24.6',date:'2026-12-17',prd:'專案 PRD',items:['程式結構整理 4-6：各畫面的 HTML 搬進各場景的 *.view.js，index.html 只剩載入清單與空的畫面容器（約 70 行）','遊戲內容與操作都沒有改變']},
   {v:'5.24.5',date:'2026-12-17',prd:'專案 PRD',items:['程式結構整理 4-5：主程式裡剩下的共用元件搬到 ui/common.js，隱藏的舊模式（自由對戰、冒險、選角、牌組編輯）搬到 scenes/legacy/legacy.js，全域點擊分派移到 main.js','遊戲內容與操作都沒有改變']},
  {v:'5.24.4',date:'2026-12-17',prd:'專案 PRD',items:['程式結構第 4-4 步：主畫面與卡牌資料／規則／更新紀錄頁拆到 scenes/hub/hub.js；新增 main.js 負責登記場景與啟動；畫面不變']},
  {v:'5.24.3',date:'2026-12-17',prd:'專案 PRD',items:['程式結構第 4-3 步：劇情場景拆到 scenes/story/story.js；畫面不變']},

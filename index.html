@@ -15,106 +15,23 @@
 <link rel="stylesheet" href="ui/overlay.css">
 </head>
 <body>
-
-<!-- HOME -->
-<section id="s-fight" class="screen stagewrap hide"><div class="stage" id="fightStage"></div><p class="rotate">建議將手機橫放遊玩</p></section>
-<section id="s-hub" class="screen stagewrap hide"><div class="stage" id="hubStage"></div><p class="rotate">建議將手機橫放遊玩</p></section>
-<section id="s-story" class="screen stagewrap hide"><div class="stage" id="storyStage"></div><p class="rotate">建議將手機橫放遊玩</p></section>
-<section id="s-home" class="screen">
-  <div class="hero">
-    <div id="homeF1" class="f1"></div><div id="homeF2" class="f2"></div>
-    <div style="position:relative;z-index:2">
-      <div class="logo">DICE<span>FIGHT</span></div>
-      <svg class="bigdie" viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" rx="18" fill="#fff" stroke="#141414" stroke-width="6"/><g fill="#141414"><circle cx="30" cy="30" r="8"/><circle cx="70" cy="30" r="8"/><circle cx="50" cy="50" r="8"/><circle cx="30" cy="70" r="8"/><circle cx="70" cy="70" r="8"/></g></svg>
-      <div class="tag">1 對 1 回合制卡牌格鬥｜雙人本機對戰或挑戰電腦</div>
-      <div class="menu">
-        <button class="pri" data-act="go" data-to="hub">劇情模式・序章</button>
-        <button class="pri" data-act="go" data-to="chars">開始遊戲</button>
-        <button class="pri" data-act="go" data-to="adv">冒險模式</button>
-        <button data-act="go" data-to="rules">遊戲規則</button>
-        <button data-act="go" data-to="cards">卡牌資料</button>
-        <button data-act="go" data-to="hist">對戰履歷</button>
-      </div>
-      <button class="ver" data-act="go" data-to="log" id="verBtn">v3.5.0・更新紀錄</button>
-    </div>
-  </div>
-</section>
-
-<!-- RULES -->
-<section id="s-rules" class="screen band hide"><div class="wrap">
-  <div class="topbar"><h2>遊戲規則</h2><button data-act="go" data-to="hub">返回主畫面</button></div>
-  <div class="rules">
-    <div><h3>勝利條件</h3><p>雙方各 50 HP，對手 HP 歸零即獲勝。每回合猜拳結果出來後，雙方各抽 2 張牌（手牌沒有上限）。</p>
-      <h3>出拳與擲骰</h3><p>每回合雙方先<b>暗中選擇出拳</b>（✌️／✊／✋），一起揭曉後，再各擲一顆<b>點數骰</b>（1~6）。兩人同機對戰時，畫面會提示換人選拳。</p></div>
-    <div><h3>姿態對決</h3><p>就像猜拳：✌️ 克 ✋，✋ 克 ✊，✊ 克 ✌️。贏的一方成為<b>進攻方</b>，輸的一方成為<b>防守方</b>。</p><p>姿態相同時比點數骰，高者為進攻方；點數也相同則平手，雙方都不出牌。</p></div>
-    <div><h3>出牌</h3><p>進攻方用自己的<b>點數骰當預算</b>出牌：可以打出多張技能卡，技能點數加總不能超過預算，出牌順序自己決定，也可以不出。每張卡造成它的傷害。</p>
-      <h3>升冪技能</h3><p>在出牌順序中連續打出 <b>1→2</b>、<b>2→3</b> 或 <b>1→2→3</b>（不一定要第一張就出）；升冪到 3 之後再出 1 也算延續（例如 2→3→1），但單獨 3→1 不算，這一串卡的升冪技能全部觸發；例如 1→1→2，只有後面的 1→2 觸發：加傷害、抽卡，或加點數（本回合預算增加，可以接著出更多卡）。沒有形成升冪的卡只造成基本傷害。</p></div>
-    <div><h3>卡片技能</h3><p>每張卡有兩個技能：<b>出牌技能</b>在當攻擊牌打出時觸發，<b>減傷技能</b>在拿來減傷時觸發。有些技能會影響下回合（點數骰 ±1、減傷 −3），下回合擲骰時會顯示。卡片技能和升冪技能是分開的，可以同時觸發。</p></div>
-    <div><h3>減傷</h3><p>輸家在看不到贏家出牌的情況下選擇減傷（雙方的牌在結算時一起揭露）：出 1 張，或依升冪順序出 1→2、2→3、1→2→3 多張，點數加總不能超過自己的點數骰。每張卡的「減傷」值會累加，抵銷傷害（最低 0）；減傷時不觸發升冪技能。也可以不減傷。</p></div>
-    <div><h3>角色與特性</h3><p>角色分為<b>力量</b>、<b>敏捷</b>、<b>技巧</b>三類，每位角色有一個特性：</p><ul id="traitRules"></ul></div>
-    <div><h3>牌組</h3><p>牌組 30 張，同名卡最多 3 張。起始手牌 5 張。使用過的牌（含減傷卡）進棄牌堆，牌庫抽完時洗回棄牌堆。</p></div>
-  </div>
-</div></section>
-
-<!-- CHANGELOG -->
-<section id="s-log" class="screen band hide"><div class="wrap">
-  <div class="topbar"><h2>更新紀錄</h2><button data-act="go" data-to="hub">返回主畫面</button></div>
-  <div class="clog" id="clog"></div>
-</div></section>
-
-<!-- CARD LIBRARY -->
-<section id="s-adv" class="screen band hide"><div class="wrap">
-  <div class="topbar"><h2>冒險模式</h2><button data-act="go" data-to="home">返回首頁</button></div>
-  <div id="advBox"></div>
-</div></section>
-<section id="s-hist" class="screen band hide"><div class="wrap">
-  <div class="topbar"><h2>對戰履歷</h2><div class="row"><button id="histClear" data-act="histClear">清除履歷</button><button data-act="go" data-to="home">返回首頁</button></div></div>
-  <p class="mute">每場對戰的回合紀錄，點開對戰看每一回合；點開回合看詳細過程。紀錄存在這台裝置的瀏覽器裡。</p>
-  <div id="histList"></div>
-</div></section>
-<section id="s-cards" class="screen band hide"><div class="wrap">
-  <div class="topbar"><h2>卡牌資料</h2><button data-act="go" data-to="hub">返回主畫面</button></div>
-  <p class="mute">v4.0 卡池共 12 種。左上角數字是技能點數；升冪是在出牌順序中連續打出 1→2、2→3 或 1→2→3 時觸發的技能；每張卡另有出牌技能與減傷技能。</p>
-  <div class="cardgrid" id="libGrid"></div>
-</div></section>
-
-<!-- CHARACTER SELECT -->
-<section id="s-chars" class="screen band hide"><div class="wrap">
-  <div class="topbar"><h2>角色選擇</h2><button data-act="go" data-to="home">返回首頁</button></div>
-  <div class="teambar" id="teamBar"></div>
-  <div class="chars" id="charsBox"></div>
-  <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="pri" data-act="go" data-to="deck">下一步：牌組管理</button></div>
-</div></section>
-
-<!-- DECK BUILD -->
-<section id="s-deck" class="screen band hide"><div class="wrap">
-  <div class="topbar"><h2>牌組管理</h2><div class="row"><button data-act="go" data-to="chars">上一步</button><button class="pri" id="startBtn" data-act="startGame">開始對戰</button></div></div>
-  <div class="tabs" id="deckTabs"></div>
-  <div class="deckhead" id="deckHead"></div>
-  <div class="cardgrid" id="deckGrid"></div>
-</div></section>
-
-<!-- BATTLE -->
-<section id="s-battle" class="screen hide">
-  <div class="cyclebar"><div class="cycle" id="cycle" aria-label="相剋關係：剪刀克布，布克石頭，石頭克剪刀"></div></div>
-  <div class="hud" id="hud"></div>
-  <div class="rpshist" id="rpsHist"></div>
-  <div class="arena" id="arena"></div>
-  <div class="hand" id="hand"></div>
-  <div class="lower">
-    <div class="box"><h3>戰鬥紀錄</h3><p class="mute" style="margin:0 0 6px;font-size:13px">點開回合看詳細過程</p><div class="log" id="log"></div></div>
-    <div class="box dev">
-      <details><summary><b>開發測試模式</b>：指定骰子結果</summary>
-        <p class="mute" style="font-size:14px">依序填入接下來要擲出的點數骰（1–6，逗號分隔），每回合依序使用：P1 點數骰、P2 點數骰。出拳由玩家自己選。用完後恢復隨機。</p>
-        <input id="devInput" placeholder="例如：3,5,6,6,1,2" inputmode="numeric">
-        <div class="row" style="margin-top:8px"><button data-act="devSet">設定</button><button data-act="devClear">清除</button><span class="mute" id="devQ"></span></div>
-      </details>
-      <div class="row" style="margin-top:10px;justify-content:space-between"><button data-act="quit">結束對戰回首頁</button><span class="mute" id="verTag"></span></div>
-    </div>
-  </div>
-</section>
-
-<!-- OVERLAY -->
+<!-- 每個畫面都是空容器，內容在各場景的 *.view.js 裡 -->
+<!-- 戰鬥、主畫面、劇情 -->
+<section id="s-fight" class="screen stagewrap hide"></section>
+<section id="s-hub" class="screen stagewrap hide"></section>
+<section id="s-story" class="screen stagewrap hide"></section>
+<!-- 主畫面延伸頁：規則、更新紀錄、卡牌圖鑑（scenes/hub/pages.view.js） -->
+<section id="s-rules" class="screen band hide"></section>
+<section id="s-log" class="screen band hide"></section>
+<section id="s-cards" class="screen band hide"></section>
+<!-- 舊模式（隱藏，scenes/legacy/legacy.view.js） -->
+<section id="s-home" class="screen"></section>
+<section id="s-adv" class="screen band hide"></section>
+<section id="s-hist" class="screen band hide"></section>
+<section id="s-chars" class="screen band hide"></section>
+<section id="s-deck" class="screen band hide"></section>
+<section id="s-battle" class="screen hide"></section>
+<!-- 全畫面提示 -->
 <div id="ov" class="ov hide" role="dialog" aria-modal="true"></div>
 
 <script src="data/changelog.js"></script>
@@ -132,6 +49,12 @@
 <script src="systems/audio.js"></script>
 <script src="systems/assets.js"></script>
 <script src="systems/scene.js"></script>
+<script src="systems/view.js"></script>
+<script src="scenes/battle/battle.view.js"></script>
+<script src="scenes/hub/hub.view.js"></script>
+<script src="scenes/story/story.view.js"></script>
+<script src="scenes/hub/pages.view.js"></script>
+<script src="scenes/legacy/legacy.view.js"></script>
 <script src="scenes/battle/hand.js"></script>
 <script src="scenes/battle/hud.js"></script>
 <script src="scenes/battle/effects.js"></script>
