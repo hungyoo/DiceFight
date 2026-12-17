@@ -36,8 +36,9 @@ function fxThrow(){const g=G;if(!g||g.phase!=='CHOOSE'||!F.sel)return;
   F.anim='throw';renderFight();MUSIC.sfx('dice');
   const fin=()=>{if(G!==g)return;stepMatchup(g);F.anim='result';renderFight();MUSIC.sfx('diceStop');
     fxWait(800,()=>{if(G!==g)return;F.anim='out';renderFight();
-    fxWait(250+TAG_FLIP+200,()=>{if(G!==g)return;F.anim=null;
-      if(g.phase==='ROUND_END'&&g.rep&&g.rep.winner==null){F.anim='tie';renderFight();fxWait(FAST?50:1600,()=>{if(G!==g)return;F.anim=null;fxNext();});return;}
+    const tie=g.rep&&g.rep.winner==null;/* 平手沒有 Attack／Defend 翻牌，不用等 */
+    fxWait(tie?500:250+TAG_FLIP+200,()=>{if(G!==g)return;F.anim=null;
+      if(g.phase==='ROUND_END'&&g.rep&&g.rep.winner==null){F.anim='tie';renderFight();fxWait(FAST?50:1000,()=>{if(G!==g)return;F.anim=null;fxNext();});return;}
       cardArtWait(()=>{if(G!==g)return;
         if(fxDrawStart()){renderFight();setTimeout(()=>{if(G!==g)return;F.draw=null;fxAdvance();},F.draw.total);}else fxAdvance();});});});};
   const rr=g.rep.roll.some(x=>x.rr);

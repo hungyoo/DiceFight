@@ -13,7 +13,7 @@ function fxFanVals(h,n){if(n<2)return {r:0,y:0};
 function fxFan(h,n){const v=fxFanVals(h,n);return `--r:${v.r}deg;--y:${v.y}px;`;}
 function fxGap(n){const W=530,C=112;return n<2?0:Math.min(4,(W-C)/(n-1)-C);}
 function fxHand(){const g=G,r=g.rep,ph=g.phase,p=g.P[0];
-  if(F.anim&&!F.draw&&F.anim!=='tie')return '';
+  if(F.anim&&!F.draw)return '';/* 演出中（含平手）不顯示手牌 */
   if(F.draw){const el=Math.round(performance.now()-F.draw.t);
     const gap=fxGap(p.hand.length);
     return `<div class="fhand drawing${fxTight(p.hand.length)}">${p.hand.map((id,h)=>{const o=F.draw.idx.indexOf(h);return `<div class="fslot idle${o>=0?' fdraw':''}" data-h="${h}" style="${o>=0?`z-index:${4+o};`:''}${fxFan(h,p.hand.length)}margin-left:${h?gap:0}px">${CardView.html(id)}</div>`;}).join('')}</div>`;}
