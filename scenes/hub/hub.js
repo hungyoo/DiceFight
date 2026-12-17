@@ -3,7 +3,7 @@ function renderHub(){
   const sv=loadStory(),going=sv&&!sv.done&&sv.i>0,pct=sv?Math.round((sv.done?SL().length:sv.i)/SL().length*100):0;
   $('#hubStage').innerHTML=`<div class="hub">${bgHTML('日常街道（傍晚）')}
     <div class="logo">DICE FIGHT<small>骰子格鬥・劇情原型</small></div><div class="ver">v${VERSION}</div>${muteBtn('hubm')}
-    <img class="hubhero" src="art/Character/Hero/Hero_${sv&&sv.cleared?'笑':'普通'}.webp" alt="主角"><div class="bub">${sv&&sv.cleared?'剛剛那一切……真的結束了嗎？':'最近總覺得……有什麼地方不太對勁。'}</div>
+    <img class="hubhero" src="art/Character/RedWind/RedWind_笑.webp" alt="異我・赤羽"><div class="bub">要跟我並肩作戰嗎？</div>
     <div class="chap"><div class="k">PROLOGUE</div><h2>序章　裂隙之境</h2><p>平凡的傍晚，熟悉的街道開始扭曲。墜入黑暗虛無的你，在那裡遇見了另一個自己——赤羽。</p>
       <div class="prog">${sv&&sv.cleared?'✓ 已通關':going?`進度 ${pct}%・赤羽 HP ${sv.hp}/${STORY_HP}`:'全 3 場戰鬥・約 10 分鐘'}</div>
       <div class="row" style="gap:8px">${going?`<button class="big" data-act="stCont">繼續</button><button data-act="stNew">從頭開始</button>`:`<button class="big" data-act="stNew">${sv&&sv.cleared?'重新遊玩':'開始'}</button>`}</div></div>
