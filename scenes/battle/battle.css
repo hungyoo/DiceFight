@@ -132,7 +132,7 @@ button.fslot{pointer-events:none}.fhit{position:absolute;left:0;top:0;bottom:0;p
 .fbtn.go{background:#ffd400;color:#141414;border-color:#141414;font-size:17px;padding:10px 22px;min-width:100px}
 .fbtn:disabled{opacity:.4;cursor:not-allowed}.fbtn.sm{font-size:11px;padding:4px 10px}
 .fbtn.hist{background:linear-gradient(90deg,#3b2a7a,#5a3fd6)}
-.fpanel{position:absolute;inset:0;z-index:8;background:#000b;display:grid;place-items:center}
+.fpanel{position:absolute;inset:0;z-index:80;background:#000b;display:grid;place-items:center}
 .fpbox{width:720px;max-height:350px;overflow:auto;background:#f6f4fa;color:#141414;border-radius:12px;padding:10px 14px;box-sizing:border-box}
 .fpbox.small{width:300px;display:grid;gap:10px;text-align:center}.fpbox h3{margin:0}.fpbox .fsub{color:#555;text-shadow:none}
 .fphead{display:flex;justify-content:space-between;align-items:center}
