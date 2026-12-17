@@ -13,7 +13,7 @@ function fxStanceHTML(){return '';const r=G.rep;if(!r||!r.roll||G.phase==='CHOOS
 const SK=844/2561,UIB='art/UI/Battle/Battle_';
 const Q=(x,y,w,h)=>`left:${(x*SK).toFixed(1)}px;top:${(y*SK).toFixed(1)}px;width:${(w*SK).toFixed(1)}px;height:${(h*SK).toFixed(1)}px`;
 /* 猜拳結果演出：骰子在中間轉 → 猜拳卡翻開，骰子換成擲骰結果 → 猜拳卡與點數往上淡出，上方猜拳結果與點數由下往上淡入 → Attack／Defend 原地翻牌 */
-const TAG_FLIP=450;
+const TAG_FLIP=450,GO_MS=750,GO_DELAY=600;
 const RPS_IMG={atk:'Scissors',grb:'Paper',def:'Rock'};
 const two=n=>String(n).padStart(2,'0');
 function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story,r=G.rep;
@@ -24,6 +24,9 @@ function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story,r=G.rep;
   const ico=(i,box)=>known?`<img class="skico${fresh?' new':''}" src="${UIB}Stance_${RPS_IMG[r.roll[i].stance]}.webp" alt="${TYPES[r.roll[i].stance].name}" style="${box}">`:'';
   const tag=(i,box)=>known&&r.winner!=null?`<img class="sktag${fresh?' new':''}" src="${UIB}Tag_${r.winner===i?'Attack':'Defend'}.webp" alt="${r.winner===i?'攻擊':'防守'}" style="${box};--td:250ms">`:'';
   const g=F.obsG/OBS_MAX,full=F.obsG>=OBS_MAX&&F.obsOn!==G.round,canObs=G.phase==='CHOOSE'&&F.obsG>=OBS_MAX&&!F.anim;
+  /* GO 標籤：關卡開始（上方底板降下後）與計量表回滿時，以六角形右側尖角為圓心旋轉出現 */
+  if(full&&!F.goOn){F.goOn=true;F.goT=F.intro?F.intro+GO_DELAY:performance.now();}if(!full)F.goOn=false;
+  const goE=performance.now()-(F.goT||0),goPop=full&&!FAST&&goE<GO_MS+80?` pop" style="animation-delay:${Math.round(-goE)}ms;`:'" style="';
   return `<div class="sk">
     <div class="skpor" style="${Q(31,34,225,196)}"><img src="${RW_HEAD}" alt="赤羽"></div>
     <div class="skpor r" style="${Q(2312,52,226,196)}">${monsterArt(m.char,false)}</div>
@@ -37,7 +40,7 @@ function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story,r=G.rep;
     ${mc.id==='m_cloud'?'':`<button class="sktrait r${F.tip==='mon'?' on':''}" data-act="fxTip" data-k="mon" style="${Q(2130,210,165,54)}">${esc(mc.trait)}</button>`}
     ${R?R.owned.map((k,j)=>`<button class="skstage${F.tip===k?' on':''}" data-act="fxTip" data-k="${k}" style="${Q(0,282+j*74,265,81)}">${esc(SKILL[k].name)}</button>`).join(''):''}
     <button class="fobs skobs${full?' full':''}${F.obsOn===G.round?' on':''}" data-act="fxObs" ${canObs||F.obsOn===G.round?'':'aria-disabled="true"'} aria-label="主角技能：觀察（長按看說明）" style="${Q(450,195,181,129)}"><span>👁</span></button>
-    <img class="skgo${full?' show':''}" src="${UIB}Skill_Go.webp" alt="" data-act="fxObs" style="${Q(610,192,401,113)}">
+    <img class="skgo${full?' show':''}${goPop}${Q(610,192,401,113)}" src="${UIB}Skill_Go.webp" alt="" data-act="fxObs">
     <div class="skround" style="${Q(1196,44,170,80)}"><small>ROUND</small><b>${G.round}</b></div>
     ${ico(0,Q(1038,43,169,169))}${ico(1,Q(1350,39,169,169))}
     <img class="skimg" src="${UIB}Stance_Bracket.webp" alt="" style="${Q(1199,128,77,77)};z-index:3"><img class="skimg" src="${UIB}Stance_Bracket.webp" alt="" style="${Q(1283,132,77,77)};z-index:3">
