@@ -13,7 +13,7 @@ function fxStanceHTML(){return '';const r=G.rep;if(!r||!r.roll||G.phase==='CHOOS
 const SK=844/2561,UIB='art/UI/Battle/Battle_';
 const Q=(x,y,w,h)=>`left:${(x*SK).toFixed(1)}px;top:${(y*SK).toFixed(1)}px;width:${(w*SK).toFixed(1)}px;height:${(h*SK).toFixed(1)}px`;
 /* 猜拳結果演出：骰子在中間轉 → 猜拳卡翻開，骰子換成擲骰結果 → 猜拳卡與點數往上淡出，上方猜拳結果與點數由下往上淡入 → Attack／Defend 原地翻牌 */
-const TAG_FLIP=450,GO_MS=750,GO_OUT=500,GO_DELAY=600;
+const TAG_FLIP=450,GO_MS=900,GO_OUT=600,GO_DELAY=600;
 const RPS_IMG={atk:'Scissors',grb:'Paper',def:'Rock'};
 const two=n=>String(n).padStart(2,'0');
 function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story,r=G.rep;
