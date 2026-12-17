@@ -82,7 +82,7 @@ function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=fxTut();let h='';
     const die=i=>{const x=r.roll[i];
       if(rrs&&x.rr){const hi=x.rr[0]>=x.rr[1]?0:1;return `<div class="frr"><small>重擲</small>${x.rr.map((v,k)=>`<div class="fdie mini${F.anim==='rr2'?(k===hi?' pick':' drop'):''}">${v}</div>`).join('')}</div>`;}
       if(rrs)return `<div class="fdie">${x.die}</div>`;
-      return `<div class="fdie roll${F.anim==='out'?' out':''}"></div>`;};/* 骰子在中間轉，數字在上方點數框從 1 跑到骰到的數字 */
+      return F.anim==='out'?'<div class="fdie" style="visibility:hidden"></div>':'<div class="fdie roll"></div>';};/* 上方點數開始跑時，中間的骰子就收起來（保留位置，猜拳卡不會位移） *//* 骰子在中間轉，數字在上方點數框從 1 跑到骰到的數字 */
     h=(F.anim==='tie'?'':`<div class="fthrow">${card(0)}${die(0)}<span class="fvs${F.anim==='out'?' out':''}">VS</span>${die(1)}${card(1)}</div>`)+
       (res?`<p class="fmsg big">${r.winner==null?'平手！雙方都不能出牌':r.winner===0?(r.reason==='stance'?'克制！赤羽進攻':'比點勝！赤羽進攻'):(r.reason==='stance'?'被克制！赤羽防守':'比點輸！赤羽防守')}</p>`:'');}
   else if(ph==='PLAY'&&r.winner===0){const ev=evalPlay(g,0,seq);
