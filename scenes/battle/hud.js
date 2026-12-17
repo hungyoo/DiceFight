@@ -48,7 +48,7 @@ function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story,r=G.rep;
     <img class="skimg" src="${UIB}Stance_Bracket.webp" alt="" style="${Q(1199,128,77,77)};z-index:3"><img class="skimg" src="${UIB}Stance_Bracket.webp" alt="" style="${Q(1283,132,77,77)};z-index:3">
     <b class="skdie${fresh?' new':''}" style="${Q(1199,122,66,77)}">${known?r.roll[0].die:'?'}</b><b class="skdie${fresh?' new':''}" style="${Q(1283,126,66,77)}">${known?r.roll[1].die:'?'}</b>
     ${tag(0,(w=>Q(1287-w,211,w,81))(r&&r.winner===0?265:283))}${tag(1,Q(1281,210,r&&r.winner===1?265:283,81))}
-    ${pop(0)}${pop(1)}${fxHsk()}${fxTipHTML()}</div>`;}
+    ${pop(0)}${pop(1)}</div>${fxHsk()}${fxTipHTML()}`;}/* 說明框放在 .sk 外面，才能蓋過手牌與所有畫面元素 */
 document.addEventListener('click',e=>{if(F.tip&&!e.target.closest('[data-act]')&&e.target.closest('#fightStage')){F.tip=null;renderFight();}});
 /* 主角技能框只在第一次出現時播放彈出動畫；之後點猜拳卡等重畫時不再重播（避免抖動） */
 function fxHsk(){const info=fxHeroInfoHTML(),obs=info?'':fxObsHTML(),key=info?'info':obs?'obs'+G.round:null;
