@@ -1,0 +1,96 @@
+/* DICE FIGHT 劇情場景：對話、打字機、自動／快轉／紀錄、背景與立繪、戰前卡、戰鬥勝敗與獎勵三選一 */
+/* ====== 劇情模式（序章） ====== */
+let story=null,stUI={typing:null,shown:0,auto:false,log:false,card:false,end:false,lastI:-1};
+function saveStory(){SAVE.set(STORY_KEY,story);}
+const newStory=()=>({i:0,hp:STORY_HP,owned:[],uses:{},char:'akabane',cleared:(loadStory()||{}).cleared||false,fights:0});
+const SL=()=>STORY.prologue;
+const lineOf=i=>{const r=SL()[i];return r&&{id:r[0],scene:r[1],bg:r[2],who:r[3],face:r[4],pos:r[5],text:r[6],jump:r[7],pose:r[8]};};
+const BG_KEY={'日常街道（傍晚）':'street','街道轉角（傍晚）':'corner','未知空間':'unknown','黑暗虛無空間':'void','黑暗虛無空間深處':'deep','未知空間／出口':'exit'};
+function bgHTML(name){const k=BG_KEY[name]||'void';
+  const city=`<svg class="city" viewBox="0 0 844 180" preserveAspectRatio="none"><path fill="#1a1320" d="M0 180V70h60V40h50v60h40V20h70v80h30V60h60v40h50V30h80v90h40V50h60v70h50V10h70v110h40V60h60v120Z"/><g fill="#ffd27a" opacity=".7"><rect x="180" y="40" width="8" height="10"/><rect x="200" y="60" width="8" height="10"/><rect x="420" y="50" width="8" height="10"/><rect x="440" y="70" width="8" height="10"/><rect x="700" y="30" width="8" height="10"/><rect x="720" y="60" width="8" height="10"/></g></svg>`;
+  const motes=n=>Array.from({length:n},(_,k)=>`<span class="mote" style="left:${(k*137)%844}px;top:${(k*71)%300+20}px;animation-delay:${(k%6)*.7}s"></span>`).join('');
+  const inner=k==='street'||k==='corner'?city:k==='unknown'?Array.from({length:22},(_,j)=>`<i style="left:${(j*41)%844}px;height:${60+(j*13)%90}px;animation-delay:${(j%7)*.15}s"></i>`).join(''):motes(k==='exit'?6:18);
+  return `<div class="bg bg-${k}">${inner}</div>`;}
+function stageAt(i){const st={chars:{},mon:null};
+  for(let k=0;k<=i;k++){const L=lineOf(k);for(const [n,id] of Object.entries(STORY_STAGE.enter))if(id===L.id)st.chars[n]={pose:'普通',enterAt:k};
+    if(L.who in STORY_SPEAKERS){st.chars[L.who]=st.chars[L.who]||{enterAt:k};if(L.pose)st.chars[L.who].pose=L.pose;}
+    if(L.id in STORY_STAGE.monster)st.mon=STORY_STAGE.monster[L.id];}
+  return st;}
+function battleOf(L){return L&&L.jump.startsWith('戰鬥：')?STORY_MONSTER(L.jump):null;}
+function renderStory(){
+  const box=$('#storyStage');if(!story)return;
+  if(stUI.end){box.innerHTML=`<div class="endcard"><div><h2>序章　完</h2><p>「裂隙之境」・下一章即將開放</p><button data-act="stHub">回到主畫面</button></div></div>`;return;}
+  const L=lineOf(story.i),st=stageAt(story.i),fresh=stUI.lastI!==story.i;
+  const sp=STORY_SPEAKERS[L.who],nar=!sp,mid=battleOf(L);
+  const por=Object.entries(st.chars).map(([n,c])=>{const S=STORY_SPEAKERS[n],side=n==='赤羽'?'l':'r';const on=n===L.who;
+    return `<img class="por ${side}${on?' on':''}${c.enterAt===story.i&&fresh?' enter':''}${on&&fresh&&c.pose?' v-'+c.pose:''}" src="${poseImg(S,c.pose)}" alt="${esc(S.name)}">`;}).join('');
+  const mon=st.mon?`<div class="smon">${monsterArt(st.mon,false)}</div>`:'';
+  const full=L.text,shown=stUI.typing===null?full:full.slice(0,stUI.shown);
+  let card='';
+  if(mid&&stUI.card){const m=CHAR[mid],n=SL().filter((r,k)=>k<=story.i&&r[7].startsWith('戰鬥：')).length;
+    card=`<div class="bcard"><div>${monsterArt(mid,true)}<div><span class="tag">戰鬥 ${n} / 3${m.cls==='魔王'?'・魔王戰':''}</span><h3>${esc(m.name)}</h3><p>HP ${m.hp}　｜　赤羽 HP ${story.hp} / ${STORY_HP}</p><p>赤羽：「${esc(STORY_TIPS[mid]||'')}」</p>${story.owned.length?`<p>輔助技能：${story.owned.map(k=>esc(SKILL[k].name)).join('、')}</p>`:''}<button class="go" data-act="stFight">開始戰鬥</button></div></div></div>`;}
+  const log=stUI.log?`<div class="stlog"><div class="stbar"><button data-act="stLog">關閉紀錄</button></div>${SL().slice(0,story.i+1).map(r=>`<p><b>${esc(r[3]==='旁白'?'':r[3])}</b>${esc(r[6])}</p>`).join('')}</div>`:'';
+  box.innerHTML=`${bgHTML(L.bg)}${mon}${por}
+    <div class="sttitle">序章「裂隙之境」・${esc(L.scene)}</div>
+    <div class="stbar">${muteBtn('stm')}<button data-act="stAuto" aria-pressed="${stUI.auto}">自動</button><button data-act="stSkip">快轉</button><button data-act="stLog">紀錄</button><button data-act="stHub">選單</button></div>
+    <div class="tbox${nar?' nar':''}" data-act="stTap" role="button" tabindex="0" aria-label="下一句">${sp?`<span class="tname" style="--nc:${sp.color}">${esc(sp.name)}</span>`:''}<div class="ttext">${esc(shown)}</div>${stUI.typing===null?`<span class="tnext">${mid?'⚔ 點一下進入戰鬥':'▼'}</span>`:''}</div>${card}${log}`;
+  stUI.lastI=story.i;
+}
+function typeLine(){
+  clearInterval(stUI.typing);const L=lineOf(story.i);stUI.shown=0;stUI.card=false;
+  const reduce=FAST||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){stUI.typing=null;renderStory();autoNext();return;}
+  stUI.typing=setInterval(()=>{stUI.shown+=2;if(stUI.shown>=L.text.length){clearInterval(stUI.typing);stUI.typing=null;renderStory();autoNext();return;}
+    const t=$('#storyStage .ttext');if(t)t.textContent=L.text.slice(0,stUI.shown);},40);
+  renderStory();
+}
+function autoNext(){if(!stUI.auto)return;const i=story.i;setTimeout(()=>{if(stUI.auto&&story&&story.i===i&&stUI.typing===null&&!stUI.log&&!stUI.card&&$('#s-story:not(.hide)'))storyTap();},1400+lineOf(i).text.length*45);}
+function storyTap(){
+  if(stUI.typing!==null){clearInterval(stUI.typing);stUI.typing=null;renderStory();autoNext();return;}
+  const L=lineOf(story.i);
+  if(battleOf(L)){stUI.auto=false;stUI.card=true;renderStory();return;}
+  if(L.jump.startsWith('前往：')||story.i>=SL().length-1){story.cleared=true;story.done=true;saveStory();stUI.end=true;stUI.auto=false;renderStory();return;}
+  story.i++;saveStory();typeLine();
+}
+function storySkip(){let i=story.i;while(i<SL().length-1&&!battleOf(lineOf(i))&&!lineOf(i).jump.startsWith('前往：'))i++;story.i=i;saveStory();stUI.auto=false;typeLine();}
+function startStoryBattle(){
+  const L=lineOf(story.i),mid=battleOf(L),m=CHAR[mid];
+  story.fight=mid;story.hpBefore=story.hp;story.reward=null;saveStory();
+  G=newGame([{char:'akabane',deck:DEFAULT_DECK,hp:story.hp,max:STORY_HP,label:'赤羽',passive:story.owned.slice()},{char:mid,deck:m.deck,hp:m.hp,ai:true,label:m.name}]);
+  G.ai=true;G.adv=true;G.story=true;G.tutorial=mid==='m_cloud';G.noHowto=!['m_cloud','m_shade'].includes(mid);G.advNote=[];G.advNoteRound=0;seq=[];sel=null;choice=[null,null];chooser=null;handoff=false;draft={stance:null,sw:null};
+  fightStart();
+}
+function tutorHTML(){
+  if(!G||!G.tutorial)return '';const ph=G.phase,r=G.rep;let t='';
+  if(ph==='CHOOSE'&&chooser===0)t=G.round===1?'牠好像很愛出 <b>✊</b>……出 <b>✋</b> 就能克制牠，成為<b>進攻方</b>！':'看穿對手的出拳習慣，就能一直壓制牠。手上的牌也可以當作選拳參考。';
+  else if(ph==='PLAY'&&r&&r.winner===0)t='點數骰決定這回合能出幾點的牌。依序點選手牌，排成 <b>1→2</b>、<b>2→3</b> 或 <b>1→2→3</b> 的升冪會觸發技能！';
+  else if(ph==='BLOCK'&&r&&r.winner===1)t='被克制了，這回合我們是<b>防守方</b>。別慌，可以依升冪順序出牌來<b>減傷</b>，減傷會累加。';
+  else if(ph==='ROUND_END')t=G.rep&&G.rep.winner==null?'平手了！姿態和點數都一樣，這回合誰都不能出牌。下一回合再猜一次。':'看看雙方各受到多少傷害。準備好就進入下一回合。';
+  else if(ph==='PLAY'||ph==='BLOCK')t='對手正在行動，看看牠會怎麼出牌。';
+  return t?`<div class="tutor"><img src="${RW_HEAD}" alt=""><p><b>赤羽</b>　${t}</p></div>`:'';
+}
+function storyOverlayHTML(){
+  const w=G.winner===0,m=CHAR[story.fight],boss=m.cls==='魔王';
+  const reveal=`<p class="reveal">${esc(m.name)}的習性：${esc(m.desc)}</p>`;
+  if(!w)return `<div class="ovbox">${monsterArt(m.id,true)}<h2>戰鬥失敗</h2><p>赤羽倒在了${esc(m.name)}面前。</p>${reveal}<div class="row" style="justify-content:center"><button class="pri" data-act="stRetry">再挑戰一次</button><button data-act="stHub">回到主畫面</button></div></div>`;
+  const heal=Math.min(STORY_HP,G.P[0].hp+STORY_HEAL);
+  if(boss)return `<div class="ovbox"><img class="ovpor" src="art/Character/RedWind/RedWind_笑.webp" alt="" style="height:150px"><h2>擊敗黑暗魔王！</h2><p>赤羽剩餘 ${G.P[0].hp} HP。</p>${reveal}<div class="row" style="justify-content:center"><button class="pri" data-act="stWin">繼續劇情</button></div></div>`;
+  if(!story.reward){story.reward=SKILLS.filter(k=>!story.owned.includes(k.id)).map(k=>k.id).sort(()=>Math.random()-.5).slice(0,3);saveStory();}
+  return `<div class="ovbox wide"><h2>勝利！</h2><p>擊敗${esc(m.name)}，HP 回復 ${STORY_HEAL}（${G.P[0].hp} → ${heal}）。</p>${reveal}<h3>選擇一個輔助技能</h3><div class="rewards three">${story.reward.map(id=>`<button data-act="stPick" data-k="${id}"><b>${esc(SKILL[id].name)}</b><span>${esc(SKILL[id].desc)}</span><small>被動・本關持續生效</small></button>`).join('')}</div></div>`;
+}
+window.__story=()=>story&&{id:lineOf(story.i).id,typing:stUI.typing!==null}; /* 測試用 */
+function storyAct(a,d){
+  if(a==='stNew'){story=newStory();stUI={typing:null,shown:0,auto:false,log:false,card:false,end:false,lastI:-1};saveStory();show('story');typeLine();return true;}
+  if(a==='stCont'){story=loadStory();stUI={typing:null,shown:0,auto:false,log:false,card:false,end:false,lastI:-1};show('story');typeLine();return true;}
+  if(a==='stTap'){if(!stUI.card&&!stUI.log)storyTap();return true;}
+  if(a==='stAuto'){stUI.auto=!stUI.auto;renderStory();if(stUI.auto)autoNext();return true;}
+  if(a==='stSkip'){storySkip();return true;}
+  if(a==='stLog'){stUI.log=!stUI.log;renderStory();return true;}
+  if(a==='stHub'){clearInterval(stUI.typing);stUI.auto=false;stUI.end=false;G=null;renderOverlay();show('hub');return true;}
+  if(a==='stFight'){startStoryBattle();return true;}
+  if(a==='stRetry'&&G&&G.story){story.hp=story.hpBefore;G=null;renderOverlay();startStoryBattle();return true;}
+  if(a==='stPick'&&G&&G.story){story.owned.push(d.k);story.hp=Math.min(STORY_HP,G.P[0].hp+STORY_HEAL);story.reward=null;story.i++;saveStory();G=null;renderOverlay();show('story');typeLine();return true;}
+  if(a==='stWin'&&G&&G.story){story.hp=G.P[0].hp;story.i++;saveStory();G=null;renderOverlay();show('story');typeLine();return true;}
+  return false;
+}
+document.addEventListener('keydown',e=>{if($('#s-story:not(.hide)')&&(e.key===' '||e.key==='Enter')&&!stUI.card&&!stUI.log&&!stUI.end){e.preventDefault();storyTap();}});
