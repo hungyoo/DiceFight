@@ -1,14 +1,9 @@
-/* DICE FIGHT 共用畫面元件與狀態：目前的戰鬥 G、出牌順序 seq、拳的圖示、技能卡文字、魔物圖與特性說明、全畫面提示、對戰紀錄 */
+/* DICE FIGHT 共用畫面元件與狀態：目前的戰鬥 G、出牌順序 seq、拳的圖示、魔物圖與特性說明、全畫面提示、對戰紀錄 */
 let deckTab=CHARS[0].id,G=null,seq=[],sel=null,rolling=false,auto=false,choice=[null,null],chooser=null,handoff=false,draft={stance:null,sw:null};
 const charOf=id=>CHAR[id];
 const isMon=c=>!!(c&&c.habit);
 const ICON={atk:'✌️',grb:'✋',def:'✊'};
 const ASC_LABEL={dmg:'加傷害',draw:'抽卡',pts:'加點數',none:'無'};
-function cardHTML(id,extra=''){
-  const c=CARD[id];
-  return `<div class="ptsb">${c.pts}</div><div class="cname">${esc(c.name)}</div>
-  <div class="cstat"><b>傷害 ${c.dmg}</b><b>減傷 ${c.block}</b></div><div class="ctext"><span class="ascl">升冪</span>${esc(ascText(c))}</div><div class="ctext"><span class="skl sp">出牌技能</span>${esc(c.pt)}</div><div class="ctext"><span class="skl sb">減傷技能</span>${esc(c.bt)}</div>${extra}`;
-}
 
 /* ---------- 冒險模式：怪物圖、路線地圖、獎勵 ---------- */
 function monsterArt(id,flip){

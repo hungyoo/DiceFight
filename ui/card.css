@@ -1,0 +1,28 @@
+/* DICE FIGHT 技能卡元件樣式：完整卡面（.fcard，設計尺寸 458×640，用 --s 縮放）與戰鬥結果的小卡（.fmic） */
+.fcard{position:relative;width:112px;height:157px;--s:calc(112/458);border-radius:8px;color:#141414;text-align:left;box-sizing:border-box;filter:drop-shadow(0 4px 6px #000a)}
+.fcard.p1{--fc:#2fbf5b}.fcard.p2{--fc:#9b59ff}.fcard.p3{--fc:#ff3b5c}
+.fci{position:absolute;left:0;top:0;width:458px;height:640px;transform:scale(var(--s));transform-origin:0 0;pointer-events:none}
+.fci>*{position:absolute}
+.fart{left:17px;top:42px;width:424px;height:565px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--gc) 70%,#000) 0%,#0b0a10 75%);display:grid;place-items:center;overflow:hidden}
+.fart img{width:100%;height:100%;object-fit:cover}.ficon{font-size:190px;filter:drop-shadow(0 8px 10px #000)}
+.ffr{left:0;top:0;width:458px;height:640px}
+.fpts{left:30px;top:18px;width:90px;height:98px;display:grid;place-items:center;font-weight:900;font-size:60px;line-height:1;color:var(--pc)}
+.fcard.p1{--pc:#1f9e48}.fcard.p2{--pc:#8a3ff0}.fcard.p3{--pc:#e8253f}
+.fname{left:136px;top:14px;width:290px;height:52px;display:flex;align-items:center;justify-content:flex-end;font-weight:600;font-size:42px;line-height:1;white-space:nowrap;letter-spacing:0;color:#141414}
+.fnum{left:56px;width:64px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:58px;letter-spacing:-3px;line-height:1;color:#fff;text-shadow:0 3px 0 #0006}
+.fnum.fa{top:508px;height:45px}.fnum.fd{top:560px;height:46px}
+.fgemi{left:355px;top:511px;width:64px;height:80px}
+.fgem.s{display:inline-block;width:7px;height:7px;margin-left:3px;transform:rotate(45deg);background:var(--gc);border:1px solid #fff}
+.fmic{position:relative;display:block;width:50px;height:66px;margin-top:9px;border-radius:7px;border:2px solid var(--fc);background:#14111c;color:#fff;box-sizing:border-box}
+.fmic.p1{--fc:#2fbf5b}.fmic.p2{--fc:#9b59ff}.fmic.p3{--fc:#ff3b5c}
+.fmt{position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:3px;white-space:nowrap;background:var(--fc);color:#fff;font-size:10px;font-weight:900;line-height:1;padding:2px 6px 2px 2px;border-radius:999px;border:1.5px solid #14111c;box-shadow:0 1px 3px #000a}
+.fmt b{display:inline-block;width:13px;height:13px;line-height:13px;font-size:9px;text-align:center;border-radius:50%;background:#14111c;color:#fff}
+.fma{position:absolute;inset:8px 3px 3px;border-radius:4px;overflow:hidden;background:radial-gradient(circle,var(--fc) 0%,#1b1622 85%);display:grid;place-items:center}
+.fma img{width:100%;height:100%;object-fit:cover}.fma em{font-style:normal;font-size:22px;filter:drop-shadow(0 2px 2px #000)}
+/* 卡牌圖鑑：卡面加上技能說明 */
+.libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.libcard{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px;text-align:left}
+.libcard .fcard{flex:none}
+.libtxt{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px;line-height:1.5}
+.libtxt .lname{font-weight:900;font-size:16px;display:flex;align-items:center;gap:6px}
+.libtxt .lstat{display:flex;gap:10px;font-weight:700}

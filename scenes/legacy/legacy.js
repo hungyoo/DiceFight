@@ -104,7 +104,7 @@ function renderDeck(){
   const byPts=p=>CARDS.filter(c=>c.pts===p).reduce((s,c)=>s+d[c.id],0);
   $('#deckHead').innerHTML=`<div><div class="count ${v?'ok':'bad'}">${n} / ${CONFIG.DECK_SIZE}</div><div class="mute">${esc(CHAR[deckTab].name)} 專屬牌組（雙方使用同一角色時共用）・1 點 ${byPts(1)}・2 點 ${byPts(2)}・3 點 ${byPts(3)}　｜　同名卡上限 ${CONFIG.MAX_COPIES} 張</div></div>
    <div class="row">${v?'<span class="ok"><b>牌組完成</b></span>':`<span class="bad"><b>${n<CONFIG.DECK_SIZE?'還差 '+(CONFIG.DECK_SIZE-n)+' 張':'多了 '+(n-CONFIG.DECK_SIZE)+' 張'}</b></span>`}<button data-act="deckReset">恢復預設牌組</button></div>`;
-  $('#deckGrid').innerHTML=CARDS.map(c=>`<div class="card k${c.pts}">${cardHTML(c.id,`<div class="qty"><button data-act="qty" data-id="${c.id}" data-d="-1" ${d[c.id]<=0?'disabled':''} aria-label="減少">−</button><output>${d[c.id]}</output><button data-act="qty" data-id="${c.id}" data-d="1" ${d[c.id]>=CONFIG.MAX_COPIES||n>=CONFIG.DECK_SIZE?'disabled':''} aria-label="增加">+</button></div>`)}</div>`).join('');
+  $('#deckGrid').innerHTML=CARDS.map(c=>`<div class="card k${c.pts}">${CardView.text(c.id,`<div class="qty"><button data-act="qty" data-id="${c.id}" data-d="-1" ${d[c.id]<=0?'disabled':''} aria-label="減少">−</button><output>${d[c.id]}</output><button data-act="qty" data-id="${c.id}" data-d="1" ${d[c.id]>=CONFIG.MAX_COPIES||n>=CONFIG.DECK_SIZE?'disabled':''} aria-label="增加">+</button></div>`)}</div>`).join('');
   const ok=teamsFull()&&used.every(c=>deckValid(decks[c]));$('#startBtn').disabled=!ok;$('#startBtn').title=ok?'':'上場角色的牌組都必須剛好 30 張才能開始';
 }
 
@@ -162,15 +162,15 @@ function renderHand(){
       <div class="budget ${ev.ok?'':'over'}">點數 <b>${ev.spent}</b> / ${ev.budget}${ev.budget>ev.base?`（含加點數 +${ev.budget-ev.base}）`:''}</div>
       <div class="row"><button data-act="clearSeq" ${seq.length?'':'disabled'}>清除</button><button data-act="playNone">不出牌</button><button class="pri" data-act="playSeq" ${seq.length&&ev.ok?'':'disabled'}>出牌${seq.length?`（傷害 ${ev.dmg}）`:''}</button></div></div>
       <div class="seqbar">${seq.length?playedHTML(ev.ids,ev.trig):'<span class="mute">依序點選手牌加入出牌順序，再點一次可取消</span>'}${ev.active?`<span class="ascok">升冪 ${runText(ev)} 成立${ev.draws?`・抽 ${ev.draws} 張`:''}</span>`:''}${!ev.ok?`<span class="warn">${esc(ev.reason)}</span>`:''}</div>
-      <div class="handcards">${p.hand.map((id,h)=>{const k=seq.indexOf(h);return `<button class="card k${CARD[id].pts}" data-act="seq" data-h="${h}" aria-pressed="${k>=0}">${k>=0?`<span class="ord">${k+1}</span>`:''}${cardHTML(id)}</button>`;}).join('')}</div>`;return;}
+      <div class="handcards">${p.hand.map((id,h)=>{const k=seq.indexOf(h);return `<button class="card k${CARD[id].pts}" data-act="seq" data-h="${h}" aria-pressed="${k>=0}">${k>=0?`<span class="ord">${k+1}</span>`:''}${CardView.text(id)}</button>`;}).join('')}</div>`;return;}
   if(ph==='BLOCK'&&!G.P[1-r.winner].ai){const l=1-r.winner,p=G.P[l],ev=evalBlock(G,l,seq);
     $('#hand').innerHTML=`<div class="handinfo"><b>${p.label} 減傷（手牌 ${p.hand.length}）</b>
       <div class="budget ${ev.ok?'':'over'}">點數 <b>${ev.spent}</b> / ${ev.budget}</div>
       <div class="row"><button data-act="clearSeq" ${seq.length?'':'disabled'}>清除</button><button data-act="blockNone">不減傷</button><button class="pri" data-act="block" ${seq.length&&ev.ok?'':'disabled'}>減傷${seq.length&&ev.ok?`（${ev.block}）`:''}</button></div></div>
       <div class="seqbar">${seq.length?playedHTML(ev.ids):'<span class="mute">可出 1 張，或依升冪順序 1→2、2→3、1→2→3 出多張，減傷會累加（不觸發升冪技能）</span>'}${seq.length&&ev.ok?`<span class="ascok">減傷合計 ${ev.block}${p.tr==='gou'?`（含鐵壁 +${CONFIG.GOU_BLOCK_BONUS}）`:''}</span>`:''}${!ev.ok?`<span class="warn">${esc(ev.reason)}</span>`:''}</div>
-      <div class="handcards">${p.hand.map((id,h)=>{const k=seq.indexOf(h);return `<button class="card k${CARD[id].pts}" data-act="bseq" data-h="${h}" aria-pressed="${k>=0}" ${CARD[id].pts<=ev.budget?'':'disabled style="opacity:.35"'}>${k>=0?`<span class="ord">${k+1}</span>`:''}${cardHTML(id)}</button>`;}).join('')}</div>`;return;}
+      <div class="handcards">${p.hand.map((id,h)=>{const k=seq.indexOf(h);return `<button class="card k${CARD[id].pts}" data-act="bseq" data-h="${h}" aria-pressed="${k>=0}" ${CARD[id].pts<=ev.budget?'':'disabled style="opacity:.35"'}>${k>=0?`<span class="ord">${k+1}</span>`:''}${CardView.text(id)}</button>`;}).join('')}</div>`;return;}
   if(ph==='CHOOSE'&&chooser!=null&&!handoff){const P=G.P[chooser],k=draft.sw!=null?draft.sw:P.active,m=P.team[k];
-    $('#hand').innerHTML=`<div class="handinfo"><b>${P.label}・${esc(CHAR[m.char].name)} 的手牌（${m.hand.length}）</b><span class="mute">選拳時可以參考手牌，例如手上有抱摔就適合出 ✋。</span></div><div class="handcards">${m.hand.map(id=>`<div class="card k${CARD[id].pts}">${cardHTML(id)}</div>`).join('')}</div>`;return;}
+    $('#hand').innerHTML=`<div class="handinfo"><b>${P.label}・${esc(CHAR[m.char].name)} 的手牌（${m.hand.length}）</b><span class="mute">選拳時可以參考手牌，例如手上有抱摔就適合出 ✋。</span></div><div class="handcards">${m.hand.map(id=>`<div class="card k${CARD[id].pts}">${CardView.text(id)}</div>`).join('')}</div>`;return;}
   $('#hand').innerHTML=`<div class="handinfo"><b>手牌</b><span class="mute">${G.ai?`你的手牌 ${G.P[0].hand.length} 張，成為進攻方或防守方時會顯示。`:'進攻方或防守方的玩家，手牌會在這裡顯示。'}</span></div>`;
 }
 function roundHTML(e,labels,open){

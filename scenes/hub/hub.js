@@ -15,4 +15,4 @@ $('#traitRules').innerHTML=CHARS.map(c=>`<li><b>${esc(c.name)}</b>（${c.cls}）
 $('#verTag').textContent=`DICE FIGHT v${VERSION}`;
 $('#verBtn').textContent=`v${VERSION}・更新紀錄`;
 $('#clog').innerHTML=CHANGELOG.map(c=>`<article><h3>v${c.v}${c.v===VERSION?'<span class="now">目前版本</span>':''}<small>${c.date}・${c.prd}</small></h3><ul>${c.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></article>`).join('');
-$('#libGrid').innerHTML=CARDS.map(c=>`<div class="card k${c.pts}">${cardHTML(c.id)}</div>`).join('');
+$('#libGrid').innerHTML=CARDS.map(c=>`<div class="libcard" style="--gc:${ATTR[c.attr].color}">${CardView.html(c.id,{w:140})}<div class="libtxt"><div class="lname">${esc(c.name)}<span class="fgem s" title="${ATTR[c.attr].name}"></span><span class="mute">${ATTR[c.attr].name}</span></div><div class="lstat"><span>點數 ${c.pts}</span><span>傷害 ${c.dmg}</span><span>減傷 ${c.block}</span></div><div class="ctext"><span class="ascl">升冪</span>${esc(ascText(c))}</div><div class="ctext"><span class="skl sp">出牌技能</span>${esc(c.pt)}</div><div class="ctext"><span class="skl sb">減傷技能</span>${esc(c.bt)}</div></div></div>`).join('');

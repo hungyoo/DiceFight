@@ -19,6 +19,6 @@ VIEW('s-log',`<div class="wrap">
 </div>`);
 VIEW('s-cards',`<div class="wrap">
   <div class="topbar"><h2>卡牌資料</h2><button data-act="go" data-to="hub">返回主畫面</button></div>
-  <p class="mute">v4.0 卡池共 12 種。左上角數字是技能點數；升冪是在出牌順序中連續打出 1→2、2→3 或 1→2→3 時觸發的技能；每張卡另有出牌技能與減傷技能。</p>
-  <div class="cardgrid" id="libGrid"></div>
+  <p class="mute">v4.0 卡池共 12 種。卡面左上角數字是技能點數，左下紅色是傷害、藍色是減傷，右下寶石是屬性（紅＝力量、黃＝敏捷、藍＝技巧）；升冪是在出牌順序中連續打出 1→2、2→3 或 1→2→3 時觸發的技能；每張卡另有出牌技能與減傷技能。</p>
+  <div class="libgrid" id="libGrid"></div>
 </div>`);
