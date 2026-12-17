@@ -1,8 +1,9 @@
 /* DICE FIGHT 資料檔：版本號與更新紀錄
    這裡只放資料，規則與畫面程式不寫在這裡。 */
 /* ====== 版本 ====== */
-const VERSION='5.24.1';
+const VERSION='5.24.2';
 const CHANGELOG=[
+ {v:'5.24.2',date:'2026-12-17',prd:'專案 PRD',items:['程式結構第 4-2 步：戰鬥場景拆到 scenes/battle/（battle 流程、hud 介面、hand 手牌、effects 動畫）；畫面不變']},
  {v:'5.24.1',date:'2026-12-17',prd:'專案 PRD',items:['程式結構第 4-1 步：樣式分檔（ui/base.css、ui/overlay.css、scenes/story、scenes/battle、scenes/hub、scenes/legacy 各自的 CSS）；畫面不變']},
  {v:'5.24.0',date:'2026-12-17',prd:'專案 PRD',items:['程式結構第 3 階段：共用服務拆到 systems/（util 小工具、save 存檔、audio 音樂音效、assets 圖片預載、scene 場景切換）；場景改用 SCENE.on / SCENE.show 登記與切換；遊戲內容不變']},
  {v:'5.23.0',date:'2026-12-17',prd:'專案 PRD',items:['程式結構第 2 階段：規則引擎拆到 core/ 資料夾（rules 規則基礎、battle 戰鬥流程、ai 電腦對手、stage 關卡設定）；遊戲內容不變']},
