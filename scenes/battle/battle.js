@@ -4,12 +4,15 @@ const BATTLE_BG=null; /* 例：'art/Background/Battle_Void.webp' */
 const RPS_ORDER=['atk','grb','def'];
 let F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null};
 const fxWait=(ms,f)=>{clearTimeout(F.timer);F.timer=setTimeout(f,FAST?0:ms);};
-function fightStart(){F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null,obsG:OBS_MAX,obsRound:null,obsOn:null,intro:FAST?null:performance.now()};seq=[];fxPrep();show('fight');
+function fightStart(){F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null,obsG:HERO.start==='empty'?0:HERO_SKILLS.akabane.charge,obsRound:null,obsOn:null,intro:FAST?null:performance.now()};seq=[];fxPrep();show('fight');
   if(F.intro){const f=F;setTimeout(()=>{if(F===f){F.intro=null;renderFight();}},INTRO_MS);}}
 /* 進場動畫：上底板降下、下底板升起 → 兩邊角色左右滑入 → 猜拳卡出現 */
 const INTRO_MS=1900;
 /* 主角輔助技能「觀察」：計量表開場全滿，用一次歸零，每過一回合回復 1/4（4 回合回滿）；只能在猜拳階段使用 */
-const OBS_MAX=4;
+/* 主角技能規則來自 data/heroSkills.js */
+const HERO=HERO_SKILLS.akabane,OBS_MAX=HERO.charge;
+function heroCanUse(g){const r=g.rep;return !F.anim&&F.obsG>=OBS_MAX&&F.obsOn!==g.round&&HERO.use.some(u=>
+  u==='rps'?g.phase==='CHOOSE':u==='play'?g.phase==='PLAY'&&r&&r.winner===0:u==='block'?g.phase==='BLOCK'&&r&&r.winner===1:false);}
 function fxObsTick(g){if(F.obsRound===g.round)return;if(F.obsRound!=null)F.obsG=Math.min(OBS_MAX,F.obsG+1);F.obsRound=g.round;}
 function fxPrep(){const g=G;if(g&&g.phase==='CHOOSE'){fxObsTick(g);F.aiPick=aiChoose(g,1);choice=[null,F.aiPick];chooser=0;F.sel=null;F.anim=null;seq=[];}}
 function fxRound(){if(!G)return;fxPrep();F.say=null;fxFormCheck();renderFight();}
@@ -51,7 +54,7 @@ function fightAct(a,d){
   if(a==='fxRev'){F.rev=F.rev&&F.rev.id===d.id&&F.rev.m===d.m?null:{id:d.id,m:d.m};renderFight();return true;}
   if(a==='fxObs'){const g=G;if(F.obsLong){F.obsLong=false;return true;}
     if(F.obsOn===g.round){F.tip=F.tip==='obs'?null:'obs';renderFight();return true;}
-    if(g.phase!=='CHOOSE'||F.anim||F.obsG<OBS_MAX)return true;
+    if(!heroCanUse(g))return true;
     F.obsG=0;F.obsOn=g.round;F.tip='obs';renderFight();return true;}
   if(a==='fxTip'){F.tip=F.tip===d.k?null:d.k;renderFight();return true;}
   F.tip=null;
