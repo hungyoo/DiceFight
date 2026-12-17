@@ -12,13 +12,14 @@ function fxStanceHTML(){return '';const r=G.rep;if(!r||!r.roll||G.phase==='CHOOS
 /* ====== 戰鬥介面（使用者繪製的素材，設計稿 2561×1440，依比例放進 844×475 的畫面） ====== */
 const SK=844/2561,UIB='art/UI/Battle/Battle_';
 const Q=(x,y,w,h)=>`left:${(x*SK).toFixed(1)}px;top:${(y*SK).toFixed(1)}px;width:${(w*SK).toFixed(1)}px;height:${(h*SK).toFixed(1)}px`;
-/* 猜拳結果演出：點數從 1 依序跑到骰到的數字（每格 COUNT_STEP 毫秒），跑完後 Attack／Defend 翻牌出現 */
+/* 猜拳結果演出：骰子在中間轉 → 猜拳卡翻開，骰子換成行動點數，從 1 依序跑到骰到的數字（每格 COUNT_STEP 毫秒）
+   → 猜拳卡與點數往上淡出，上方猜拳結果與點數由下往上淡入 → Attack／Defend 原地翻牌 */
 const COUNT_STEP=110,TAG_FLIP=450;
 const fxCountMs=()=>{const r=G&&G.rep;if(!r||!r.roll)return 0;return (Math.max(r.roll[0].point,r.roll[1].point)-1)*COUNT_STEP;};
-function fxCountVal(n){if(F.anim!=='out'||!F.outT||FAST)return n;return Math.min(n,1+Math.floor((performance.now()-F.outT)/COUNT_STEP));}
-function fxCount(){clearInterval(F.cnt);F.cnt=setInterval(()=>{const els=document.querySelectorAll('#fightStage .skdie[data-n]');let busy=false;
+function fxCountVal(n){if(F.anim!=='result'||!F.outT||FAST)return n;return Math.min(n,1+Math.floor((performance.now()-F.outT)/COUNT_STEP));}
+function fxCount(){clearInterval(F.cnt);F.cnt=setInterval(()=>{const els=document.querySelectorAll('#fightStage .fdie[data-n]');let busy=false;
   els.forEach(el=>{const v=fxCountVal(+el.dataset.n);if(el.textContent!==String(v))el.textContent=v;if(v<+el.dataset.n)busy=true;});
-  if(!busy||F.anim!=='out')clearInterval(F.cnt);},30);}
+  if(!busy||F.anim!=='result')clearInterval(F.cnt);},30);}
 const RPS_IMG={atk:'Scissors',grb:'Paper',def:'Rock'};
 const two=n=>String(n).padStart(2,'0');
 function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story,r=G.rep;
@@ -27,7 +28,7 @@ function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story,r=G.rep;
   const known=r&&r.roll&&G.phase!=='CHOOSE'&&!['throw','rr1','rr2','result'].includes(F.anim)&&r.winner!==undefined;
   const fresh=known&&F.stanceRound!==G.round;if(known)F.stanceRound=G.round;
   const ico=(i,box)=>known?`<img class="skico${fresh?' new':''}" src="${UIB}Stance_${RPS_IMG[r.roll[i].stance]}.webp" alt="${TYPES[r.roll[i].stance].name}" style="${box}">`:'';
-  const tag=(i,box)=>known&&r.winner!=null?`<img class="sktag${fresh?' new':''}" src="${UIB}Tag_${r.winner===i?'Attack':'Defend'}.webp" alt="${r.winner===i?'攻擊':'防守'}" style="${box};--td:${fxCountMs()+120}ms">`:'';
+  const tag=(i,box)=>known&&r.winner!=null?`<img class="sktag${fresh?' new':''}" src="${UIB}Tag_${r.winner===i?'Attack':'Defend'}.webp" alt="${r.winner===i?'攻擊':'防守'}" style="${box};--td:250ms">`:'';
   const g=F.obsG/OBS_MAX,full=F.obsG>=OBS_MAX&&F.obsOn!==G.round,canObs=G.phase==='CHOOSE'&&F.obsG>=OBS_MAX&&!F.anim;
   return `<div class="sk">
     <div class="skpor" style="${Q(31,34,225,196)}"><img src="${RW_HEAD}" alt="赤羽"></div>
@@ -46,7 +47,7 @@ function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story,r=G.rep;
     <div class="skround" style="${Q(1196,44,170,80)}"><small>ROUND</small><b>${G.round}</b></div>
     ${ico(0,Q(1038,43,169,169))}${ico(1,Q(1350,39,169,169))}
     <img class="skimg" src="${UIB}Stance_Bracket.webp" alt="" style="${Q(1199,128,77,77)};z-index:3"><img class="skimg" src="${UIB}Stance_Bracket.webp" alt="" style="${Q(1283,132,77,77)};z-index:3">
-    <b class="skdie"${known&&F.anim==='out'?` data-n="${r.roll[0].point}"`:''} style="${Q(1199,122,66,77)}">${known?fxCountVal(r.roll[0].point):'?'}</b><b class="skdie"${known&&F.anim==='out'?` data-n="${r.roll[1].point}"`:''} style="${Q(1283,126,66,77)}">${known?fxCountVal(r.roll[1].point):'?'}</b>
+    <b class="skdie${fresh?' new':''}" style="${Q(1199,122,66,77)}">${known?r.roll[0].point:'?'}</b><b class="skdie${fresh?' new':''}" style="${Q(1283,126,66,77)}">${known?r.roll[1].point:'?'}</b>
     ${tag(0,(w=>Q(1287-w,211,w,81))(r&&r.winner===0?265:283))}${tag(1,Q(1281,210,r&&r.winner===1?265:283,81))}
     ${pop(0)}${pop(1)}${fxObsHTML()}${fxObsInfoHTML()}</div>`;}
 document.addEventListener('click',e=>{if(F.tip&&!e.target.closest('[data-act]')&&e.target.closest('#fightStage')){F.tip=null;renderFight();}});
@@ -82,7 +83,7 @@ function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=fxTut();let h='';
     const die=i=>{const x=r.roll[i];
       if(rrs&&x.rr){const hi=x.rr[0]>=x.rr[1]?0:1;return `<div class="frr"><small>重擲</small>${x.rr.map((v,k)=>`<div class="fdie mini${F.anim==='rr2'?(k===hi?' pick':' drop'):''}">${v}</div>`).join('')}</div>`;}
       if(rrs)return `<div class="fdie">${x.die}</div>`;
-      return F.anim==='out'?'<div class="fdie" style="visibility:hidden"></div>':'<div class="fdie roll"></div>';};/* 上方點數開始跑時，中間的骰子就收起來（保留位置，猜拳卡不會位移） *//* 骰子在中間轉，數字在上方點數框從 1 跑到骰到的數字 */
+      return F.anim==='throw'?'<div class="fdie roll"></div>':`<div class="fdie${F.anim==='out'?' out':''}"${F.anim==='result'?` data-n="${x.point}"`:''}>${fxCountVal(x.point)}</div>`;};/* 出拳時骰子轉；翻牌後換成行動點數 *//* 骰子在中間轉，數字在上方點數框從 1 跑到骰到的數字 */
     h=(F.anim==='tie'?'':`<div class="fthrow">${card(0)}${die(0)}<span class="fvs${F.anim==='out'?' out':''}">VS</span>${die(1)}${card(1)}</div>`)+
       (res?`<p class="fmsg big">${r.winner==null?'平手！雙方都不能出牌':r.winner===0?(r.reason==='stance'?'克制！赤羽進攻':'比點勝！赤羽進攻'):(r.reason==='stance'?'被克制！赤羽防守':'比點輸！赤羽防守')}</p>`:'');}
   else if(ph==='PLAY'&&r.winner===0){const ev=evalPlay(g,0,seq);
