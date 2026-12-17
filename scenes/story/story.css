@@ -56,8 +56,8 @@
 /* 主畫面 */
 .hub .logo{z-index:2;position:absolute;top:14px;left:18px;font-weight:900;font-size:22px;letter-spacing:.06em;text-shadow:0 2px 0 #000}
 .hub .logo{line-height:1.15}.hub .logo small{display:block;margin-top:4px;font-size:11px;font-weight:600;letter-spacing:.1em;color:#ffffffaa}
-.hub .hubhero{position:absolute;left:0;bottom:0;height:380px}
-.hub .bub{position:absolute;left:280px;top:120px;background:#fff;color:#141414;font-weight:700;font-size:14px;padding:10px 14px;border-radius:14px;max-width:190px;line-height:1.5}
+.hub .hubhero{position:absolute;left:80px;bottom:0;height:380px}
+.hub .bub{position:absolute;left:310px;top:120px;background:#fff;color:#141414;font-weight:700;font-size:14px;padding:10px 14px;border-radius:14px;max-width:190px;line-height:1.5}
 .hub .bub:before{content:"";position:absolute;left:-10px;top:22px;border:8px solid transparent;border-right:12px solid #fff;border-left:0}
 .hub .chap{position:absolute;right:22px;top:58px;width:330px;background:#0d0b12d9;border:2px solid #ffffff3a;border-radius:14px;padding:16px 18px}
 .hub .chap .k{font-size:12px;color:#ffd400;font-weight:800;letter-spacing:.1em}
