@@ -28,10 +28,11 @@ function fxThrow(){const g=G;if(!g||g.phase!=='CHOOSE'||!F.sel)return;
   if(!stepChoose(g,[{stance:F.sel,sw:null},F.aiPick]))return;
   F.anim='throw';renderFight();MUSIC.sfx('dice');
   const fin=()=>{if(G!==g)return;stepMatchup(g);F.anim='result';renderFight();MUSIC.sfx('diceStop');
-    fxWait(1100,()=>{if(G!==g)return;F.anim=null;
+    fxWait(650,()=>{if(G!==g)return;F.anim='out';F.outT=performance.now();renderFight();fxCount();
+    fxWait(fxCountMs()+120+TAG_FLIP+200,()=>{if(G!==g)return;F.anim=null;
       if(g.phase==='ROUND_END'&&g.rep&&g.rep.winner==null){F.anim='tie';renderFight();fxWait(FAST?50:1600,()=>{if(G!==g)return;F.anim=null;fxNext();});return;}
       cardArtWait(()=>{if(G!==g)return;
-        if(fxDrawStart()){renderFight();setTimeout(()=>{if(G!==g)return;F.draw=null;fxAdvance();},F.draw.total);}else fxAdvance();});});};
+        if(fxDrawStart()){renderFight();setTimeout(()=>{if(G!==g)return;F.draw=null;fxAdvance();},F.draw.total);}else fxAdvance();});});});};
   const rr=g.rep.roll.some(x=>x.rr);
   fxWait(1300,()=>{if(G!==g)return;if(!rr){fin();return;}
     F.anim='rr1';renderFight();fxWait(1000,()=>{if(G!==g)return;F.anim='rr2';renderFight();fxWait(900,fin);});});}
