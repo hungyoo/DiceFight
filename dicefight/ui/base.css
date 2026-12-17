@@ -1,0 +1,41 @@
+/* DICE FIGHT 樣式：共用：顏色變數、字型、按鈕等基本樣式 */
+/* VOICE: 街機格鬥遊戲，熱血、清楚、可讀
+   IDEA: 一台格鬥遊戲機台的對戰畫面：紅方 vs 藍方，中央是擲骰擂台
+   PICTURE: 首頁雙色斜切對峙海報＋巨大骰子；戰鬥中擂台本身就是畫面
+   COLOUR and TYPE: 紅 #e02434 / 藍 #1f5fd6 / 黃 #ffcc00 強調；Anton + Noto Sans TC 900
+   LAYOUT: 上方 HP 條，中央三欄擂台，下方手牌；600px 以下改為直排 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#111317);--ink:light-dark(#141414,#f0f0ec);--mute:light-dark(#5c5f66,#a3a7b0);--panel:light-dark(#ffffff,#1b1e25);--line:light-dark(#14141422,#ffffff22);--p1:#e02434;--p2:#1f5fd6;--acc:#ffcc00;--atk:#e8492b;--grb:#d99a06;--def:#5d7088}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,"Noto Sans TC",sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:22px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button{font:700 16px "Noto Sans TC",sans-serif;min-height:44px;padding:0 20px;border-radius:10px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);color:#141414;border-color:#141414}button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mute{color:var(--mute)}.hide{display:none!important}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.teambar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}.teambar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.teamline{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin:6px 0}.tslot{border:2px solid var(--ink);border-radius:10px;padding:6px;text-align:center;background:var(--panel)}.tslot.empty{border-style:dashed;color:var(--mute)}.tslot small{display:block;font-size:11px;color:var(--mute)}
+.cpick button{position:relative}.cpick .ord{position:absolute;top:-8px;left:-8px}.cpick .tdesc{font-weight:400;font-size:11px;line-height:1.3}
+.bench{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.bm{font-size:12px;padding:1px 7px;border-radius:999px;border:2px solid var(--cc);background:var(--panel)}.bm.on{background:var(--cc);color:#fff;font-weight:700}.bm.ko{opacity:.45;text-decoration:line-through}
+.hpn small{font-size:.5em;opacity:.7}
+.rpsrow{display:flex;gap:12px;justify-content:center;margin:10px 0}.rpsbtn{width:84px;height:84px;border-radius:18px;padding:0}.rpsbtn .rps{font-size:44px;line-height:1}.rpsbtn[aria-pressed=true]{background:#ffd400;outline:3px solid var(--ink);transform:translateY(-2px)}
+.swrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:6px 0}.swrow button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+
+.advintro{max-width:820px}.advhead{display:flex;gap:14px;align-items:center}.advhead .ftr{width:70px;height:94px}
+.skrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.skchip{background:#141414;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px}
+.advmap{width:100%;max-width:820px;display:block;margin:6px auto;background:var(--panel);border:3px solid var(--ink);border-radius:16px}
+.advmap line{stroke:#c9c4b8;stroke-width:5;stroke-dasharray:10 8}.advmap line.on{stroke:#141414;stroke-dasharray:none}
+.advmap .node circle{fill:#fff;stroke:#141414;stroke-width:4}.advmap .node.lock{opacity:.4}.advmap .node.done circle{fill:#e8e4da}
+.advmap .node.avail{cursor:pointer}.advmap .node.avail circle{fill:#fff6c2;stroke-width:5;animation:pulse 1.4s ease-in-out infinite}.advmap .node.sel circle{fill:#ffd400}
+.advmap text{font:700 15px system-ui,sans-serif;text-anchor:middle;fill:#141414}.advmap .ck{font-size:22px;fill:#14946b}.advmap .st{font-size:16px}
+@keyframes pulse{50%{stroke-width:8}}
+.advinfo{margin-top:10px;background:var(--panel);border:2px solid var(--ink);border-radius:14px;padding:12px 14px}.advinfo .ftr{width:80px;height:107px}
+.advsk{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:8px 0}.advsk button small{display:block;font-size:11px;font-weight:400}
+.advnote{margin:2px 0;font-size:14px;background:#fff6c2;border-radius:8px;padding:4px 10px}
+.rewards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:8px}.rewards button{display:flex;flex-direction:column;gap:4px;padding:12px;text-align:left;min-height:110px}.rewards b{font-size:18px}.rewards small{color:var(--mute)}
+#ov .reveal{background:#ffffff26;border-radius:10px;padding:6px 12px;display:inline-block}
+@media (prefers-reduced-motion: reduce){.advmap .node.avail circle{animation:none}}

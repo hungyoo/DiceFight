@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DICE FIGHT</title>
+<meta name="claude:search" content="DICE FIGHT 是一款回合制卡牌格鬥遊戲，可雙人本機對戰或對電腦 AI。每回合雙方暗中選擇剪刀、石頭、布並擲點數骰，相剋的贏家用點數當預算打出技能卡，依 1→2→3 升冪順序出牌可觸發額外技能，輸家可出牌減傷。紅藍街機格鬥風格，有 HP 條、骰子動畫與角色特性。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui/base.css">
+<link rel="stylesheet" href="ui/card.css">
+<link rel="stylesheet" href="scenes/story/story.css">
+<link rel="stylesheet" href="scenes/battle/battle.css">
+<link rel="stylesheet" href="scenes/hub/pages.css">
+<link rel="stylesheet" href="scenes/legacy/legacy.css">
+<link rel="stylesheet" href="ui/overlay.css">
+</head>
+<body>
+<!-- 每個畫面都是空容器，內容在各場景的 *.view.js 裡 -->
+<!-- 戰鬥、主畫面、劇情 -->
+<section id="s-fight" class="screen stagewrap hide"></section>
+<section id="s-hub" class="screen stagewrap hide"></section>
+<section id="s-story" class="screen stagewrap hide"></section>
+<!-- 主畫面延伸頁：規則、更新紀錄、卡牌圖鑑（scenes/hub/pages.view.js） -->
+<section id="s-rules" class="screen band hide"></section>
+<section id="s-log" class="screen band hide"></section>
+<section id="s-cards" class="screen band hide"></section>
+<!-- 舊模式（隱藏，scenes/legacy/legacy.view.js） -->
+<section id="s-home" class="screen"></section>
+<section id="s-adv" class="screen band hide"></section>
+<section id="s-hist" class="screen band hide"></section>
+<section id="s-chars" class="screen band hide"></section>
+<section id="s-deck" class="screen band hide"></section>
+<section id="s-battle" class="screen hide"></section>
+<!-- 全畫面提示 -->
+<div id="ov" class="ov hide" role="dialog" aria-modal="true"></div>
+
+<script src="data/changelog.js"></script>
+<script src="data/cards.js"></script>
+<script src="data/characters.js"></script>
+<script src="data/skills.js"></script>
+<script src="data/heroSkills.js"></script>
+<script src="data/story.js"></script>
+<script src="data/gacha.js"></script>
+<script src="core/rules.js"></script>
+<script src="core/battle.js"></script>
+<script src="core/ai.js"></script>
+<script src="core/stage.js"></script>
+<script src="systems/util.js"></script>
+<script src="systems/save.js"></script>
+<script src="systems/audio.js"></script>
+<script src="systems/assets.js"></script>
+<script src="systems/scene.js"></script>
+<script src="systems/view.js"></script>
+<script src="scenes/battle/battle.view.js"></script>
+<script src="scenes/hub/hub.view.js"></script>
+<script src="scenes/story/story.view.js"></script>
+<script src="scenes/hub/pages.view.js"></script>
+<script src="scenes/legacy/legacy.view.js"></script>
+<script src="ui/card.js"></script>
+<script src="scenes/battle/hand.js"></script>
+<script src="scenes/battle/hud.js"></script>
+<script src="scenes/battle/effects.js"></script>
+<script src="scenes/battle/battle.js"></script>
+<script src="scenes/story/story.js"></script>
+
+<script src="ui/common.js"></script>
+<script src="scenes/legacy/legacy.js"></script>
+<script src="scenes/hub/hub.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

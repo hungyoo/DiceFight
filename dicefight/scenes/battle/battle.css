@@ -1,0 +1,231 @@
+/* DICE FIGHT 樣式：戰鬥場景（橫式戰鬥畫面、使用者繪製的介面、技能卡） */
+/* ===== 橫式戰鬥畫面 ===== */
+#fightStage{background:#0b0910;font-family:inherit}
+.fbg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,#2a2036 0%,#120d1a 50%,#050307 100%) center/cover no-repeat}
+.fbg:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 60%,#000a)}
+.fstand{position:absolute;left:22px;bottom:40px;height:340px;filter:drop-shadow(0 6px 10px #000a)}
+.fmon{position:absolute;right:14px;top:96px;width:380px;height:270px;display:grid;place-items:center}
+.fmon .ftr{width:100%!important;height:100%!important}
+.fmon.fading{position:absolute}.fmon.fading .ftr{position:absolute;inset:0}
+.fmon.fading .ftr:not(.fold){animation:fmIn 2.4s ease-in-out both}.fmon .fold{animation:fmOut 2.4s ease-in-out both}
+@keyframes fmIn{0%,25%{opacity:0;filter:brightness(2.5) blur(4px)}100%{opacity:1;filter:none}}
+@keyframes fmOut{0%{opacity:1}70%,100%{opacity:0;filter:brightness(2.5) blur(4px)}}
+.hit{animation:fshake .45s}
+.fmon.ko{animation:fkoM 1.2s ease-in forwards;animation-delay:var(--kd,0ms)}.fstand.ko{animation:fkoP 1.2s ease-in forwards;animation-delay:var(--kd,0ms)}
+/* 戰鬥結束：結算區、姿態資訊與怪物同時淡出 */
+#fightStage.kofade .fcenter,#fightStage.kofade .fstance,#fightStage.kofade .ftut{animation:fkoFade 1.2s ease-in forwards;animation-delay:var(--kd,0ms)}
+@keyframes fkoFade{to{opacity:0}}
+@keyframes fkoM{0%{transform:none;opacity:1;filter:none}20%{transform:translateX(-10px);filter:brightness(2.2)}100%{transform:translateY(240px) scale(.9);opacity:0;filter:grayscale(1) brightness(.5)}}
+@keyframes fkoP{0%{transform:none;opacity:1}100%{transform:translateY(260px);opacity:0;filter:grayscale(1)}}
+.fko{position:absolute;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:6px;cursor:pointer;background:radial-gradient(ellipse at center,#000a 0%,transparent 70%);animation:fkoS .3s both;animation-delay:calc(1.1s + var(--d))}
+.fko b{font-size:84px;font-weight:900;letter-spacing:.2em;padding-left:.2em;line-height:1;animation:fkoT .6s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(1.2s + var(--d));text-shadow:0 4px 0 #000,0 0 24px currentColor}
+.fko.win b{color:#ffd400}.fko.lose b{color:#9aa0b4}
+.fko small{font-size:13px;font-weight:800;color:#fffc;opacity:0;animation:fkoS .4s both;animation-delay:calc(1.9s + var(--d))}
+@keyframes fkoT{from{transform:scale(2.4);opacity:0}to{transform:none;opacity:1}}@keyframes fkoS{to{opacity:1}}@keyframes fshake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.ftop{position:absolute;top:8px;width:380px;height:74px;color:#fff;z-index:2}.ftop.l{left:8px}.ftop.r{right:8px}
+.fhex{position:absolute;top:0;width:66px;height:66px;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:linear-gradient(#b9a6ff,#5a3fa0);padding:3px;box-sizing:border-box}
+.ftop.l .fhex{left:0}.ftop.r .fhex{right:0}
+.fhex img,.fhex .ftr{width:100%!important;height:100%!important;object-fit:cover;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:#1d1626;display:block}
+.fnm{position:absolute;top:2px;left:76px;font-weight:900;font-size:17px;letter-spacing:.06em;text-shadow:0 2px 0 #000}.fnm.r{left:auto;right:76px}
+.fhp{position:absolute;top:26px;left:72px;width:290px;height:20px;background:#1b1622;border:2px solid #e9e4f3;transform:skewX(-18deg);overflow:hidden}
+.fhp.r{left:auto;right:72px;transform:skewX(18deg)}
+.fhp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#c2183a,#ff5a6e);transition:width .5s}
+.fhp.r i{left:auto;right:0;background:linear-gradient(270deg,#1f4fd6,#7a7cff)}
+.fhp b{position:absolute;right:10px;top:0;font-weight:800;font-size:14px;line-height:18px;transform:skewX(18deg);text-shadow:0 1px 0 #000}.fhp.r b{right:auto;left:10px;transform:skewX(-18deg)}
+.ftags{position:absolute;top:50px;left:80px;display:flex;gap:5px;align-items:center}.ftags.r{left:auto;right:80px}
+.ftrait,.fsk,.frole{font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;border:1.5px solid #fff8}
+.ftags button{font-family:inherit;color:#fff;cursor:pointer;min-height:0;min-width:0;height:auto;width:auto;line-height:1.4;box-shadow:none;margin:0}.fnm{display:flex;align-items:center;gap:8px}.fnm .fbase{letter-spacing:0;text-shadow:none}
+.fbase{font-size:11px;font-weight:800;color:#fff;background:#000a;border:1.5px solid #fff6;border-radius:999px;padding:1px 8px}.ftrait{background:#c2183a}
+.ftip{position:absolute;top:74px;left:80px;width:260px;z-index:6;background:#14111cf2;border:2px solid #b9a6ff;border-radius:10px;padding:7px 10px;font-size:12px;line-height:1.5;color:#eee;animation:pin .2s}.ftip.r{left:auto;right:80px}.ftip b{display:block;color:#ffd400;margin-bottom:2px}.ftrait.m{background:#2a5bd6}.fsk{background:#3a2f4a}
+.frole{font-size:13px;padding:2px 12px}.frole.new{animation:pin .35s}.frole.atk{background:#ffd400;color:#141414;border-color:#141414}.frole.def{background:#e9e4f3;color:#141414;border-color:#141414}
+.fpop{position:absolute;top:20px;left:300px;font-weight:900;font-size:26px;line-height:1;color:#ff4d5e;text-shadow:0 2px 0 #000,0 0 8px #000;animation:fpop 1.4s ease-out forwards}.fpop.r{left:auto;right:300px}
+@keyframes fpop{0%{transform:translateY(8px) scale(.6);opacity:0}20%{transform:translateY(0) scale(1.2);opacity:1}100%{transform:translateY(-10px);opacity:1}}
+.fround{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:2;background:#14111c;border:2px solid #e9e4f3;color:#fff;padding:3px 18px;clip-path:polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%);display:flex;gap:4px;align-items:center;font-weight:800;font-size:13px}
+.fstance{position:absolute;top:53px;left:50%;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:8px;background:#14111ccc;border:1.5px solid #e9e4f366;border-radius:12px;padding:4px 12px}.fstance.new{animation:pin .3s}
+.fstance i{font-style:normal;font-size:18px;width:28px;height:24px;display:grid;place-items:center;border-radius:6px;background:#2a2036}.fstance i.w{background:#ffd400;box-shadow:0 0 8px #ffd400aa}
+.fstance .frole{font-size:11px;padding:0 10px;line-height:16px}.fstance .frole.none{visibility:hidden}
+.fsd{display:grid;justify-items:center;gap:3px}.fsr{display:flex;align-items:center;gap:4px}
+.fdie.s{width:22px;height:22px;line-height:22px;font-size:13px;border-radius:5px;box-shadow:0 2px 0 #0006}
+.fvs2{font-size:10px;font-weight:900;color:#ffd400;align-self:end;margin-bottom:6px}
+.fstance span{font-size:10px;font-weight:900;color:#ffd400}
+.fround b{font-size:24px;color:#ffd400;line-height:1}
+.ftut{position:absolute;top:84px;left:50%;transform:translateX(-50%);width:380px;z-index:3}
+.ftut{cursor:pointer}.tutor.say{border-color:#ff3b5c;box-shadow:0 0 14px #ff3b5c88}.ftut .tutor{margin:0;padding:4px 9px;animation:pin .3s}.ftut .tutor img{width:30px;height:30px}.ftut .tutor p{font-size:12px}
+.fcenter{position:absolute;top:138px;left:50%;transform:translateX(-50%);width:400px;text-align:center;color:#fff;z-index:2}
+.fmsg{margin:4px 0;font-weight:800;font-size:15px;text-shadow:0 2px 4px #000}.fmsg.big{font-size:22px;color:#ffd400}
+.fsub{margin:2px 0;font-size:12px;color:#ddd;text-shadow:0 1px 3px #000}.fsub b{color:#ffd400;font-size:15px}
+.fwarn{margin:2px 0;font-size:12px;color:#ff8c8c;font-weight:700}
+.fcenter .advsk{display:none}.fcenter .advnote{font-size:11px;margin:2px 0;color:#e6dcff;background:#2a2036cc;border-radius:6px;padding:2px 8px}
+.fthrow{display:flex;align-items:center;justify-content:center;gap:10px}
+.frps{position:relative;width:96px;height:128px;border-radius:12px;border:3px solid #e9e4f3;background:linear-gradient(160deg,#3a2f4a,#1b1622);color:#fff;display:grid;place-items:center;cursor:pointer;font:inherit;box-shadow:0 6px 14px #000a;transition:transform .15s}
+.frps .face{font-size:52px;line-height:1}.frps small{position:absolute;bottom:6px;font-size:11px;color:#cbbfe6}
+.frps.on{transform:translateY(-10px);border-color:#ffd400;box-shadow:0 0 0 3px #ffd40088,0 0 14px 2px #ffd40066,0 10px 18px #000a}
+.fhand.rps .frps:hover{transform:translateY(-18px);box-shadow:0 0 0 2px #fff,0 0 18px 5px #b9a6ff,0 10px 18px #000a}
+.frps .ford{top:-9px;right:-9px}
+.frps.big{width:74px;height:98px;cursor:default;animation:fthrow .5s ease-out}.frps.big .face{font-size:40px}
+.frps.big .back{display:none}.frps.big.flip .face{animation:fflip .9s}
+@keyframes fthrow{from{transform:translateY(120px) scale(.7);opacity:0}}
+@keyframes fflip{0%,50%{opacity:0}100%{opacity:1}}
+.frps.big.flip{animation:fthrow2 .5s ease-out}.frps.big.done,.frps.big.done .face{animation:none!important}@keyframes fthrow2{from{transform:translateY(-80px) scale(.7);opacity:0}}
+.frps.win{border-color:#ffd400;box-shadow:0 0 0 4px #ffd40088,0 0 24px #ffd400aa}.frps.lose{filter:brightness(.55)}
+.fdie{width:40px;height:40px;border-radius:9px;background:#fff;color:#141414;font-weight:900;font-size:24px;line-height:40px;text-align:center;box-shadow:0 3px 0 #0006}
+.fdie.roll{animation:froll .35s linear infinite}.fdie.roll:after{content:"🎲";font-size:22px}
+@keyframes froll{to{transform:rotate(360deg)}}
+.fvs{font-weight:900;color:#ffd400;font-size:16px}
+.frr{display:grid;justify-items:center;gap:3px}.frr small{font-size:10px;font-weight:800;color:#ffd400;letter-spacing:.1em}
+.fdie.mini{width:34px;height:34px;font-size:19px;line-height:34px;transition:all .35s}
+.fdie.pick{box-shadow:0 0 0 3px #ffd400,0 0 14px #ffd400;transform:scale(1.15)}.fdie.drop{opacity:.3;text-decoration:line-through;transform:scale(.85)}
+.fhand{position:absolute;left:160px;right:150px;bottom:6px;display:flex;justify-content:center;align-items:flex-end;z-index:3}
+.fhand.rps{gap:18px;bottom:14px}
+.fslot{position:relative;margin:0;padding:0;border:0;background:none;cursor:pointer;transition:transform .15s;font:inherit;transform:translateY(var(--y,0px)) rotate(var(--r,0deg));transform-origin:50% 50%}
+.fslot.on,.fslot.on:not(.idle):not(:disabled):hover{transform:translateY(calc(var(--y,0px) - 34px)) rotate(var(--r,0deg))} /* 浮起 18px，再往上卡高的 10%（約 16px） */
+.fhand.drawing .fslot:not(.fdraw){transition:none}
+.fdraw{z-index:4}
+.fslot:not(.idle):not(:disabled):hover{transform:translateY(calc(var(--y,0px) - 18px)) rotate(var(--r,0deg));z-index:7}
+.fslot:not(.idle):not(:disabled):hover .fcard{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px var(--gc)) drop-shadow(0 6px 8px #000b)}
+.fslot.on{z-index:6}
+ #fightStage.picking .fcenter{top:106px}#fightStage.picking .fcenter .fmsg{margin:0}#fightStage.picking .fcenter .fsub{margin:0}
+.fpick{position:absolute;left:150px;right:140px;bottom:206px;height:108px;display:flex;justify-content:center;align-items:flex-end;gap:6px;z-index:4;pointer-events:none}
+ #fightStage.nohover .fslot:hover{transform:translateY(var(--y,0px)) rotate(var(--r,0deg))!important}#fightStage.nohover .fpick .fslot:hover{transform:none!important}
+.fpick .fslot{transform:none;transform-origin:50% 50%}.fpick .fslot:hover{transform:translateY(-6px)}
+.fpick .fcard{width:76px;height:106px;--s:calc(76/458)}.fpick .ford{left:-6px;top:-8px}
+/* 選定或滑鼠移上去的牌升到最上層；但每張牌只有原本露出的那一段能點／觸發，避免蓋住右邊的牌 */
+button.fslot{pointer-events:none}.fhit{position:absolute;left:0;top:0;bottom:0;pointer-events:auto;z-index:7}
+.fslot.on .fcard{filter:drop-shadow(0 0 2px #ffd400) drop-shadow(0 0 8px #ffd400cc)}
+.finfo.empty{display:none}.finfo.revi{position:static;margin:6px auto 0;max-width:620px}
+.frev{padding:0;border:0;background:none;cursor:pointer;font:inherit;transition:transform .15s;border-radius:8px}
+.frev:hover{transform:translateY(-6px)}.frev:hover .fmic,.frev.on .fmic{box-shadow:0 0 0 2px #fff,0 0 10px 3px var(--fc)}.finfo.rpsi{bottom:166px}.fslot:disabled{cursor:not-allowed;opacity:1}.fslot:disabled .fcard::after{content:'';position:absolute;inset:0;background:#00000080;border-radius:8px;z-index:3}.fslot.idle{cursor:default}
+.ford{position:absolute;top:-9px;left:24px;z-index:2;width:22px;height:22px;border-radius:50%;background:#ffd400;color:#141414;font-weight:900;font-size:13px;line-height:22px;border:2px solid #141414;text-align:center}
+.fattr{display:inline-block;margin-left:6px;font-size:10px;font-weight:900;color:#141414;background:var(--gc);border-radius:4px;padding:0 5px;line-height:15px;vertical-align:1px}
+.finfo{position:absolute;left:130px;right:120px;bottom:178px;z-index:20;background:#000c;color:#eee;border-radius:8px;padding:4px 10px;font-size:11px;line-height:1.5;text-align:center}.finfo b{color:#ffd400}
+.freveal{display:grid;grid-template-columns:1fr 44px 1fr;gap:8px;align-items:center;background:linear-gradient(90deg,transparent,#000b 25%,#000b 75%,transparent);border-radius:10px;padding:6px 0;animation:pin .35s}
+#fightStage.ended .fcenter{width:760px}
+.fgrp.l{justify-items:end}.fgrp.r{justify-items:start}
+.fgrp .frow{display:grid;grid-template-columns:repeat(var(--cols,4),auto);gap:4px 6px}
+.fvs{text-align:center}
+.fgrp{display:grid;gap:4px}
+.frtag{font-size:12px;font-weight:900;color:#141414;border-radius:6px;padding:1px 12px;border:1.5px solid #141414}.frtag.atk{background:#ffd400}.frtag.def{background:#c8c8c8}.frow{display:flex;gap:3px}.flab{font-size:11px;font-weight:800;white-space:nowrap}.flab b{color:#ffd400;font-size:15px}
+#fightStage.ended .fhand{transform:translateY(150px);opacity:.4;transition:transform .3s}
+#fightStage.ended .fcenter{top:92px}
+.fcenter.anim{top:120px}.fcenter.anim .fmsg.big{margin-top:12px}
+.fnone{font-size:12px;color:#aaa}
+.fbud{position:absolute;left:12px;bottom:66px;width:96px;height:44px;background:#1b1622;border:2px solid #b9a6ff;border-radius:8px;color:#fff;display:flex;align-items:center;justify-content:center;gap:6px;transform:skewX(-10deg);z-index:3}
+.fbud{flex-wrap:wrap}.fbx{position:absolute;top:-16px;right:-4px;font-size:10px;font-weight:800;background:#2fbf5b;color:#fff;border-radius:999px;padding:1px 7px;transform:skewX(10deg);animation:pin .3s}
+.fbud small{font-size:10px;color:#cbbfe6}.fbud b{font-size:22px}
+.fpile{position:absolute;left:12px;bottom:8px;display:grid;gap:3px;z-index:3}.fpile span,.fpile button{font:inherit;font-size:11px;font-weight:700;color:#fff;background:#1b1622cc;border:1.5px solid #ffffff44;border-radius:6px;padding:2px 8px}
+.fpile button{cursor:pointer;background:#3a2f4a}
+.fside{position:absolute;left:12px;top:92px;display:grid;gap:8px;z-index:3}
+.fobs{position:absolute;left:84px;bottom:8px;z-index:3;width:48px;height:48px;border-radius:10px;background:#2a2036;border:2px solid #b9a6ff;color:#fff;cursor:pointer;display:grid;place-items:center;padding:0;font:inherit;min-height:0}
+.fobs span{font-size:20px;line-height:1}.fobs small{font-size:10px;font-weight:800;margin-top:-6px}
+.fobs{background:radial-gradient(circle,#2a2036 58%,transparent 60%),conic-gradient(#b9a6ff calc(var(--g)*360deg),#3a3348 0);border:2px solid #14111c}
+.fobs[aria-disabled=true]{cursor:default}.fobs[aria-disabled=true] span{filter:grayscale(.8) brightness(.7)}
+.fobs.full{border-color:#ffd400;box-shadow:0 0 12px #ffd40099}.fobs.full:hover{box-shadow:0 0 16px #ffd400}
+.fobs.on{background:#ffd400;color:#141414}
+.fgo{position:absolute;right:-26px;top:-10px;font-style:normal;font-weight:900;font-size:13px;color:#fff;background:#7a2a9a;padding:1px 6px;border-radius:4px;transform:skewX(-12deg);animation:fgo 1s ease-in-out infinite alternate}
+@keyframes fgo{to{transform:skewX(-12deg) scale(1.12)}}.obsfist{font-size:18px}
+/* 主角技能說明：畫面正中間 */
+#fightStage .ftip.obs{top:21%;bottom:auto;left:calc(50% - 170px);right:auto;width:340px;z-index:60;font-size:13px;padding:10px 14px;box-shadow:0 8px 24px #000c}.ftip .now{color:#ffd400}
+.ficn.peek{font-size:12px;font-weight:800;white-space:nowrap;width:auto;min-width:38px;padding:0 6px}.ficn[aria-pressed=true]{background:#ffd400;color:#141414}
+.ficn{width:38px;height:38px;border-radius:9px;background:#1b1622cc;border:2px solid #ffffff55;color:#fff;font-size:18px;cursor:pointer}
+.fact{position:absolute;right:12px;bottom:10px;display:grid;gap:6px;justify-items:end;z-index:3}
+.fbtn{font:inherit;font-weight:800;font-size:13px;color:#fff;background:#2a2036;border:2px solid #b9a6ff;border-radius:10px;padding:7px 14px;cursor:pointer}
+.fbtn.go{background:#ffd400;color:#141414;border-color:#141414;font-size:17px;padding:10px 22px;min-width:100px}
+.fbtn:disabled{opacity:.4;cursor:not-allowed}.fbtn.sm{font-size:11px;padding:4px 10px}
+.fbtn.hist{background:linear-gradient(90deg,#3b2a7a,#5a3fd6)}
+.fpanel{position:absolute;inset:0;z-index:80;background:#000b;display:grid;place-items:center}
+.fpbox{width:720px;max-height:350px;overflow:auto;background:#f6f4fa;color:#141414;border-radius:12px;padding:10px 14px;box-sizing:border-box}
+.fpbox.small{width:300px;display:grid;gap:10px;text-align:center}.fpbox h3{margin:0}.fpbox .fsub{color:#555;text-shadow:none}
+.fphead{display:flex;justify-content:space-between;align-items:center}
+.fstrip{display:flex;gap:4px;overflow-x:auto;padding:4px 0 8px}.fstrip>div{display:grid;justify-items:center;gap:2px;min-width:32px}
+.fstrip b{font-size:10px;color:#777}.fstrip i{font-style:normal;width:28px;height:24px;border-radius:6px;background:#e6e2ee;display:grid;place-items:center;font-size:15px}.fstrip i.w{background:#ffd400}.fstrip small{font-size:9px;color:#777}
+.flog{font-size:12px}
+/* ===== 使用者繪製的戰鬥介面 ===== */
+#fightStage .ftop,#fightStage .fround{display:none}
+.sk>*{position:absolute;box-sizing:border-box}.skimg{position:absolute;pointer-events:none;z-index:2}.skbot{z-index:1}
+.sk{position:absolute;inset:0;z-index:3;pointer-events:none}.sk button,.sk [data-act],.sk .skbud,.sk .skpile{pointer-events:auto}
+.skpor{z-index:1;overflow:hidden;background:#1d1626}.skpor img,.skpor .ftr{width:100%!important;height:100%!important;object-fit:cover;display:block}
+.skhp{z-index:1;background:#4a2366;overflow:hidden}.skhp i{position:absolute;right:0;top:0;bottom:0;background:#9b2335;transition:width .5s}
+.skhp.r i{right:auto;left:0;background:#0596e0}.skhp b{position:absolute;z-index:3;bottom:2px;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 0 #000,0 0 3px #000;left:18%}.skhp.r b{left:auto;right:18%}
+.skgauge{z-index:3;overflow:hidden}.skgauge i{position:absolute;right:0;top:0;bottom:0;background:#141118;transition:width .6s}
+.skname{z-index:3;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;text-shadow:0 1px 2px #000}.skname.r{justify-content:flex-end}
+.sknum{z-index:3;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.sktrait{z-index:3;background:none;border:0;color:#fff;font:inherit;font-size:12px;font-weight:700;text-align:left;padding:0;cursor:pointer;min-height:0}.sktrait.r{text-align:right}
+.skstage{z-index:3;border:0;background:url(../../art/UI/Battle/Battle_Tag_Stage.webp) 0 0/100% 100% no-repeat;color:#fff;font:inherit;font-size:12px;font-weight:700;text-align:left;padding:0 0 0 14px;cursor:pointer;min-height:0}
+#fightStage .skobs{z-index:4;left:auto;bottom:auto;border:0;border-radius:0;box-shadow:none!important;background:url(../../art/UI/Battle/Battle_Skill_Hex.webp) 0 0/100% 100% no-repeat;display:grid;place-items:center;padding:0;cursor:pointer;min-height:0;color:inherit}
+#fightStage .skobs span{font-size:22px;filter:none;color:#5a2a7a}#fightStage .skobs[aria-disabled=true] span{filter:grayscale(1) brightness(.6)}#fightStage .skobs.full span{animation:fgo 1s ease-in-out infinite alternate}
+#fightStage .skobs.on{background:url(../../art/UI/Battle/Battle_Skill_Hex.webp) 0 0/100% 100% no-repeat;filter:drop-shadow(0 0 6px #ffd400)}
+.skgo{z-index:3;cursor:pointer;opacity:0;transform-origin:5.24% 59.7%;transform:rotate(25deg);pointer-events:none!important}.skgo.show{opacity:1;transform:none;pointer-events:auto!important}
+/* 圓心＝技能六角形最右側尖角（設計座標 631,259.5，相對 GO 圖 401×113） */
+.skgo.show.pop{animation:goSwing .4s linear both;will-change:transform}
+/* 彈跳：轉過頭再回彈兩次後停住 */
+@keyframes goSwing{0%{transform:rotate(25deg);opacity:0;animation-timing-function:cubic-bezier(.3,.6,.6,1)}15%{opacity:1}50%{transform:rotate(-4deg);animation-timing-function:cubic-bezier(.4,0,.5,1)}68%{transform:rotate(1.8deg);animation-timing-function:cubic-bezier(.4,0,.5,1)}84%{transform:rotate(-.8deg);animation-timing-function:cubic-bezier(.4,0,.5,1)}100%{transform:rotate(0);opacity:1}}
+.skgo.back{animation:goBack .3s linear both;will-change:transform}
+/* 收起：先往上彈一下再轉回去 */
+@keyframes goBack{0%{transform:rotate(0);opacity:1;animation-timing-function:cubic-bezier(.3,.6,.6,1)}28%{transform:rotate(-3.5deg);animation-timing-function:cubic-bezier(.55,0,.8,.3)}80%{opacity:1}100%{transform:rotate(25deg);opacity:0}}
+.skround{z-index:3;display:flex;flex-direction:column;align-items:center;line-height:1;color:#141414}.skround small{font-size:7px;font-weight:900;letter-spacing:1px}.skround b{font-size:17px;font-weight:900}
+.skico,.sktag{z-index:3}
+/* 猜拳結果演出：中間猜拳卡往上淡出，上方猜拳結果由下往上淡入，Attack／Defend 原地翻牌 */
+.skico.new,.skdie.new{animation:skRise .45s ease-out both}.fdie.out{animation:rpsOut .45s ease-in forwards}@keyframes skRise{from{transform:translateY(60px);opacity:0}}
+.sktag.new{animation:skFlip .45s ease-out both;animation-delay:var(--td,0ms);backface-visibility:hidden}
+@keyframes skFlip{0%{transform:perspective(500px) rotateY(90deg);opacity:0}1%{opacity:1}60%{transform:perspective(500px) rotateY(-12deg)}100%{transform:perspective(500px) rotateY(0)}}
+#fightStage .frps.big.out{animation:rpsOut .45s ease-in forwards!important}.fvs.out{animation:rpsOut .45s ease-in forwards}
+@keyframes rpsOut{to{transform:translateY(-70px);opacity:0}}
+.skdie{z-index:3;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700;color:#141414}
+#fightStage .fpop{z-index:6;top:36px;left:240px}#fightStage .fpop.r{left:auto;right:240px}
+.skbonus{z-index:4;background:url(../../art/UI/Battle/Battle_Tag_Bonus.webp) 0 0/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;animation:pin .3s}.skbonus span{color:#fff;font-weight:900;font-size:16px;text-shadow:0 1px 0 #0006}
+#fightStage .skbud{left:auto;bottom:auto;border:0;border-radius:0;transform:none;background:url(../../art/UI/Battle/Battle_Budget_Frame.webp) 0 0/100% 100% no-repeat;z-index:3;display:block}
+.skbud b{position:absolute;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:700}
+#fightStage .skpile{left:auto;bottom:auto;display:block;background:url(../../art/UI/Battle/Battle_Pile_Deck.webp) 0 0/100% 100% no-repeat;z-index:3}#fightStage .skpile.dis{background-image:url(../../art/UI/Battle/Battle_Pile_Discard.webp)}
+.skpile b{position:absolute;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700}
+.skbtn{z-index:3;border:0;padding:0;cursor:pointer;background:0 0/100% 100% no-repeat;min-height:0}.skbtn.set{background-image:url(../../art/UI/Battle/Battle_Btn_Settings.webp)}.skbtn.hist{background-image:url(../../art/UI/Battle/Battle_Btn_History.webp)}
+.skbtn:hover,.skside button:hover{filter:drop-shadow(0 0 4px #b9a6ff)}
+.skside{z-index:3;padding:3px 3px 3px 5px}.skside button{width:100%;height:100%;border:0;border-radius:0;background:#000;color:#fff;font:inherit;font-size:11px;font-weight:700;cursor:pointer;clip-path:polygon(9% 4%,100% 0,100% 82%,93% 100%,0 96%,0 34%);min-height:0;padding:0}
+.skside .fmute{font-size:14px}.skside button[aria-pressed=true].peek{background:#ffd400;color:#141414}
+.skact{z-index:4;border:0;padding:0;cursor:pointer;background:url(../../art/UI/Battle/Battle_Btn_Action.webp) 0 0/100% 100% no-repeat;min-height:0}
+.skact span{position:absolute;left:22%;right:8%;top:14%;bottom:16%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:20px;letter-spacing:1px;text-shadow:0 1px 0 #0004}
+.skact span.long{font-size:15px;letter-spacing:0}.skact:not(:disabled):hover{filter:drop-shadow(0 0 6px #ffd400)}.skact:disabled{filter:grayscale(.85) brightness(.6);cursor:not-allowed}
+.skclear{z-index:4;border:0;padding:0;cursor:pointer;background:url(../../art/UI/Battle/Battle_Btn_Clear.webp) 0 0/100% 100% no-repeat;min-height:0}
+.skclear span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;padding-left:10%}.skclear:hover{filter:drop-shadow(0 0 4px #fff)}
+/* 猜拳卡：使用繪製的卡面 */
+.frps{border:0!important;background:none!important;box-shadow:none!important;width:92px;height:128px;border-radius:6px}
+.frps .rpsimg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 5px 8px #000a)}.frps>.face,.frps>small{display:none}
+.frps.on{filter:drop-shadow(0 0 6px #ffd400)}.fhand.rps .frps:hover{filter:drop-shadow(0 0 8px #b9a6ff)}
+.frps.big .face{display:block!important;position:absolute;inset:0}.frps.big .face .rpsimg{position:absolute;inset:0;width:100%;height:100%}
+.frps.big .back{display:flex!important;position:absolute;inset:0;align-items:center;justify-content:center;background:#141118;border:2px solid #fff;border-radius:6px;font-size:30px;font-weight:900;color:#fff}
+.frps.big:not(.flip) .back,.frps.big.done .back{display:none!important}.frps.big.flip .back{animation:fback .9s forwards}@keyframes fback{0%,45%{opacity:1}60%,100%{opacity:0}}#fightStage .frps.big.flip .face{animation:fflip2 .9s}@keyframes fflip2{0%,40%{opacity:0}55%,100%{opacity:1}}
+.frps.win{filter:drop-shadow(0 0 10px #ffd400)}
+#fightStage .ftut{top:112px}
+/* 進場動畫（--it 是已經過的時間，重繪時從同一個時間點接著播） */
+#fightStage.intro .sk:not(.skb),#fightStage.intro .skimg:not(.skbot){animation:inTop .55s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--it,0ms)}
+#fightStage.intro .skbot,#fightStage.intro .skb{animation:inBot .55s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--it,0ms)}
+#fightStage.intro .fstand{animation:inL .55s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--it,0ms) + 550ms)}
+#fightStage.intro .fmon{animation:inR .55s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--it,0ms) + 550ms)}
+#fightStage.intro .fhand.rps .frps{animation:inCard .4s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--it,0ms) + 1150ms)}
+#fightStage.intro .fhand.rps .frps:nth-child(2){animation-delay:calc(var(--it,0ms) + 1250ms)}#fightStage.intro .fhand.rps .frps:nth-child(3){animation-delay:calc(var(--it,0ms) + 1350ms)}
+#fightStage.intro .fcenter,#fightStage.intro .ftut{animation:inFade .3s both;animation-delay:calc(var(--it,0ms) + 1500ms)}
+#fightStage.intro{pointer-events:none}
+@keyframes inTop{from{transform:translateY(-110%)}}@keyframes inBot{from{transform:translateY(110%)}}
+@keyframes inL{from{transform:translateX(-120%);opacity:0}}@keyframes inR{from{transform:translateX(120%);opacity:0}}
+@keyframes inCard{from{transform:translateY(60px) scale(.8);opacity:0}}@keyframes inFade{from{opacity:0}}
+/* 擲出的猜拳卡：比例跟卡圖一致（459×641），動畫中不套陰影濾鏡，避免拉伸與殘影 */
+#fightStage .frps.big{width:70px;height:98px;filter:none;will-change:transform,opacity}
+#fightStage .frps.big .rpsimg{filter:none}
+#fightStage .frps.big .back{width:auto;height:auto;box-sizing:border-box;border-radius:5px;border:2px solid #fff;box-shadow:inset 0 0 0 2px #000;background:#0d0b10;font-size:28px}
+#fightStage .frps.big.win{filter:drop-shadow(0 0 8px #ffd400)}
+
+/* 被動技能說明框 */
+.ftip.sktip{right:auto;width:230px;z-index:60}.ftip.sktip[style*="right:"]{left:auto}
+.sktrait.on,.skstage.on{filter:brightness(1.25) drop-shadow(0 0 4px #ffd400)}
+/* 主角技能說明框 */
+#fightStage .ftip.hsk{font-size:14px;background:#14111c;animation:none}#fightStage .ftip.hsk.pop{animation:pin .2s}#fightStage .ftip.hsk b{font-size:17px}#fightStage .ftip.hsk p{margin:4px 0 6px}
+.ftip.hsk .hfoot{display:flex;align-items:center;justify-content:space-between;gap:10px}.ftip.hsk .hfoot small{color:#b9a6ff;font-size:12px}
+.ftip.hsk .hcast{font:inherit;font-weight:900;font-size:15px;padding:5px 18px;border:0;border-radius:8px;background:#ffd400;color:#141414;cursor:pointer;box-shadow:0 3px 0 #a88a00}
+.ftip.hsk .hcast:disabled{background:#555;color:#999;box-shadow:none;cursor:default}
+.ftip.hsk .hleft{font-weight:900;color:#ffd400}.ftip.hsk[data-act]{cursor:pointer}.ftip.hsk .obsfist{font-size:20px}
+/* 骰子圖（使用者提供）：擲骰時播放 6 格連續圖，結果顯示點數面 */
+#fightStage .fdie.img{width:46px;height:46px;border-radius:0;background:transparent center/contain no-repeat;box-shadow:none;font-size:0;filter:drop-shadow(0 3px 3px #0008)}
+#fightStage .fdie.img.roll{background-image:url(../../art/UI/Battle/Battle_Dice_Roll.webp);background-size:276px 46px;background-position:0 0;animation:dieRoll .15s steps(6) infinite}
+#fightStage .fdie.img.roll:after{content:none}
+@keyframes dieRoll{to{background-position:-276px 0}}
+#fightStage .fdie.img.mini{width:38px;height:38px}
+#fightStage .fdie.img.out{animation:rpsOut .45s ease-in forwards}
