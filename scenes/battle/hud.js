@@ -13,6 +13,9 @@ function fxStanceHTML(){return '';const r=G.rep;if(!r||!r.roll||G.phase==='CHOOS
 const SK=844/2561,UIB='art/UI/Battle/Battle_';
 const Q=(x,y,w,h)=>`left:${(x*SK).toFixed(1)}px;top:${(y*SK).toFixed(1)}px;width:${(w*SK).toFixed(1)}px;height:${(h*SK).toFixed(1)}px`;
 /* 猜拳結果演出：骰子在中間轉 → 猜拳卡翻開，骰子換成擲骰結果 → 猜拳卡與點數往上淡出，上方猜拳結果與點數由下往上淡入 → Attack／Defend 原地翻牌 */
+/* 骰子圖：擲骰連續圖 Battle_Dice_Roll（6 格橫排）與點數面 Battle_Dice_1~6 */
+const DIE_FACE=n=>`background-image:url('${UIB}Dice_${n}.webp')`;
+[UIB+'Dice_Roll.webp',...[1,2,3,4,5,6].map(n=>`${UIB}Dice_${n}.webp`)].forEach(u=>{const im=new Image();im.src=u;});
 const TAG_FLIP=450,GO_MS=400,GO_OUT=300,GO_DELAY=600;
 const RPS_IMG={atk:'Scissors',grb:'Paper',def:'Rock'};
 const two=n=>String(n).padStart(2,'0');
@@ -89,9 +92,9 @@ function fxCenter(){const g=G,r=g.rep,ph=g.phase,tut=fxTut();let h='';
   else if(F.anim){const res=F.anim==='result'||F.anim==='out'||F.anim==='tie',rrs=F.anim==='rr1'||F.anim==='rr2';
     const card=(i)=>`<div class="frps big${res||rrs?' done':''}${F.anim==='out'?' out':''} ${res&&r.winner===i?'win':''} ${res&&r.winner===1-i?'lose':''} ${i?'flip':''}"><span class="back">?</span><span class="face"><img class="rpsimg" src="${UIB}RPS_${RPS_IMG[r.roll[i].stance]}.webp" alt="${TYPES[r.roll[i].stance].name}"></span></div>`;
     const die=i=>{const x=r.roll[i];
-      if(rrs&&x.rr){const hi=x.rr[0]>=x.rr[1]?0:1;return `<div class="frr"><small>重擲</small>${x.rr.map((v,k)=>`<div class="fdie mini${F.anim==='rr2'?(k===hi?' pick':' drop'):''}">${v}</div>`).join('')}</div>`;}
-      if(rrs)return `<div class="fdie">${x.die}</div>`;
-      return F.anim==='throw'?'<div class="fdie roll"></div>':`<div class="fdie${F.anim==='out'?' out':''}">${x.die}</div>`;};/* 出拳時骰子轉；翻牌後直接顯示擲骰結果（卡牌效果只加在左下角行動點數） *//* 骰子在中間轉，數字在上方點數框從 1 跑到骰到的數字 */
+      if(rrs&&x.rr){const hi=x.rr[0]>=x.rr[1]?0:1;return `<div class="frr"><small>重擲</small>${x.rr.map((v,k)=>`<div class="fdie img mini${F.anim==='rr2'?(k===hi?' pick':' drop'):''}" style="${DIE_FACE(v)}" aria-label="${v} 點"></div>`).join('')}</div>`;}
+      if(rrs)return `<div class="fdie img" style="${DIE_FACE(x.die)}" aria-label="${x.die} 點"></div>`;
+      return F.anim==='throw'?'<div class="fdie img roll" aria-label="擲骰中"></div>':`<div class="fdie img${F.anim==='out'?' out':''}" style="${DIE_FACE(x.die)}" aria-label="${x.die} 點"></div>`;};/* 出拳時播放擲骰連續圖；翻牌後換成點數面（卡牌效果只加在左下角行動點數） */
     h=(F.anim==='tie'?'':`<div class="fthrow">${card(0)}${die(0)}<span class="fvs${F.anim==='out'?' out':''}">VS</span>${die(1)}${card(1)}</div>`)+
       (res?`<p class="fmsg big">${r.winner==null?'平手！雙方都不能出牌':r.winner===0?(r.reason==='stance'?'克制！赤羽進攻':'比點勝！赤羽進攻'):(r.reason==='stance'?'被克制！赤羽防守':'比點輸！赤羽防守')}</p>`:'');}
   else if(ph==='PLAY'&&r.winner===0){const ev=evalPlay(g,0,seq);

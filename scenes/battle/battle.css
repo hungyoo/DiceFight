@@ -222,3 +222,10 @@ button.fslot{pointer-events:none}.fhit{position:absolute;left:0;top:0;bottom:0;p
 .ftip.hsk .hcast{font:inherit;font-weight:900;font-size:15px;padding:5px 18px;border:0;border-radius:8px;background:#ffd400;color:#141414;cursor:pointer;box-shadow:0 3px 0 #a88a00}
 .ftip.hsk .hcast:disabled{background:#555;color:#999;box-shadow:none;cursor:default}
 .ftip.hsk .hleft{font-weight:900;color:#ffd400}.ftip.hsk[data-act]{cursor:pointer}.ftip.hsk .obsfist{font-size:20px}
+/* 骰子圖（使用者提供）：擲骰時播放 6 格連續圖，結果顯示點數面 */
+#fightStage .fdie.img{width:46px;height:46px;border-radius:0;background:transparent center/contain no-repeat;box-shadow:none;font-size:0;filter:drop-shadow(0 3px 3px #0008)}
+#fightStage .fdie.img.roll{background-image:url(../../art/UI/Battle/Battle_Dice_Roll.webp);background-size:276px 46px;background-position:0 0;animation:dieRoll .36s steps(6) infinite}
+#fightStage .fdie.img.roll:after{content:none}
+@keyframes dieRoll{to{background-position:-276px 0}}
+#fightStage .fdie.img.mini{width:38px;height:38px}
+#fightStage .fdie.img.out{animation:rpsOut .45s ease-in forwards}
