@@ -3,7 +3,7 @@
 /* 冒險路線：起點 → 第一層二選一 → 第二層二選一 → 魔王 */
 const ADV_MAP=[[{id:'a1',m:'m_golem'},{id:'a2',m:'m_hound'}],[{id:'b1',m:'m_ghost'},{id:'b2',m:'m_guard'}],[{id:'c1',m:'m_boss'}]];
 const ADV={HP:50,HEAL_AFTER_WIN:20};
-const poseImg=(S,pose)=>`art/Character/${S.code}/${S.code}_${S.poses.includes(pose)?pose:'普通'}.webp`;
+const poseImg=(S,pose)=>`art/Character/${S.code}/${S.code}_${S.poses.includes(pose)?pose:'普通'}.${S.ext||'webp'}`;
 /* 怪物圖：art/Monster/<代號>/…；影觸依回合顯示分裂（出 ✌️）或聚合（出 ✊），魔王 HP 2/3 以下換第二階段 */
 const MON_ART={m_cloud:()=>'art/Monster/Shade01/Shade01.webp',
   m_shade:g=>`art/Monster/Shade02/Shade02_${!g||g.round%2===1?'分裂':'聚合'}形態.webp`,
