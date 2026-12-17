@@ -13,7 +13,7 @@ function fxStanceHTML(){return '';const r=G.rep;if(!r||!r.roll||G.phase==='CHOOS
 const SK=844/2561,UIB='art/UI/Battle/Battle_';
 const Q=(x,y,w,h)=>`left:${(x*SK).toFixed(1)}px;top:${(y*SK).toFixed(1)}px;width:${(w*SK).toFixed(1)}px;height:${(h*SK).toFixed(1)}px`;
 /* 猜拳結果演出：骰子在中間轉 → 猜拳卡翻開，骰子換成擲骰結果 → 猜拳卡與點數往上淡出，上方猜拳結果與點數由下往上淡入 → Attack／Defend 原地翻牌 */
-const TAG_FLIP=450,GO_MS=750,GO_DELAY=600;
+const TAG_FLIP=450,GO_MS=750,GO_OUT=500,GO_DELAY=600;
 const RPS_IMG={atk:'Scissors',grb:'Paper',def:'Rock'};
 const two=n=>String(n).padStart(2,'0');
 function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story,r=G.rep;
@@ -24,9 +24,11 @@ function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story,r=G.rep;
   const ico=(i,box)=>known?`<img class="skico${fresh?' new':''}" src="${UIB}Stance_${RPS_IMG[r.roll[i].stance]}.webp" alt="${TYPES[r.roll[i].stance].name}" style="${box}">`:'';
   const tag=(i,box)=>known&&r.winner!=null?`<img class="sktag${fresh?' new':''}" src="${UIB}Tag_${r.winner===i?'Attack':'Defend'}.webp" alt="${r.winner===i?'攻擊':'防守'}" style="${box};--td:250ms">`:'';
   const g=F.obsG/OBS_MAX,full=F.obsG>=OBS_MAX&&F.obsOn!==G.round,canObs=G.phase==='CHOOSE'&&F.obsG>=OBS_MAX&&!F.anim;
-  /* GO 標籤：關卡開始（上方底板降下後）與計量表回滿時，以六角形右側尖角為圓心旋轉出現 */
-  if(full&&!F.goOn){F.goOn=true;F.goT=F.intro?F.intro+GO_DELAY:performance.now();}if(!full)F.goOn=false;
-  const goE=performance.now()-(F.goT||0),goPop=full&&!FAST&&goE<GO_MS+80?` pop" style="animation-delay:${Math.round(-goE)}ms;`:'" style="';
+  /* GO 標籤：關卡開始（上方底板降下後）與計量表回滿時，以六角形右側尖角為圓心由下往上旋轉出現；用掉時反方向轉回去 */
+  if(full&&!F.goOn){F.goOn=true;F.goT=F.intro?F.intro+GO_DELAY:performance.now();}
+  if(!full&&F.goOn){F.goOn=false;F.goHT=performance.now();}/* 用掉時反方向轉回去收起 */
+  const goE=performance.now()-(F.goT||0),goHE=performance.now()-(F.goHT||-1e9);
+  const goPop=FAST?'" style="':full&&goE<GO_MS+80?` pop" style="animation-delay:${Math.round(-goE)}ms;`:!full&&goHE<GO_OUT+80?` back" style="animation-delay:${Math.round(-goHE)}ms;`:'" style="';
   return `<div class="sk">
     <div class="skpor" style="${Q(31,34,225,196)}"><img src="${RW_HEAD}" alt="赤羽"></div>
     <div class="skpor r" style="${Q(2312,52,226,196)}">${monsterArt(m.char,false)}</div>
