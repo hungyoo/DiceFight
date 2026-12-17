@@ -8,6 +8,8 @@ const lineOf=i=>{const r=SL()[i];return r&&{id:r[0],scene:r[1],bg:r[2],who:r[3],
 const BG_KEY={'日常街道（傍晚）':'street','街道轉角（傍晚）':'corner','未知空間':'unknown','黑暗虛無空間':'void','黑暗虛無空間深處':'deep','未知空間／出口':'exit'};
 /* 場景背景圖（使用者繪製）：沒有圖的場景沿用程式畫的背景 */
 const STORY_BG_IMG={street:'Street',corner:'Corner',unknown:'Unknown',void:'Void',deep:'Void',exit:'Exit'};/* 深處與虛無空間共用紫色街道 */
+/* 目前這一幕的背景圖網址（戰鬥畫面也用這張） */
+function storyBgUrl(){const L=lineOf(story.i),k=L&&(BG_KEY[L.bg]||'void');return k&&STORY_BG_IMG[k]?`art/UI/Story/Story_BG_${STORY_BG_IMG[k]}.webp`:null;}
 function bgHTML(name){const k=BG_KEY[name]||'void';
   if(STORY_BG_IMG[k])return `<div class="bg bg-${k} bg-img" style="background-image:url('art/UI/Story/Story_BG_${STORY_BG_IMG[k]}.webp')"></div>`;
   const city=`<svg class="city" viewBox="0 0 844 180" preserveAspectRatio="none"><path fill="#1a1320" d="M0 180V70h60V40h50v60h40V20h70v80h30V60h60v40h50V30h80v90h40V50h60v70h50V10h70v110h40V60h60v120Z"/><g fill="#ffd27a" opacity=".7"><rect x="180" y="40" width="8" height="10"/><rect x="200" y="60" width="8" height="10"/><rect x="420" y="50" width="8" height="10"/><rect x="440" y="70" width="8" height="10"/><rect x="700" y="30" width="8" height="10"/><rect x="720" y="60" width="8" height="10"/></g></svg>`;

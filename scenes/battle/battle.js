@@ -1,6 +1,8 @@
 /* DICE FIGHT 戰鬥場景：戰鬥流程：開戰、猜拳、出牌、結算、回合切換，以及畫面總繪製 renderFight */
 /* ====== 橫式戰鬥畫面（劇情戰鬥用）：第一階段猜拳 → 第二階段技能卡 ====== */
-const BATTLE_BG=null; /* 例：'art/Background/Battle_Void.webp' */
+/* 戰鬥背景：劇情戰鬥沿用進入戰鬥前那一幕的場景背景（storyBgUrl），沒有時用預設深色 */
+const BATTLE_BG=null;
+const battleBg=()=>(G&&G.story&&typeof storyBgUrl==='function'&&storyBgUrl())||BATTLE_BG;
 const RPS_ORDER=['atk','grb','def'];
 let F={sel:null,anim:null,peek:false,panel:null,info:null,aiPick:null,timer:null};
 const fxWait=(ms,f)=>{clearTimeout(F.timer);F.timer=setTimeout(f,FAST?0:ms);};
@@ -80,7 +82,7 @@ function renderFight(){if(!G||!$('#fightStage'))return;
   const st=$('#fightStage');st.classList.toggle('ended',(G.phase==='ROUND_END'&&!(G.rep&&G.rep.winner==null))||G.phase==='GAME_OVER'); /* 平手沒有結算卡，手牌留在原位 */
   st.classList.toggle('intro',!!F.intro);if(F.intro)st.style.setProperty('--it',-Math.round(performance.now()-F.intro)+'ms');st.classList.toggle('kofade',!!F.ko);st.classList.toggle('picking',!F.anim&&!F.draw&&!!G.rep&&((G.phase==='PLAY'&&G.rep.winner===0)||(G.phase==='BLOCK'&&G.rep.winner===1)));if(F.ko)st.style.setProperty('--kd',-Math.round(performance.now()-F.ko.t)+'ms');
   const flip={};if(!F.draw)st.querySelectorAll('[data-fk]').forEach(e=>{const b=e.getBoundingClientRect();flip[e.dataset.fk]={x:b.left+b.width/2,y:b.top+b.height/2,w:e.offsetWidth};});
-  $('#fightStage').innerHTML=`<div class="fbg"${BATTLE_BG?` style="background-image:url('${BATTLE_BG}')"`:''}></div>${fxStand()}<img class="skimg skbot" src="${UIB}Frame_Bottom.webp" alt="" style="${Q(0,924,2561,513)}">${fxTop()}${fxCenter()}${fxHand()}${fxButtons()}${fxPanel()}${fxKoHTML()}`;
+  $('#fightStage').innerHTML=`<div class="fbg"${battleBg()?` style="background-image:url('${battleBg()}')"`:''}></div>${fxStand()}<img class="skimg skbot" src="${UIB}Frame_Bottom.webp" alt="" style="${Q(0,924,2561,513)}">${fxTop()}${fxCenter()}${fxHand()}${fxButtons()}${fxPanel()}${fxKoHTML()}`;
   if(G.rep&&G.rep.winner!=null&&!F.anim&&G.phase!=='CHOOSE')F.roleRound=G.round;
   /* 抽牌動畫：算出牌庫到每張新牌位置的水平距離 */
   if(F.draw)fxDealAnim(st);
