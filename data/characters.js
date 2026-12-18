@@ -12,8 +12,8 @@ const MONSTERS=[
  {id:'m_hound',name:'裂隙獵犬',color:'#b8371f',cls:'怪物',trait:'獵犬步調',desc:'大多依序出 ✌️ → ✋ → ✊，不斷循環',hp:24,habit:'cycle',deck:{k01:3,k04:3,k05:3,k07:3,k06:2,k11:1,k02:2}},
  {id:'m_ghost',name:'鏡面幽靈',color:'#6b5bd6',cls:'怪物',trait:'鏡像',desc:'常常模仿你上一回合出的拳',hp:26,habit:'mirror',deck:{k01:3,k02:3,k03:2,k05:3,k06:3,k10:2}},
  {id:'m_guard',name:'無面守衛',color:'#3b4a5a',cls:'菁英',trait:'鐵壁守勢',desc:'擁有「鐵壁」（減傷 +3）；HP 剩一半以下時只出 ✊',hp:36,habit:'guard',as:'gou',deck:{k02:3,k05:2,k08:3,k09:2,k12:2,k06:3,k04:2}},
- {id:'m_cloud',name:'黑雲魔物',color:'#2b2733',cls:'怪物',trait:'翻湧',desc:'大多出 ✊（約 80%），偶爾亂出',hp:20,habit:'rock80',deck:{k01:4,k02:4,k03:4,k08:3}},
- {id:'m_shade',name:'影觸',color:'#3a2f4a',cls:'怪物',trait:'分裂與聚合',desc:'每回合交替：分裂時出 ✌️、聚合時出 ✊（約 80% 照規律）',hp:26,habit:'alt',deck:{k04:3,k05:3,k07:3,k06:3,k01:2,k02:2}},
+ {id:'m_cloud',name:'黑雲魔物',color:'#2b2733',cls:'怪物',trait:'堅定',desc:'有 90% 機率出 ✊',hp:20,habit:'rock90',deck:{k01:4,k02:4,k03:4,k08:3}},
+ {id:'m_shade',name:'影觸',color:'#3a2f4a',cls:'怪物',trait:'分裂/聚合',desc:'每回合交替：分裂時出 ✌️、聚合時出 ✊（約 80% 照規律）',hp:26,habit:'alt',deck:{k04:3,k05:3,k07:3,k06:3,k01:2,k02:2}},
  {id:'m_lord',name:'黑暗魔王',color:'#14111a',cls:'魔王',trait:'層疊之軀',desc:'減傷時合計 +3；HP 剩 2/3 以下時，改出能克制你上一回合的拳',hp:48,habit:'lord',as:'gou',deck:{k01:2,k03:2,k05:3,k07:2,k08:2,k09:2,k10:2,k12:2,k06:2}},
  {id:'m_boss',name:'崩壞的自己',color:'#1d1d24',cls:'魔王',trait:'崩壞',desc:'使用你的異我的特性；HP 剩一半以下時會讀你的手牌出拳',hp:46,habit:'boss',deck:{k01:3,k03:2,k04:2,k05:3,k07:3,k09:2,k10:2,k11:1,k12:1,k08:2}}];
 const OBS_TEXT={m_cloud:'大多出 ✊（約 80%），偶爾亂出。',m_shade:'每回合交替：分裂時出 ✌️、聚合時出 ✊（約 80% 照規律）。',m_lord:'HP 在 2/3 以上時隨機出拳；降到 2/3 以下後，改出能克制你上一回合的拳。'};

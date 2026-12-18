@@ -123,15 +123,19 @@
 .vsbox.r{background-image:url(../../art/UI/Story/VS_BoxR.webp);animation:vsInR .45s .05s cubic-bezier(.2,.8,.3,1) both}
 .vsname{font-size:17px;font-weight:900;color:#8b3ab0;line-height:23px;white-space:nowrap;display:flex;align-items:baseline;gap:10px}
 .vsname small{font-size:10px;font-weight:700;color:#6b5a7a}
-.vstag{display:grid;place-items:center;font-weight:900;color:#fff;font-size:12px;letter-spacing:.06em;--tc:#111}
+.vstag{display:grid;place-items:center;font-weight:400;color:#fff;font-size:12px;letter-spacing:.06em;--tc:#111;--ts:.834}
 /* 技能框（使用者繪製）：內底依類型上色，外框圖疊在上面 */
 .vstag:before{content:"";position:absolute;inset:0;background:var(--tc);clip-path:polygon(3.4% 90.1%,78.9% 90.1%,91.1% 66.7%,93.7% 16%,7.6% 16%)}
 .vstag:after{content:"";position:absolute;inset:0;background:url(../../art/UI/Story/VS_SkillFrame.webp) 0 0/100% 100% no-repeat}
-.vstag b{position:relative;z-index:1;transform:translate(-4px,1px)}
-.vstag.red{--tc:#a3203a}.vstag.green{--tc:#3faa2c}.vstag.sk{--tc:#111;font-size:11px;cursor:help}
+/* 標籤字：不用粗體；比原本小 2 級（特性 12→10px、輔助技能 11→9px），用縮放做，避開瀏覽器最小字級 12px */
+.vstag b{position:relative;z-index:1;transform:translate(-4px,1px) scale(var(--ts))}.vstag>b{font-weight:400;white-space:nowrap}
+.vstag.red{--tc:#a3203a}.vstag.green{--tc:#3faa2c}.vstag.vsk{--tc:#111;--ts:.75;cursor:help}
+/* 輔助技能說明：滑鼠移到技能框上（或點選取得焦點）時在上方顯示，移開就收起 */
+.vstip{display:none;position:absolute;left:0;bottom:calc(100% + 4px);z-index:20;width:200px;background:#14111cf2;border:2px solid #b9a6ff;border-radius:8px;padding:6px 9px;font-size:11px;line-height:1.5;font-weight:600;font-style:normal;color:#eee;letter-spacing:0;text-align:left;pointer-events:none}
+.vstip b{display:block;color:#ffd400;transform:none;margin-bottom:2px}
+.vstag.vsk:hover,.vstag.vsk:focus{z-index:20;outline:none}.vstag.vsk:hover .vstip,.vstag.vsk:focus .vstip{display:block}
 .vsdesc{margin:0;font-size:11.5px;line-height:1.55;color:#1d1726;font-weight:700}
-.vsdesc em{display:block;margin-top:5px;font-style:normal;font-weight:600;color:#6b3fa0;font-size:11px}
-.vsdesc.r{padding-left:6px}
+.vsdesc.r{padding-left:0}
 .vsemblem{animation:vsPop .5s .15s cubic-bezier(.3,1.6,.5,1) both;pointer-events:none}
 .vsgo{border:0;padding:0;cursor:pointer;background:url(../../art/UI/Story/VS_Start.webp) 0 0/100% 100% no-repeat;animation:vsPop .45s .3s cubic-bezier(.3,1.6,.5,1) both;transition:transform .12s}
 .vsgo span{display:block;font-size:22px;font-weight:900;color:#fff;letter-spacing:.12em;text-shadow:0 2px 0 #b07a00;transform:translate(-2px,1px)}
@@ -150,10 +154,12 @@
 .wbar1{font-size:20px;color:#fff;line-height:30px}
 .wbar2{font-size:19px;color:#fff;line-height:30px;letter-spacing:.04em}.wbar2 span{margin-left:14px;color:#6f6bff}
 .wpick{font-size:17px;color:#1d1726;line-height:26px}
-.wcard{padding:16px 9px 12px;border:0;cursor:pointer;background:url(../../art/UI/Story/Win_Card.webp) 0 0/100% 100% no-repeat;display:flex;flex-direction:column;gap:5px;text-align:left;color:#1d1726;font:inherit;transition:transform .15s,filter .15s}.winx.anim .wcard{animation:vsPop .35s cubic-bezier(.3,1.5,.5,1) both}
-.wcard b{font-size:13px;font-weight:900;text-align:center;border-bottom:1.5px solid #1d172622;padding-bottom:4px;color:#6b3fa0}
-.wcard span{font-size:10px;line-height:1.5;font-weight:600}
-.wcard small{margin-top:auto;font-size:8px;color:#8a7a99;margin-bottom:6px}
+.wcard{padding:0;overflow:hidden;border:0;cursor:pointer;background:url(../../art/UI/Story/Win_Card.webp) 0 0/100% 100% no-repeat;text-align:left;color:#1d1726;font:inherit;transition:transform .15s,filter .15s}.winx.anim .wcard{animation:vsPop .35s cubic-bezier(.3,1.5,.5,1) both}
+/* 內層用 2 倍字級排版再縮成一半：避開瀏覽器最小字級（中文版 Chrome 12px）把小字撐大而破圖 */
+.wci{position:absolute;left:0;top:0;width:200%;height:200%;transform:scale(.5);transform-origin:0 0;box-sizing:border-box;padding:30px 18px 28px;display:flex;flex-direction:column;gap:8px;font-style:normal}
+.wcard b{font-size:24px;font-weight:900;text-align:center;border-bottom:3px solid #1d172622;padding-bottom:8px;color:#6b3fa0}
+.wcard span{font-size:19px;line-height:1.45;font-weight:600}
+.wcard small{margin-top:auto;font-size:15px;color:#8a7a99;margin-bottom:12px;white-space:nowrap}
 .wcard:hover{transform:translateY(-4px)}
 .wcard.on{transform:translateY(-6px);filter:drop-shadow(0 0 3px #ffd400) drop-shadow(0 0 3px #ffd400)}
 .wgo:disabled{filter:grayscale(1) brightness(.75);cursor:default}.wgo:disabled:hover{transform:none}

@@ -42,7 +42,7 @@ function fxTop(){const p=G.P[0],m=G.P[1],mc=CHAR[m.char],R=story,r=G.rep;
     <span class="sknum" title="基礎攻擊" style="${Q(812,40,72,60)}">${two(baseAtk(p))}</span><span class="sknum" title="基礎防禦" style="${Q(916,40,72,60)}">${two(baseDef(p))}</span>
     <span class="sknum" title="基礎攻擊" style="${Q(1648,42,72,60)}">${two(baseAtk(m))}</span><span class="sknum" title="基礎防禦" style="${Q(1753,42,72,60)}">${two(baseDef(m))}</span>
     <button class="sktrait${F.tip==='me'?' on':''}" data-act="fxTip" data-k="me" style="${Q(262,208,190,54)}">豪腕</button>
-    ${mc.id==='m_cloud'?'':`<button class="sktrait r${F.tip==='mon'?' on':''}" data-act="fxTip" data-k="mon" style="${Q(2130,210,165,54)}">${esc(mc.trait)}</button>`}
+    <button class="sktrait r${F.tip==='mon'?' on':''}" data-act="fxTip" data-k="mon" style="${Q(2130,210,165,54)}">${esc(mc.trait)}</button>
     ${R?R.owned.map((k,j)=>`<button class="skstage${F.tip===k?' on':''}" data-act="fxTip" data-k="${k}" style="${Q(0,282+j*74,265,81)}">${esc(SKILL[k].name)}</button>`).join(''):''}
     <button class="fobs skobs${full?' full':''}${heroActive(G)?' on':''}" data-act="fxObs" ${canObs||heroActive(G)?'':'aria-disabled="true"'} aria-label="主角技能：${HERO.name}（點一下看說明）" style="${Q(450,195,181,129)}"><span>${HERO.icon}</span></button>
     <img class="skgo${full?' show':''}${goPop}${Q(610,192,401,113)}" src="${UIB}Skill_Go.webp" alt="" data-act="fxObs">

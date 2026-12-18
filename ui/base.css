@@ -2,13 +2,14 @@
 /* VOICE: 街機格鬥遊戲，熱血、清楚、可讀
    IDEA: 一台格鬥遊戲機台的對戰畫面：紅方 vs 藍方，中央是擲骰擂台
    PICTURE: 首頁雙色斜切對峙海報＋巨大骰子；戰鬥中擂台本身就是畫面
-   COLOUR and TYPE: 紅 #e02434 / 藍 #1f5fd6 / 黃 #ffcc00 強調；Anton + Noto Sans TC 900
+   COLOUR and TYPE: 紅 #e02434 / 藍 #1f5fd6 / 黃 #ffcc00 強調；介面字體一律 Noto Sans TC（標題 900）
    LAYOUT: 上方 HP 條，中央三欄擂台，下方手牌；600px 以下改為直排 */
 :root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#111317);--ink:light-dark(#141414,#f0f0ec);--mute:light-dark(#5c5f66,#a3a7b0);--panel:light-dark(#ffffff,#1b1e25);--line:light-dark(#14141422,#ffffff22);--p1:#e02434;--p2:#1f5fd6;--acc:#ffcc00;--atk:#e8492b;--grb:#d99a06;--def:#5d7088}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Anton,"Noto Sans TC",sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+input,select,textarea{font-family:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Sans TC",sans-serif;font-weight:900;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
 h2{font-size:clamp(28px,4vw,40px)}h3{font-size:22px}
 .band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
 button{font:700 16px "Noto Sans TC",sans-serif;min-height:44px;padding:0 20px;border-radius:10px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
@@ -31,7 +32,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid v
 .advmap line{stroke:#c9c4b8;stroke-width:5;stroke-dasharray:10 8}.advmap line.on{stroke:#141414;stroke-dasharray:none}
 .advmap .node circle{fill:#fff;stroke:#141414;stroke-width:4}.advmap .node.lock{opacity:.4}.advmap .node.done circle{fill:#e8e4da}
 .advmap .node.avail{cursor:pointer}.advmap .node.avail circle{fill:#fff6c2;stroke-width:5;animation:pulse 1.4s ease-in-out infinite}.advmap .node.sel circle{fill:#ffd400}
-.advmap text{font:700 15px system-ui,sans-serif;text-anchor:middle;fill:#141414}.advmap .ck{font-size:22px;fill:#14946b}.advmap .st{font-size:16px}
+.advmap text{font:700 15px "Noto Sans TC",sans-serif;text-anchor:middle;fill:#141414}.advmap .ck{font-size:22px;fill:#14946b}.advmap .st{font-size:16px}
 @keyframes pulse{50%{stroke-width:8}}
 .advinfo{margin-top:10px;background:var(--panel);border:2px solid var(--ink);border-radius:14px;padding:12px 14px}.advinfo .ftr{width:80px;height:107px}
 .advsk{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:8px 0}.advsk button small{display:block;font-size:11px;font-weight:400}

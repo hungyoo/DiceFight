@@ -13,7 +13,7 @@ function storyBgUrl(){const L=lineOf(story.i),k=L&&(BG_KEY[L.bg]||'void');return
 /* ===== 對戰前畫面（使用者繪製，設計座標 2561×1441） ===== */
 const VQ=(x,y,w,h)=>{const k=844/2561;return `left:${(x*k).toFixed(1)}px;top:${(y*k).toFixed(1)}px;width:${(w*k).toFixed(1)}px;height:${(h*k).toFixed(1)}px`;};
 function vsHTML(mid,n,m){const A=CHAR.akabane,bg=storyBgUrl(),V='art/UI/Story/';
-  const skills=story.owned.slice(0,4).map((k,j)=>`<span class="vstag sk" style="${VQ(112+j*228,1262,222,76)}" title="${esc(SKILL[k].desc)}"><b>${esc(SKILL[k].name)}</b></span>`).join('');
+  const skills=story.owned.slice(0,4).map((k,j)=>`<span class="vstag vsk" style="${VQ(112+j*228,1262,222,76)}" tabindex="0"><b>${esc(SKILL[k].name)}</b><i class="vstip"><b>輔助技能「${esc(SKILL[k].name)}」</b>${esc(SKILL[k].desc)}（本關持續生效）</i></span>`).join('');
   return `<div class="vsx" role="dialog" aria-label="對戰前：赤羽 對 ${esc(m.name)}">
   <div class="vsbg"${bg?` style="background-image:url('${bg}')"`:''}></div>
   <img class="vspor" src="art/Character/RedWind/RedWind_普通.webp" alt="赤羽" style="${VQ(80,150,1000,1360)}">
@@ -23,11 +23,11 @@ function vsHTML(mid,n,m){const A=CHAR.akabane,bg=storyBgUrl(),V='art/UI/Story/';
   <div class="vsbox r" style="${VQ(1290,919,1201,421)}"></div>
   <b class="vsname l" style="${VQ(140,985,700,70)}">${esc(A.name)}<small>HP ${story.hp} / ${STORY_HP}</small></b>
   <span class="vstag tr red" style="${VQ(126,1046,222,76)}"><b>${esc(A.trait)}</b></span>
-  <p class="vsdesc l" style="${VQ(372,1062,700,190)}">${esc(A.desc)}<em>赤羽：「${esc(STORY_TIPS[mid]||'')}」</em></p>
+  <p class="vsdesc l" style="${VQ(372,1062,700,190)}">${esc(A.desc)}</p>
   ${skills}
   <b class="vsname r" style="${VQ(1486,985,900,70)}">${esc(m.name)}<small>戰鬥 ${n} / 3${m.cls==='魔王'?'・魔王戰':''}｜HP ${m.hp}</small></b>
   <span class="vstag tr green" style="${VQ(1471,1046,222,76)}"><b>${esc(m.trait||m.cls)}</b></span>
-  <p class="vsdesc r" style="${VQ(1440,1135,940,160)}">${esc(m.desc||'')}</p>
+  <p class="vsdesc r" style="${VQ(1717,1062,690,190)}">${esc(m.desc||'')}</p>
   <img class="vsemblem" src="${V}VS_Emblem.webp" alt="VS" style="${VQ(1004,240,601,601)}">
   <button class="vsgo" data-act="stFight" style="${VQ(1074,725,397,193)}"><span>開始</span></button>
   </div>`;}
@@ -97,7 +97,7 @@ function tutorHTML(){
 }
 /* ===== 獲勝畫面（使用者繪製，設計座標 2561×1441）：選一張輔助技能卡，再按「開始」繼續 ===== */
 function winHTML(m,heal){const bg=storyBgUrl(),V='art/UI/Story/',sel=stUI.pick,xs=[1150,1460,1790];
-  const cards=story.reward.map((id,j)=>`<button class="wcard${sel===id?' on':''}" data-act="stSel" data-k="${id}" style="${VQ(xs[j],945,291,403)};animation-delay:${.35+j*.08}s"><b>${esc(SKILL[id].name)}</b><span>${esc(SKILL[id].desc)}</span><small>被動・本關持續生效</small></button>`).join('');
+  const cards=story.reward.map((id,j)=>`<button class="wcard${sel===id?' on':''}" data-act="stSel" data-k="${id}" style="${VQ(xs[j],945,291,403)};animation-delay:${.35+j*.08}s"><i class="wci"><b>${esc(SKILL[id].name)}</b><span>${esc(SKILL[id].desc)}</span><small>被動・本關持續生效</small></i></button>`).join('');
   const first=stUI.winFor!==story.i;stUI.winFor=story.i;/* 進場動畫只播一次；選卡重畫時不再重播 */
   return `<div class="stage winx${first?' anim':''}" role="dialog" aria-label="勝利">
   <div class="vsbg"${bg?` style="background-image:url('${bg}')"`:''}></div>

@@ -5,7 +5,7 @@ const beats=t=>({atk:'def',grb:'atk',def:'grb'})[t]; /* 能克制 t 的拳 */
 function habitStance(g,i,hb){
   const P=g.P[i],O=g.P[1-i],R=()=>['atk','grb','def'][Math.floor(DICE.rand()*3)],last=g.log.find(e=>typeof e==='object');
   if(hb==='rock')return DICE.rand()<0.5?'def':R();
-  if(hb==='rock80')return DICE.rand()<0.8?'def':R();
+  if(hb==='rock90')return DICE.rand()<0.9?'def':R();
   if(hb==='alt')return DICE.rand()<0.8?(g.round%2===1?'atk':'def'):R();
   if(hb==='lord')return P.hp>P.maxHp*2/3||!last?R():beats(last.roll[1-i].stance);
   if(hb==='cycle')return DICE.rand()<0.8?['atk','grb','def'][(g.round-1)%3]:R();

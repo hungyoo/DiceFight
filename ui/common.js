@@ -24,7 +24,7 @@ function monTraitText(c){
   if(c.id==='m_boss'){const t=CHAR[c.as];return `使用你的異我的特性「${t?t.trait:''}」${t?'：'+t.desc:''}；HP 剩一半以下時會讀你的手牌出拳`;}
   if(c.id==='m_guard')return '擁有「鐵壁」（減傷 +3）；出拳習慣：觀察看看';
   if(c.id==='m_lord')return '擁有「層疊之軀」（減傷 +3）；HP 降低後出拳方式似乎會改變';
-  if(G&&G.tutorial&&c.id==='m_cloud')return c.desc;
+  if(c.id==='m_cloud')return c.desc;
   return '出拳有固定習慣，觀察戰鬥紀錄找出規律';
 }
 /* 對戰履歷（首頁） */
