@@ -8,7 +8,7 @@ function fxDrawStart(){const p=G&&G.P[0];if(!p||!p.newIdx||!p.newIdx.length||FAS
   p.newIdx.forEach((_,k)=>MUSIC.sfx('deal',(DEAL_GATHER+k*DEAL_GAP)/1000));
   return true;}
 const KO_HOLD=1000; /* 最後一擊後先停 1 秒再淡出 */
-function fxKoHTML(){if(!F.ko||!G||G.phase!=='GAME_OVER')return '';const el=Math.round(performance.now()-F.ko.t),w=G.winner===0;
+function fxKoHTML(){if(!F.ko||!G||G.phase!=='GAME_OVER'||G.winner===0)return '';/* 勝利不顯示字樣，怪物淡出後直接進獲勝畫面 */const el=Math.round(performance.now()-F.ko.t),w=G.winner===0;
   return `<div class="fko ${w?'win':'lose'}" data-act="fxKo" role="button" tabindex="0" aria-label="${w?'勝利':'敗北'}，點一下繼續" style="--d:${-el}ms"><b>${w?'勝利':'敗北'}</b><small>點一下繼續</small></div>`;}
 function fxKoNext(g){g=g||G;if(!g||G!==g||g.showOver||!F.ko)return;F.ko=null;clearTimeout(F.timer);g.showOver=true;renderFight();}
 /* 依經過時間播放發牌動畫（重新繪製時從同一個時間點接著播） */
