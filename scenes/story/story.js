@@ -10,6 +10,27 @@ const BG_KEY={'日常街道（傍晚）':'street','街道轉角（傍晚）':'co
 const STORY_BG_IMG={street:'Street',corner:'Corner',unknown:'Unknown',void:'Void',deep:'Void',exit:'Exit'};/* 深處與虛無空間共用紫色街道 */
 /* 目前這一幕的背景圖網址（戰鬥畫面也用這張） */
 function storyBgUrl(){const L=lineOf(story.i),k=L&&(BG_KEY[L.bg]||'void');return k&&STORY_BG_IMG[k]?`art/UI/Story/Story_BG_${STORY_BG_IMG[k]}.webp`:null;}
+/* ===== 對戰前畫面（使用者繪製，設計座標 2561×1441） ===== */
+const VQ=(x,y,w,h)=>{const k=844/2561;return `left:${(x*k).toFixed(1)}px;top:${(y*k).toFixed(1)}px;width:${(w*k).toFixed(1)}px;height:${(h*k).toFixed(1)}px`;};
+function vsHTML(mid,n,m){const A=CHAR.akabane,bg=storyBgUrl(),V='art/UI/Story/';
+  const skills=story.owned.slice(0,4).map((k,j)=>`<span class="vstag sk" style="${VQ(112+j*228,1262,222,76)}" title="${esc(SKILL[k].desc)}"><b>${esc(SKILL[k].name)}</b></span>`).join('');
+  return `<div class="vsx" role="dialog" aria-label="對戰前：赤羽 對 ${esc(m.name)}">
+  <div class="vsbg"${bg?` style="background-image:url('${bg}')"`:''}></div>
+  <img class="vspor" src="art/Character/RedWind/RedWind_普通.webp" alt="赤羽" style="${VQ(80,150,1000,1360)}">
+  <div class="vsmon" style="${VQ(1470,280,1040,700)}">${monsterArt(mid,true)}</div>
+  <img class="vsframe" src="${V}VS_Frame.webp" alt="">
+  <div class="vsbox l" style="${VQ(7,941,1249,447)}"></div>
+  <div class="vsbox r" style="${VQ(1290,919,1201,421)}"></div>
+  <b class="vsname l" style="${VQ(140,985,700,70)}">${esc(A.name)}<small>HP ${story.hp} / ${STORY_HP}</small></b>
+  <span class="vstag tr red" style="${VQ(126,1046,222,76)}"><b>${esc(A.trait)}</b></span>
+  <p class="vsdesc l" style="${VQ(372,1062,700,190)}">${esc(A.desc)}<em>赤羽：「${esc(STORY_TIPS[mid]||'')}」</em></p>
+  ${skills}
+  <b class="vsname r" style="${VQ(1486,985,900,70)}">${esc(m.name)}<small>戰鬥 ${n} / 3${m.cls==='魔王'?'・魔王戰':''}｜HP ${m.hp}</small></b>
+  <span class="vstag tr green" style="${VQ(1471,1046,222,76)}"><b>${esc(m.trait||m.cls)}</b></span>
+  <p class="vsdesc r" style="${VQ(1440,1135,940,160)}">${esc(m.desc||'')}</p>
+  <img class="vsemblem" src="${V}VS_Emblem.webp" alt="VS" style="${VQ(1004,240,601,601)}">
+  <button class="vsgo" data-act="stFight" style="${VQ(1074,725,397,193)}"><span>開始</span></button>
+  </div>`;}
 function bgHTML(name){const k=BG_KEY[name]||'void';
   if(STORY_BG_IMG[k])return `<div class="bg bg-${k} bg-img" style="background-image:url('art/UI/Story/Story_BG_${STORY_BG_IMG[k]}.webp')"></div>`;
   const city=`<svg class="city" viewBox="0 0 844 180" preserveAspectRatio="none"><path fill="#1a1320" d="M0 180V70h60V40h50v60h40V20h70v80h30V60h60v40h50V30h80v90h40V50h60v70h50V10h70v110h40V60h60v120Z"/><g fill="#ffd27a" opacity=".7"><rect x="180" y="40" width="8" height="10"/><rect x="200" y="60" width="8" height="10"/><rect x="420" y="50" width="8" height="10"/><rect x="440" y="70" width="8" height="10"/><rect x="700" y="30" width="8" height="10"/><rect x="720" y="60" width="8" height="10"/></g></svg>`;
@@ -33,7 +54,7 @@ function renderStory(){
   const full=L.text,shown=stUI.typing===null?full:full.slice(0,stUI.shown);
   let card='';
   if(mid&&stUI.card){const m=CHAR[mid],n=SL().filter((r,k)=>k<=story.i&&r[7].startsWith('戰鬥：')).length;
-    card=`<div class="bcard"><div>${monsterArt(mid,true)}<div><span class="tag">戰鬥 ${n} / 3${m.cls==='魔王'?'・魔王戰':''}</span><h3>${esc(m.name)}</h3><p>HP ${m.hp}　｜　赤羽 HP ${story.hp} / ${STORY_HP}</p><p>赤羽：「${esc(STORY_TIPS[mid]||'')}」</p>${story.owned.length?`<p>輔助技能：${story.owned.map(k=>esc(SKILL[k].name)).join('、')}</p>`:''}<button class="go" data-act="stFight">開始戰鬥</button></div></div></div>`;}
+    card=vsHTML(mid,n,m);}
   const log=stUI.log?`<div class="stlog"><div class="stbar"><button data-act="stLog">關閉紀錄</button></div>${SL().slice(0,story.i+1).map(r=>`<p><b>${esc(r[3]==='旁白'?'':r[3])}</b>${esc(r[6])}</p>`).join('')}</div>`:'';
   box.innerHTML=`${bgHTML(L.bg)}${mon}${por}
     <div class="sttitle">${esc(L.scene)}</div>
@@ -74,14 +95,39 @@ function tutorHTML(){
   else if(ph==='PLAY'||ph==='BLOCK')t='對手正在行動，看看牠會怎麼出牌。';
   return t?`<div class="tutor"><img src="${RW_HEAD}" alt=""><p><b>赤羽</b>　${t}</p></div>`:'';
 }
+/* ===== 獲勝畫面（使用者繪製，設計座標 2561×1441）：選一張輔助技能卡，再按「開始」繼續 ===== */
+function winHTML(m,heal){const bg=storyBgUrl(),V='art/UI/Story/',sel=stUI.pick,xs=[1150,1460,1790];
+  const cards=story.reward.map((id,j)=>`<button class="wcard${sel===id?' on':''}" data-act="stSel" data-k="${id}" style="${VQ(xs[j],945,291,403)};animation-delay:${.35+j*.08}s"><b>${esc(SKILL[id].name)}</b><span>${esc(SKILL[id].desc)}</span><small>被動・本關持續生效</small></button>`).join('');
+  const first=stUI.winFor!==story.i;stUI.winFor=story.i;/* 進場動畫只播一次；選卡重畫時不再重播 */
+  return `<div class="stage winx${first?' anim':''}" role="dialog" aria-label="勝利">
+  <div class="vsbg"${bg?` style="background-image:url('${bg}')"`:''}></div>
+  <img class="wpor" src="art/Character/RedWind/RedWind_普通.webp" alt="赤羽" style="${VQ(50,140,1060,1440)}">
+  <img class="wpanel" src="${V}Win_Panel.webp" alt="WIN" style="${VQ(972,0,1301,1433)}">
+  <b class="wbar1" style="${VQ(1140,600,1000,90)}">擊敗${esc(m.name)}</b>
+  <b class="wbar2" style="${VQ(1150,735,1000,90)}">HP 恢復<span>${G.P[0].hp} → ${heal}</span></b>
+  <b class="wpick" style="${VQ(1152,860,1000,80)}">選擇一個輔助技能</b>
+  ${cards}
+  <button class="vsgo wgo" data-act="stPick" data-k="${sel||''}" ${sel?'':'disabled'} style="${VQ(2113,1201,397,193)}"><span>開始</span></button>
+  </div>`;}
+/* ===== 擊敗魔王（關卡完成）畫面（使用者繪製） ===== */
+function clearHTML(m){const bg=storyBgUrl(),V='art/UI/Story/';
+  return `<div class="stage winx clearx anim" role="dialog" aria-label="關卡完成">
+  <div class="vsbg"${bg?` style="background-image:url('${bg}')"`:''}></div>
+  <img class="wpor" src="art/Character/RedWind/RedWind_普通.webp" alt="赤羽" style="${VQ(50,140,1060,1440)}">
+  <img class="ctitle" src="${V}Clear_Title.webp" alt="STAGE CLEAR" style="${VQ(1015,27,1486,937)}">
+  <div class="cbox" style="${VQ(55,966,2413,471)}"></div>
+  <b class="cname" style="${VQ(172,1055,600,70)}">赤羽</b>
+  <p class="cline" style="${VQ(180,1135,1900,90)}">剛剛真是千鈞一髮，不是嗎？</p>
+  <button class="vsgo wgo" data-act="stWin" style="${VQ(2114,1201,397,193)}"><span>下一關</span></button>
+  </div>`;}
 function storyOverlayHTML(){
   const w=G.winner===0,m=CHAR[story.fight],boss=m.cls==='魔王';
   const reveal=`<p class="reveal">${esc(m.name)}的習性：${esc(m.desc)}</p>`;
   if(!w)return `<div class="ovbox">${monsterArt(m.id,true)}<h2>戰鬥失敗</h2><p>赤羽倒在了${esc(m.name)}面前。</p>${reveal}<div class="row" style="justify-content:center"><button class="pri" data-act="stRetry">再挑戰一次</button><button data-act="stHub">回到主畫面</button></div></div>`;
   const heal=Math.min(STORY_HP,G.P[0].hp+STORY_HEAL);
-  if(boss)return `<div class="ovbox"><img class="ovpor" src="art/Character/RedWind/RedWind_笑.webp" alt="" style="height:150px"><h2>擊敗黑暗魔王！</h2><p>赤羽剩餘 ${G.P[0].hp} HP。</p>${reveal}<div class="row" style="justify-content:center"><button class="pri" data-act="stWin">繼續劇情</button></div></div>`;
+  if(boss)return clearHTML(m);
   if(!story.reward){story.reward=SKILLS.filter(k=>!story.owned.includes(k.id)).map(k=>k.id).sort(()=>Math.random()-.5).slice(0,3);saveStory();}
-  return `<div class="ovbox wide"><h2>勝利！</h2><p>擊敗${esc(m.name)}，HP 回復 ${STORY_HEAL}（${G.P[0].hp} → ${heal}）。</p>${reveal}<h3>選擇一個輔助技能</h3><div class="rewards three">${story.reward.map(id=>`<button data-act="stPick" data-k="${id}"><b>${esc(SKILL[id].name)}</b><span>${esc(SKILL[id].desc)}</span><small>被動・本關持續生效</small></button>`).join('')}</div></div>`;
+  return winHTML(m,heal);
 }
 window.__story=()=>story&&{id:lineOf(story.i).id,typing:stUI.typing!==null}; /* 測試用 */
 function storyAct(a,d){
@@ -97,7 +143,8 @@ function storyAct(a,d){
   if(a==='stHub'){stUI.menu=false;clearInterval(stUI.typing);stUI.auto=false;stUI.end=false;G=null;renderOverlay();show('hub');return true;}
   if(a==='stFight'){startStoryBattle();return true;}
   if(a==='stRetry'&&G&&G.story){story.hp=story.hpBefore;G=null;renderOverlay();startStoryBattle();return true;}
-  if(a==='stPick'&&G&&G.story){story.owned.push(d.k);story.hp=Math.min(STORY_HP,G.P[0].hp+STORY_HEAL);story.reward=null;story.i++;saveStory();G=null;renderOverlay();show('story');typeLine();return true;}
+  if(a==='stSel'){stUI.pick=d.k;renderOverlay();return true;}
+  if(a==='stPick'&&G&&G.story){if(!d.k)return true;stUI.pick=null;story.owned.push(d.k);story.hp=Math.min(STORY_HP,G.P[0].hp+STORY_HEAL);story.reward=null;story.i++;saveStory();G=null;renderOverlay();show('story');typeLine();return true;}
   if(a==='stWin'&&G&&G.story){story.hp=G.P[0].hp;story.i++;saveStory();G=null;renderOverlay();show('story');typeLine();return true;}
   return false;
 }

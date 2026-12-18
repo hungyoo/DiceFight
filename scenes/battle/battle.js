@@ -29,7 +29,7 @@ function fxAdvance(){const g=G;if(!g)return;const r=g.rep;
   seq=[];F.info=null;
   if(g.phase==='GAME_OVER'){saveMatch(g);F.ko={t:performance.now()+(FAST?0:KO_HOLD)};renderFight();
     /* 倒下動畫＋勝利／敗北字樣，約 3 秒或點一下畫面後進入結果頁 */
-    fxWait(4200+KO_HOLD,()=>fxKoNext(g));return;}
+    fxWait((g.winner===0?1350:4200)+KO_HOLD,()=>fxKoNext(g));return;}/* 勝利：怪物淡出（1.2 秒）結束後直接進獲勝畫面 */
   renderFight();}
 function fxThrow(){const g=G;if(!g||g.phase!=='CHOOSE'||!F.sel)return;
   if(!stepChoose(g,[{stance:F.sel,sw:null},F.aiPick]))return;

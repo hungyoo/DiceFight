@@ -36,7 +36,7 @@ function saveMatch(g){if(g.saved)return;g.saved=true;
   const h=[rec,...loadHist()].slice(0,20);try{localStorage.setItem(HIST,JSON.stringify(h));}catch(e){}}
 function renderOverlay(){
   const ov=$('#ov');
-  if(G&&G.phase==='GAME_OVER'&&G.showOver&&G.story){ov.className='ov'+(G.winner===0?' storywin':'');ov.innerHTML=storyOverlayHTML();return;}
+  if(G&&G.phase==='GAME_OVER'&&G.showOver&&G.story){const h=storyOverlayHTML(),wx=h.includes('stage winx');ov.className='ov'+(G.winner===0?' storywin':'')+(wx?' winov':'');ov.innerHTML=h;if(wx)fitStage();return;}
   if(G&&G.phase==='GAME_OVER'&&G.showOver&&G.adv){ov.className='ov'+(G.winner===0?' p1':'');ov.innerHTML=advOverlayHTML();return;}
   if(G&&G.phase==='GAME_OVER'&&G.showOver){const w=G.winner;const c=w!=null?charOf(G.P[w].char):null;
     ov.className='ov'+(w!=null?' p'+(w+1):'');ov.innerHTML=`<div class="ovbox">${c?fighter('#ffffff',w===1):''}<h2>${w!=null?(G.P[w].ai?'電腦勝利！':G.P[w].label+' 勝利！'):'雙方倒地，平手！'}</h2><p>${c?'隊伍剩餘 '+G.P[w].team.filter(m=>m.hp>0).map(m=>esc(CHAR[m.char].name)+' '+m.hp+' HP').join('、')+'。':''}共進行 ${G.round} 回合。</p><div class="row" style="justify-content:center"><button class="pri" data-act="rematch">再戰一場</button><button data-act="quit">回到首頁</button></div></div>`;return;}
