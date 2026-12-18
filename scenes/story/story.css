@@ -110,3 +110,32 @@
 .stmbox h3{margin:0 0 4px;font-size:18px}
 .stmbox button{font:inherit;font-size:14px;font-weight:700;color:#fff;background:#2a2336;border:1.5px solid #ffffff55;border-radius:8px;padding:9px 12px;cursor:pointer;text-align:left}
 .stmbox button:hover{background:#3a3048}
+
+/* ===== 對戰前畫面（使用者繪製） ===== */
+.vsx{position:absolute;inset:0;z-index:30;overflow:hidden;background:#000}
+.vsx>*{position:absolute}
+.vsbg{inset:0;background:#120a1c center/cover no-repeat}
+.vsframe{inset:0;width:100%;height:100%;pointer-events:none}
+.vspor{object-fit:contain;object-position:left top;animation:vsInL .45s cubic-bezier(.2,.8,.3,1) both}
+.vsmon{display:grid;place-items:center;animation:vsInR .45s cubic-bezier(.2,.8,.3,1) both}
+.vsmon .ftr,.vsmon .ftr.mimg{width:100%;height:100%;object-fit:contain}
+.vsbox{background:0 0/100% 100% no-repeat}.vsbox.l{background-image:url(../../art/UI/Story/VS_BoxL.webp);animation:vsInL .45s .05s cubic-bezier(.2,.8,.3,1) both}
+.vsbox.r{background-image:url(../../art/UI/Story/VS_BoxR.webp);animation:vsInR .45s .05s cubic-bezier(.2,.8,.3,1) both}
+.vsname{font-size:17px;font-weight:900;color:#8b3ab0;line-height:23px;white-space:nowrap;display:flex;align-items:baseline;gap:10px}
+.vsname small{font-size:10px;font-weight:700;color:#6b5a7a}
+.vstag{display:grid;place-items:center;font-weight:900;color:#fff;font-size:12px;letter-spacing:.06em;--tc:#111}
+/* 技能框（使用者繪製）：內底依類型上色，外框圖疊在上面 */
+.vstag:before{content:"";position:absolute;inset:0;background:var(--tc);clip-path:polygon(3.4% 90.1%,78.9% 90.1%,91.1% 66.7%,93.7% 16%,7.6% 16%)}
+.vstag:after{content:"";position:absolute;inset:0;background:url(../../art/UI/Story/VS_SkillFrame.webp) 0 0/100% 100% no-repeat}
+.vstag b{position:relative;z-index:1;transform:translate(-4px,1px)}
+.vstag.red{--tc:#a3203a}.vstag.green{--tc:#3faa2c}.vstag.sk{--tc:#111;font-size:11px;cursor:help}
+.vsdesc{margin:0;font-size:11.5px;line-height:1.55;color:#1d1726;font-weight:700}
+.vsdesc em{display:block;margin-top:5px;font-style:normal;font-weight:600;color:#6b3fa0;font-size:11px}
+.vsdesc.r{padding-left:6px}
+.vsemblem{animation:vsPop .5s .15s cubic-bezier(.3,1.6,.5,1) both;pointer-events:none}
+.vsgo{border:0;padding:0;cursor:pointer;background:url(../../art/UI/Story/VS_Start.webp) 0 0/100% 100% no-repeat;animation:vsPop .45s .3s cubic-bezier(.3,1.6,.5,1) both;transition:transform .12s}
+.vsgo span{display:block;font-size:22px;font-weight:900;color:#fff;letter-spacing:.12em;text-shadow:0 2px 0 #b07a00;transform:translate(-2px,1px)}
+.vsgo:hover{transform:scale(1.05)}.vsgo:active{transform:scale(.95)}
+@keyframes vsInL{from{transform:translateX(-60px);opacity:0}}
+@keyframes vsInR{from{transform:translateX(60px);opacity:0}}
+@keyframes vsPop{from{transform:scale(.3);opacity:0}}

@@ -10,6 +10,27 @@ const BG_KEY={'日常街道（傍晚）':'street','街道轉角（傍晚）':'co
 const STORY_BG_IMG={street:'Street',corner:'Corner',unknown:'Unknown',void:'Void',deep:'Void',exit:'Exit'};/* 深處與虛無空間共用紫色街道 */
 /* 目前這一幕的背景圖網址（戰鬥畫面也用這張） */
 function storyBgUrl(){const L=lineOf(story.i),k=L&&(BG_KEY[L.bg]||'void');return k&&STORY_BG_IMG[k]?`art/UI/Story/Story_BG_${STORY_BG_IMG[k]}.webp`:null;}
+/* ===== 對戰前畫面（使用者繪製，設計座標 2561×1441） ===== */
+const VQ=(x,y,w,h)=>{const k=844/2561;return `left:${(x*k).toFixed(1)}px;top:${(y*k).toFixed(1)}px;width:${(w*k).toFixed(1)}px;height:${(h*k).toFixed(1)}px`;};
+function vsHTML(mid,n,m){const A=CHAR.akabane,bg=storyBgUrl(),V='art/UI/Story/';
+  const skills=story.owned.slice(0,4).map((k,j)=>`<span class="vstag sk" style="${VQ(112+j*228,1262,222,76)}" title="${esc(SKILL[k].desc)}"><b>${esc(SKILL[k].name)}</b></span>`).join('');
+  return `<div class="vsx" role="dialog" aria-label="對戰前：赤羽 對 ${esc(m.name)}">
+  <div class="vsbg"${bg?` style="background-image:url('${bg}')"`:''}></div>
+  <img class="vspor" src="art/Character/RedWind/RedWind_普通.webp" alt="赤羽" style="${VQ(80,150,1000,1360)}">
+  <div class="vsmon" style="${VQ(1470,280,1040,700)}">${monsterArt(mid,true)}</div>
+  <img class="vsframe" src="${V}VS_Frame.webp" alt="">
+  <div class="vsbox l" style="${VQ(7,941,1249,447)}"></div>
+  <div class="vsbox r" style="${VQ(1290,919,1201,421)}"></div>
+  <b class="vsname l" style="${VQ(140,985,700,70)}">${esc(A.name)}<small>HP ${story.hp} / ${STORY_HP}</small></b>
+  <span class="vstag tr red" style="${VQ(126,1046,222,76)}"><b>${esc(A.trait)}</b></span>
+  <p class="vsdesc l" style="${VQ(372,1062,700,190)}">${esc(A.desc)}<em>赤羽：「${esc(STORY_TIPS[mid]||'')}」</em></p>
+  ${skills}
+  <b class="vsname r" style="${VQ(1486,985,900,70)}">${esc(m.name)}<small>戰鬥 ${n} / 3${m.cls==='魔王'?'・魔王戰':''}｜HP ${m.hp}</small></b>
+  <span class="vstag tr green" style="${VQ(1471,1046,222,76)}"><b>${esc(m.trait||m.cls)}</b></span>
+  <p class="vsdesc r" style="${VQ(1440,1135,940,160)}">${esc(m.desc||'')}</p>
+  <img class="vsemblem" src="${V}VS_Emblem.webp" alt="VS" style="${VQ(1004,240,601,601)}">
+  <button class="vsgo" data-act="stFight" style="${VQ(1074,725,397,193)}"><span>開始</span></button>
+  </div>`;}
 function bgHTML(name){const k=BG_KEY[name]||'void';
   if(STORY_BG_IMG[k])return `<div class="bg bg-${k} bg-img" style="background-image:url('art/UI/Story/Story_BG_${STORY_BG_IMG[k]}.webp')"></div>`;
   const city=`<svg class="city" viewBox="0 0 844 180" preserveAspectRatio="none"><path fill="#1a1320" d="M0 180V70h60V40h50v60h40V20h70v80h30V60h60v40h50V30h80v90h40V50h60v70h50V10h70v110h40V60h60v120Z"/><g fill="#ffd27a" opacity=".7"><rect x="180" y="40" width="8" height="10"/><rect x="200" y="60" width="8" height="10"/><rect x="420" y="50" width="8" height="10"/><rect x="440" y="70" width="8" height="10"/><rect x="700" y="30" width="8" height="10"/><rect x="720" y="60" width="8" height="10"/></g></svg>`;
@@ -33,7 +54,7 @@ function renderStory(){
   const full=L.text,shown=stUI.typing===null?full:full.slice(0,stUI.shown);
   let card='';
   if(mid&&stUI.card){const m=CHAR[mid],n=SL().filter((r,k)=>k<=story.i&&r[7].startsWith('戰鬥：')).length;
-    card=`<div class="bcard"><div>${monsterArt(mid,true)}<div><span class="tag">戰鬥 ${n} / 3${m.cls==='魔王'?'・魔王戰':''}</span><h3>${esc(m.name)}</h3><p>HP ${m.hp}　｜　赤羽 HP ${story.hp} / ${STORY_HP}</p><p>赤羽：「${esc(STORY_TIPS[mid]||'')}」</p>${story.owned.length?`<p>輔助技能：${story.owned.map(k=>esc(SKILL[k].name)).join('、')}</p>`:''}<button class="go" data-act="stFight">開始戰鬥</button></div></div></div>`;}
+    card=vsHTML(mid,n,m);}
   const log=stUI.log?`<div class="stlog"><div class="stbar"><button data-act="stLog">關閉紀錄</button></div>${SL().slice(0,story.i+1).map(r=>`<p><b>${esc(r[3]==='旁白'?'':r[3])}</b>${esc(r[6])}</p>`).join('')}</div>`:'';
   box.innerHTML=`${bgHTML(L.bg)}${mon}${por}
     <div class="sttitle">${esc(L.scene)}</div>
