@@ -25,7 +25,7 @@ function vsHTML(mid,n,m){const A=CHAR.akabane,bg=storyBgUrl(),V='art/UI/Story/';
   <span class="vstag tr red" style="${VQ(126,1046,222,76)}"><b>${esc(A.trait)}</b></span>
   <p class="vsdesc l" style="${VQ(372,1062,700,190)}">${esc(A.desc)}</p>
   ${skills}
-  <b class="vsname r" style="${VQ(1486,985,900,70)}">${esc(m.name)}<small>戰鬥 ${n} / 3${m.cls==='魔王'?'・魔王戰':''}｜HP ${m.hp}</small></b>
+  <b class="vsname r" style="${VQ(1486,985,900,70)}">${esc(m.name)}<small>HP ${m.hp}</small></b>
   <span class="vstag tr green" style="${VQ(1471,1046,222,76)}"><b>${esc(m.trait||m.cls)}</b></span>
   <p class="vsdesc r" style="${VQ(1717,1062,690,190)}">${esc(m.desc||'')}</p>
   <img class="vsemblem" src="${V}VS_Emblem.webp" alt="VS" style="${VQ(1004,240,601,601)}">

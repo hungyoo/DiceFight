@@ -54,22 +54,25 @@
 .endcard h2{font-size:34px;margin:0 0 6px;letter-spacing:.12em}.endcard p{color:#bbb;margin:4px 0 16px}
 .endcard button{font:inherit;font-weight:800;background:#ffd400;color:#141414;border:0;border-radius:10px;padding:10px 22px;cursor:pointer}
 /* 主畫面 */
-.hub .logo{z-index:2;position:absolute;top:14px;left:18px;font-weight:900;font-size:22px;letter-spacing:.06em;text-shadow:0 2px 0 #000}
-.hub .logo{line-height:1.15}.hub .logo small{display:block;margin-top:4px;font-size:11px;font-weight:600;letter-spacing:.1em;color:#ffffffaa}
-.hub .hubhero{position:absolute;left:0;bottom:-6px;height:411px;-webkit-mask:linear-gradient(transparent,#000 10%);mask:linear-gradient(transparent,#000 10%)}/* 腰部以上；上緣淡出，避免裁切邊太明顯 */
-.hub .bub{position:absolute;left:300px;top:40px;background:#fff;color:#141414;font-weight:700;font-size:14px;padding:10px 14px;border-radius:14px;max-width:190px;line-height:1.5}
-/* 對話框在頭上方，尾巴朝下指向赤羽 */
-.hub .bub:before{content:"";position:absolute;left:78px;bottom:-11px;border:8px solid transparent;border-top:12px solid #fff;border-bottom:0}
-.hub .chap{position:absolute;right:22px;top:58px;width:330px;background:#0d0b12d9;border:2px solid #ffffff3a;border-radius:14px;padding:16px 18px}
-.hub .chap .k{font-size:12px;color:#ffd400;font-weight:800;letter-spacing:.1em}
-.hub .chap h2{margin:2px 0 6px;font-size:26px;letter-spacing:.08em}
-.hub .chap p{margin:0 0 10px;font-size:13px;color:#ddd;line-height:1.55}
-.hub .chap .prog{font-size:12px;color:#bbb;margin-bottom:10px}
-.hub .chap .big{background:#ffd400;color:#141414;border-color:#ffd400;font-size:16px;padding:9px 22px;border-radius:10px}
-.hub .menu{position:absolute;right:22px;bottom:14px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;width:520px}
+/* 主畫面（使用者繪製）：赤羽立繪、對話框、章節框、按鈕切圖；座標由 hub.js 的 VQ 換算 */
+.hub>*{position:absolute}
+.hub .hubhero{z-index:1;max-width:none;pointer-events:none}
+.hub :is(.hgear,.hbtn,.hgo,.ver){z-index:3;padding:0;border:0;border-radius:0;background:none;min-height:0;cursor:pointer;transition:transform .12s,filter .12s}
+.hub .hgear img,.hub .hbtn img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hub :is(.hgear,.hbtn,.hgo):hover{transform:scale(1.05)}.hub :is(.hgear,.hbtn,.hgo):active{transform:scale(.95)}
+.hub .ver{position:absolute;margin:0;text-decoration:none;font-size:13px;font-weight:900;color:#ffffffb0;text-align:left;letter-spacing:.02em;text-shadow:0 1px 3px #000}.hub .ver:hover{color:#fff}
+.hub .hframe{z-index:2;pointer-events:none}
+/* 章節圖裁成大框內白色區域的形狀，疊在框上 */
+.hub .hchap{z-index:2;pointer-events:none}.hub .hchap>*{position:absolute;margin:0}
+.hub .hpic{inset:0;background:linear-gradient(90deg,#0009,#0002 70%),url(../../art/UI/Story/Story_BG_Void.webp) center/cover no-repeat;clip-path:polygon(8.8% 9.1%,93.9% 5.5%,91.6% 83.8%,88.2% 89.1%,8.5% 92.1%,5.9% 87.6%)}
+.hub .hchap h2{font-size:28px;font-weight:900;line-height:1.3;letter-spacing:.06em;color:#fff;text-shadow:0 2px 6px #000a;white-space:nowrap}
+.hub .hchap p{font-size:13px;font-weight:600;line-height:1.5;color:#fffd;text-shadow:0 1px 4px #000;white-space:nowrap}.hub .hchap p.prog{font-size:12px;color:#ffd400}
+.hub .hbtn span,.hub .hgo span{position:relative;display:block;font-weight:900;letter-spacing:.08em}
+.hub .hbtn span{font-size:19px;color:#fff;transform:translateX(-4px)}.hub .hbtn.r span{transform:translateX(4px)}
+.hub .hgo{background:url(../../art/UI/Story/VS_Start.webp) 0 0/100% 100% no-repeat}.hub .hgo span{font-size:20px;color:#141414;transform:translate(-2px,1px)}
+.hub .hsoon{z-index:5;left:50%;top:44%;transform:translate(-50%,-50%);background:#14111cf2;border:2px solid #b9a6ff;border-radius:10px;padding:10px 18px;font-weight:700;font-size:14px;animation:hsoon .2s}@keyframes hsoon{from{opacity:0}}
 .fmute{cursor:pointer;font-size:16px;line-height:1}.fmute.hubm{position:absolute;top:10px;right:14px;width:34px;height:34px;border-radius:50%;background:#00000080;border:1.5px solid #ffffff55;padding:0}
 .stbar .fmute{padding:5px 10px}
-.hub .ver{position:absolute;top:18px;right:58px;font-size:11px;color:#ffffff99}
 /* 結果視窗在橫式矮螢幕上縮小並可捲動 */
 .ov{overflow:auto}
 @media (max-height:520px){.ov{place-items:start center;padding:10px}.ov .ovbox h2{font-size:30px;margin:2px 0}.ov .ovbox p{font-size:14px;margin:4px 0}.ov .ovbox .ftr{width:70px;height:90px}.ov .ovbox .ovpor{height:90px!important}.ov .ovbox h3{margin:6px 0;font-size:16px}.ov .rewards button{padding:8px;min-height:0}.ov .rewards b{font-size:15px}.ov .reveal{font-size:13px;padding:4px 10px}}

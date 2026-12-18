@@ -3,7 +3,7 @@ window.__G=()=>G;window.__rf=()=>renderFight();window.__F=()=>F;window.__DICE=()
 /* ---------- screens ---------- */
 function show(name){SCENE.show(name);}
 SCENE.on('chars',()=>renderChars());SCENE.on('deck',()=>renderDeck());SCENE.on('hist',()=>renderHist());SCENE.on('adv',()=>renderAdv());
-SCENE.on('hub',()=>renderHub());SCENE.on('story',()=>renderStory());SCENE.on('fight',()=>renderFight());
+SCENE.on('hub',()=>{hubUI.menu=false;renderHub();});SCENE.on('story',()=>renderStory());SCENE.on('fight',()=>renderFight());
 /* 全域點擊：依 data-act 分派給各場景（劇情 st…、戰鬥 fx…、舊模式…） */
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
@@ -32,6 +32,7 @@ document.addEventListener('click',e=>{
   else if(a==='quit'&&G&&G.story){G=null;auto=false;renderOverlay();show('hub');}
   else if(a==='quit'){G=null;auto=false;renderOverlay();show('home');}
   else if(a==='muteToggle'){MUSIC.toggle();document.querySelectorAll('.fmute').forEach(x=>{x.textContent=MUSIC.muted?'🔇':'🔊';x.setAttribute('aria-pressed',MUSIC.muted);x.title=x.ariaLabel=MUSIC.muted?'開啟音樂':'關閉音樂';});if(F&&F.panel==='menu')renderFight();}
+  else if(a.startsWith('hub')&&hubAct(a)){}
   else if(a.startsWith('st')&&storyAct(a,d,b)){}
   else if(a.startsWith('fx')&&fightAct(a,d)){}
   else if(!G)return;
