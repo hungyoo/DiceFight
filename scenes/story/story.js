@@ -109,12 +109,23 @@ function winHTML(m,heal){const bg=storyBgUrl(),V='art/UI/Story/',sel=stUI.pick,x
   ${cards}
   <button class="vsgo wgo" data-act="stPick" data-k="${sel||''}" ${sel?'':'disabled'} style="${VQ(2113,1201,397,193)}"><span>開始</span></button>
   </div>`;}
+/* ===== 擊敗魔王（關卡完成）畫面（使用者繪製） ===== */
+function clearHTML(m){const bg=storyBgUrl(),V='art/UI/Story/';
+  return `<div class="stage winx clearx anim" role="dialog" aria-label="關卡完成">
+  <div class="vsbg"${bg?` style="background-image:url('${bg}')"`:''}></div>
+  <img class="wpor" src="art/Character/RedWind/RedWind_普通.webp" alt="赤羽" style="${VQ(50,140,1060,1440)}">
+  <img class="ctitle" src="${V}Clear_Title.webp" alt="STAGE CLEAR" style="${VQ(1015,27,1486,937)}">
+  <div class="cbox" style="${VQ(55,966,2413,471)}"></div>
+  <b class="cname" style="${VQ(172,1055,600,70)}">赤羽</b>
+  <p class="cline" style="${VQ(180,1135,1900,90)}">剛剛真是千鈞一髮，不是嗎？</p>
+  <button class="vsgo wgo" data-act="stWin" style="${VQ(2114,1201,397,193)}"><span>下一關</span></button>
+  </div>`;}
 function storyOverlayHTML(){
   const w=G.winner===0,m=CHAR[story.fight],boss=m.cls==='魔王';
   const reveal=`<p class="reveal">${esc(m.name)}的習性：${esc(m.desc)}</p>`;
   if(!w)return `<div class="ovbox">${monsterArt(m.id,true)}<h2>戰鬥失敗</h2><p>赤羽倒在了${esc(m.name)}面前。</p>${reveal}<div class="row" style="justify-content:center"><button class="pri" data-act="stRetry">再挑戰一次</button><button data-act="stHub">回到主畫面</button></div></div>`;
   const heal=Math.min(STORY_HP,G.P[0].hp+STORY_HEAL);
-  if(boss)return `<div class="ovbox"><img class="ovpor" src="art/Character/RedWind/RedWind_笑.webp" alt="" style="height:150px"><h2>擊敗黑暗魔王！</h2><p>赤羽剩餘 ${G.P[0].hp} HP。</p>${reveal}<div class="row" style="justify-content:center"><button class="pri" data-act="stWin">繼續劇情</button></div></div>`;
+  if(boss)return clearHTML(m);
   if(!story.reward){story.reward=SKILLS.filter(k=>!story.owned.includes(k.id)).map(k=>k.id).sort(()=>Math.random()-.5).slice(0,3);saveStory();}
   return winHTML(m,heal);
 }
