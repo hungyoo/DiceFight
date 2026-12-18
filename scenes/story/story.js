@@ -95,6 +95,20 @@ function tutorHTML(){
   else if(ph==='PLAY'||ph==='BLOCK')t='對手正在行動，看看牠會怎麼出牌。';
   return t?`<div class="tutor"><img src="${RW_HEAD}" alt=""><p><b>赤羽</b>　${t}</p></div>`:'';
 }
+/* ===== 獲勝畫面（使用者繪製，設計座標 2561×1441）：選一張輔助技能卡，再按「開始」繼續 ===== */
+function winHTML(m,heal){const bg=storyBgUrl(),V='art/UI/Story/',sel=stUI.pick,xs=[1150,1460,1790];
+  const cards=story.reward.map((id,j)=>`<button class="wcard${sel===id?' on':''}" data-act="stSel" data-k="${id}" style="${VQ(xs[j],945,291,403)};animation-delay:${.35+j*.08}s"><b>${esc(SKILL[id].name)}</b><span>${esc(SKILL[id].desc)}</span><small>被動・本關持續生效</small></button>`).join('');
+  const first=stUI.winFor!==story.i;stUI.winFor=story.i;/* 進場動畫只播一次；選卡重畫時不再重播 */
+  return `<div class="stage winx${first?' anim':''}" role="dialog" aria-label="勝利">
+  <div class="vsbg"${bg?` style="background-image:url('${bg}')"`:''}></div>
+  <img class="wpor" src="art/Character/RedWind/RedWind_普通.webp" alt="赤羽" style="${VQ(50,140,1060,1440)}">
+  <img class="wpanel" src="${V}Win_Panel.webp" alt="WIN" style="${VQ(972,0,1301,1433)}">
+  <b class="wbar1" style="${VQ(1140,600,1000,90)}">擊敗${esc(m.name)}</b>
+  <b class="wbar2" style="${VQ(1150,735,1000,90)}">HP 恢復<span>${G.P[0].hp} → ${heal}</span></b>
+  <b class="wpick" style="${VQ(1152,860,1000,80)}">選擇一個輔助技能</b>
+  ${cards}
+  <button class="vsgo wgo" data-act="stPick" data-k="${sel||''}" ${sel?'':'disabled'} style="${VQ(2113,1201,397,193)}"><span>開始</span></button>
+  </div>`;}
 function storyOverlayHTML(){
   const w=G.winner===0,m=CHAR[story.fight],boss=m.cls==='魔王';
   const reveal=`<p class="reveal">${esc(m.name)}的習性：${esc(m.desc)}</p>`;
@@ -102,7 +116,7 @@ function storyOverlayHTML(){
   const heal=Math.min(STORY_HP,G.P[0].hp+STORY_HEAL);
   if(boss)return `<div class="ovbox"><img class="ovpor" src="art/Character/RedWind/RedWind_笑.webp" alt="" style="height:150px"><h2>擊敗黑暗魔王！</h2><p>赤羽剩餘 ${G.P[0].hp} HP。</p>${reveal}<div class="row" style="justify-content:center"><button class="pri" data-act="stWin">繼續劇情</button></div></div>`;
   if(!story.reward){story.reward=SKILLS.filter(k=>!story.owned.includes(k.id)).map(k=>k.id).sort(()=>Math.random()-.5).slice(0,3);saveStory();}
-  return `<div class="ovbox wide"><h2>勝利！</h2><p>擊敗${esc(m.name)}，HP 回復 ${STORY_HEAL}（${G.P[0].hp} → ${heal}）。</p>${reveal}<h3>選擇一個輔助技能</h3><div class="rewards three">${story.reward.map(id=>`<button data-act="stPick" data-k="${id}"><b>${esc(SKILL[id].name)}</b><span>${esc(SKILL[id].desc)}</span><small>被動・本關持續生效</small></button>`).join('')}</div></div>`;
+  return winHTML(m,heal);
 }
 window.__story=()=>story&&{id:lineOf(story.i).id,typing:stUI.typing!==null}; /* 測試用 */
 function storyAct(a,d){
@@ -118,7 +132,8 @@ function storyAct(a,d){
   if(a==='stHub'){stUI.menu=false;clearInterval(stUI.typing);stUI.auto=false;stUI.end=false;G=null;renderOverlay();show('hub');return true;}
   if(a==='stFight'){startStoryBattle();return true;}
   if(a==='stRetry'&&G&&G.story){story.hp=story.hpBefore;G=null;renderOverlay();startStoryBattle();return true;}
-  if(a==='stPick'&&G&&G.story){story.owned.push(d.k);story.hp=Math.min(STORY_HP,G.P[0].hp+STORY_HEAL);story.reward=null;story.i++;saveStory();G=null;renderOverlay();show('story');typeLine();return true;}
+  if(a==='stSel'){stUI.pick=d.k;renderOverlay();return true;}
+  if(a==='stPick'&&G&&G.story){if(!d.k)return true;stUI.pick=null;story.owned.push(d.k);story.hp=Math.min(STORY_HP,G.P[0].hp+STORY_HEAL);story.reward=null;story.i++;saveStory();G=null;renderOverlay();show('story');typeLine();return true;}
   if(a==='stWin'&&G&&G.story){story.hp=G.P[0].hp;story.i++;saveStory();G=null;renderOverlay();show('story');typeLine();return true;}
   return false;
 }

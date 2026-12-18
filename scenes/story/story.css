@@ -139,3 +139,23 @@
 @keyframes vsInL{from{transform:translateX(-60px);opacity:0}}
 @keyframes vsInR{from{transform:translateX(60px);opacity:0}}
 @keyframes vsPop{from{transform:scale(.3);opacity:0}}
+
+/* ===== 獲勝畫面（使用者繪製） ===== */
+.ov.winov{padding:0;background:#000}
+.winx>*{position:absolute}
+.winx .vsbg{inset:0}
+.wpor{object-fit:contain;object-position:left top}.winx.anim .wpor{animation:vsInL .5s cubic-bezier(.2,.8,.3,1) both}
+.wpanel{transform-origin:60% 30%}.winx.anim .wpanel{animation:winIn .5s .05s cubic-bezier(.2,1.3,.4,1) both}
+.wbar1,.wbar2,.wpick{font-weight:900;white-space:nowrap}.winx.anim :is(.wbar1,.wbar2,.wpick){animation:vsInR .4s .2s cubic-bezier(.2,.8,.3,1) both}
+.wbar1{font-size:20px;color:#fff;line-height:30px}
+.wbar2{font-size:19px;color:#fff;line-height:30px;letter-spacing:.04em}.wbar2 span{margin-left:14px;color:#6f6bff}
+.wpick{font-size:17px;color:#1d1726;line-height:26px}
+.wcard{padding:16px 9px 12px;border:0;cursor:pointer;background:url(../../art/UI/Story/Win_Card.webp) 0 0/100% 100% no-repeat;display:flex;flex-direction:column;gap:5px;text-align:left;color:#1d1726;font:inherit;transition:transform .15s,filter .15s}.winx.anim .wcard{animation:vsPop .35s cubic-bezier(.3,1.5,.5,1) both}
+.wcard b{font-size:13px;font-weight:900;text-align:center;border-bottom:1.5px solid #1d172622;padding-bottom:4px;color:#6b3fa0}
+.wcard span{font-size:10px;line-height:1.5;font-weight:600}
+.wcard small{margin-top:auto;font-size:8px;color:#8a7a99;margin-bottom:6px}
+.wcard:hover{transform:translateY(-4px)}
+.wcard.on{transform:translateY(-6px);filter:drop-shadow(0 0 3px #ffd400) drop-shadow(0 0 3px #ffd400)}
+.wgo:disabled{filter:grayscale(1) brightness(.75);cursor:default}.wgo:disabled:hover{transform:none}
+@keyframes winIn{from{transform:scale(.6) rotate(-6deg);opacity:0}}
+.winx:not(.anim) .wgo{animation:none}
