@@ -45,7 +45,7 @@ function stageAt(i){const st={chars:{},mon:null};
 function battleOf(L){return L&&L.jump.startsWith('戰鬥：')?STORY_MONSTER(L.jump):null;}
 function renderStory(){
   const box=$('#storyStage');if(!story)return;
-  if(stUI.end){box.innerHTML=`<div class="endcard"><div><h2>序章　完</h2><p>「裂隙之境」・下一章即將開放</p><button data-act="stHub">回到主畫面</button></div></div>`;return;}
+  if(stUI.end){box.innerHTML=`<div class="endcard"><div><h2>序章　完</h2><p>「裂隙之境」・下一章即將開放</p><p class="thanks">感謝您的試玩，歡迎填寫遊戲問卷，<br>讓我更有開發的方向與動力！</p><div class="endbtns">${SURVEY_URL?`<a class="survey" href="${esc(SURVEY_URL)}" target="_blank" rel="noopener">填寫遊戲問卷</a>`:''}<button data-act="stHub">回到主畫面</button></div></div></div>`;return;}
   const L=lineOf(story.i),st=stageAt(story.i),fresh=stUI.lastI!==story.i;
   const sp=STORY_SPEAKERS[L.who],nar=!sp,mid=battleOf(L);
   const por=Object.entries(st.chars).map(([n,c])=>{const S=STORY_SPEAKERS[n],side=n==='赤羽'?'l':'r';const on=n===L.who;

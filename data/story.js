@@ -7,4 +7,6 @@ const STORY={prologue:[["P01", "序章-1", "日常街道（傍晚）", "旁白",
 const STORY_SPEAKERS={'[主角]':{name:'[主角]',code:'Hero',poses:['普通','困惑','驚訝','嚴肅','疲憊','笑'],color:'#1f5fd6'},'赤羽':{name:'赤羽',code:'RedWind',poses:['普通','困惑','嚴肅','笑'],color:'#6b3fa0',char:'hayate'}};
 /* 角色何時上場（從這句開始一直留在畫面上）；怪物何時出現在畫面中央 */
 const STORY_STAGE={enter:{'[主角]':'P02','赤羽':'P16'},monster:{P13:'m_cloud',P26:null,P34:'m_shade',P38:null,P41:'m_lord',P44:null}};
+/* 試玩問卷網址（Google 表單的填寫網址）；留空時通關畫面不顯示問卷按鈕 */
+const SURVEY_URL='';
 const STORY_TIPS={m_cloud:'牠好像很愛出 ✊……出 ✋ 就能克制牠！',m_shade:'牠會一下分裂、一下聚合，注意每回合的規律。',m_lord:'層疊的身體很耐打。等牠受傷後，小心牠會開始針對你。'};
